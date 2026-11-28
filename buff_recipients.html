@@ -1087,6 +1087,17 @@
   :root[data-theme="light"] .bk-tm select{color-scheme:light;}
   .bk-tm .tmx{font:inherit;font-size:14px;line-height:1;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-faint);cursor:pointer;}
   .bk-tm .tmx:hover{color:var(--danger);border-color:var(--danger);}
+  #tmBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px;}
+  #tmBar:empty{display:none;}
+  .tmp{border:1px solid #1f2c47;border-radius:12px;background:#05080f;padding:10px 12px 12px;min-width:0;}
+  .tmp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12.5px;color:#8a9bbd;}
+  .tmp-t{color:#e7edf7;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tmp-s{white-space:nowrap;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;}
+  canvas.tmp-c{display:block;width:100%;height:auto;}
+  .tmp.end{animation:tmpulse 1.2s ease-in-out infinite;}
+  @keyframes tmpulse{0%,100%{box-shadow:0 0 0 rgba(255,93,115,0);border-color:#1f2c47;}50%{box-shadow:0 0 16px rgba(255,93,115,.45);border-color:#ff5d73;}}
+  @media (prefers-reduced-motion:reduce){.tmp.end{animation:none;border-color:#ff5d73;}}
+  @media (max-width:760px){#tmBar{grid-template-columns:minmax(0,1fr);gap:10px;}}
   .tmv{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;letter-spacing:.02em;padding:3px 10px;border-radius:7px;border:1px solid var(--border);color:var(--text-dim);white-space:nowrap;}
   .tmv.run{color:var(--good);border-color:rgba(67,230,160,.45);}
   .tmv.low{color:var(--gold);border-color:rgba(255,180,0,.55);}
@@ -1154,9 +1165,10 @@
   <div id="wkShare"><button type="button" class="btn sm" id="wkPic">Share pic (whole week)</button><button type="button" class="btn sm" id="wkTxt">Share Text - total (whole week)</button><button type="button" class="btn sm" id="wkMiss">Share Text - missing (whole week)</button>
   </div>
   <div id="wkEdit"><button type="button" class="btn sm" id="wkLast" style="display:none">Copy from last week</button></div>
+  <div id="tmBar"></div>
   <div id="blocks"></div>
   <p class="fs-note" id="fsNote">Everybody can look at the lists. Only people with the Buff Recipients permission can change them. The alliance shown per fortress comes from the Fortress/SH plan.</p>
-  <footer id="foot">State 646 · Buff Recipients — data: Supabase · build 2026-11-28 · bf11</footer>
+  <footer id="foot">State 646 · Buff Recipients — data: Supabase · build 2026-11-28 · bf12</footer>
 </div>
 <div class="modal-overlay" id="fsModal" role="dialog" aria-modal="true" aria-labelledby="fsTitle"><div class="modal-panel"><div class="modal-header"><h2 id="fsTitle">Log in</h2><button type="button" class="modal-close" id="fsClose" aria-label="Close">×</button></div><div id="fsBody"></div></div></div>
 <div class="modal-overlay" id="pkModal" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="modal-panel"><div class="modal-header"><h2 id="pkTitle">Pick player</h2><button type="button" class="modal-close" id="pkClose" aria-label="Close">×</button></div><p class="modal-sub" id="pkSub"></p>
@@ -1307,10 +1319,11 @@
   function p2(n){ return (n < 10 ? '0' : '') + n; }
   function tmCalc(t){
     var now = nowMs(), end = t + 24 * 3600 * 1000, r;
-    if(now < t){ r = Math.ceil((t - now) / 1000); return {c: 'wait', x: 'starts in ' + p2(Math.floor(r / 3600)) + ':' + p2(Math.floor(r % 3600 / 60)) + ':' + p2(r % 60)}; }
-    if(now >= end) return {c: 'end', x: "Time's up"};
+    function hm(r){ return p2(Math.floor(r / 3600)) + ':' + p2(Math.floor(r % 3600 / 60)) + ':' + p2(r % 60); }
+    if(now < t){ r = Math.ceil((t - now) / 1000); return {c: 'wait', x: 'starts in ' + hm(r), s: hm(r), lab: 'starts in'}; }
+    if(now >= end) return {c: 'end', x: "Time's up", s: '00:00:00', lab: "time's up"};
     r = Math.ceil((end - now) / 1000);
-    return {c: r <= 3600 ? 'crit' : r <= 6 * 3600 ? 'low' : 'run', x: p2(Math.floor(r / 3600)) + ':' + p2(Math.floor(r % 3600 / 60)) + ':' + p2(r % 60)};
+    return {c: r <= 3600 ? 'crit' : r <= 6 * 3600 ? 'low' : 'run', x: hm(r), s: hm(r), lab: 'remaining'};
   }
   function tmHtml(ph, fac){
     var k = ph + '|' + fac, cur = D.tm[k], sel = TMSEL[k] || (cur ? cur.hh : 14), h = '<div class="bk-tm">';
@@ -1318,17 +1331,49 @@
       h += '<select class="tmsel" data-tk="' + k + '" aria-label="Start time (UTC)">' + [13, 14, 17].map(function(x){ return '<option value="' + x + '"' + (x === sel ? ' selected' : '') + '>' + x + ':00</option>'; }).join('') + '</select>' +
         '<button type="button" class="btn sm tmok" data-tf="' + fac + '">OK</button>';
     }
-    if(cur) h += '<span class="tmv" data-tk="' + k + '" title="Countdown starts at ' + cur.hh + ':00 UTC and runs 24 h"></span>' + (V.canEdit ? '<button type="button" class="tmx" data-tc="' + fac + '" title="Remove timer" aria-label="Remove timer">×</button>' : '');
+    if(cur) h += (V.canEdit ? '<button type="button" class="tmx" data-tc="' + fac + '" title="Remove timer" aria-label="Remove timer">×</button>' : '');
     return h + '</div>';
   }
+  // ---- big dot-matrix timers above the blocks (5x7 dots per digit, round dots) ----
+  var GL = {'0':'01110,10001,10011,10101,11001,10001,01110','1':'00100,01100,00100,00100,00100,00100,01110','2':'01110,10001,00001,00010,00100,01000,11111','3':'11110,00001,00001,01110,00001,00001,11110','4':'00010,00110,01010,10010,11111,00010,00010','5':'11111,10000,11110,00001,00001,10001,01110','6':'00110,01000,10000,11110,10001,10001,01110','7':'11111,00001,00010,00100,01000,01000,01000','8':'01110,10001,10001,01110,10001,10001,01110','9':'01110,10001,10001,01111,00001,00010,01100',':':'000,010,010,000,010,010,000','-':'00000,00000,00000,01110,00000,00000,00000'};
+  Object.keys(GL).forEach(function(k){ GL[k] = GL[k].split(','); });
+  var DM_ROWS = 7, DM_P = 13, DM_PAD = 16, DM_LAY = [], DM_COLS = 0, DM = {};
+  (function(){ var str = '00:00:00', x = 0; for(var i = 0; i < str.length; i++){ var w = GL[str[i]][0].length; DM_LAY.push({x: x, w: w}); x += w + 1; } DM_COLS = x - 1; })();
+  var DM_W = DM_COLS * DM_P + DM_PAD * 2, DM_H = DM_ROWS * DM_P + DM_PAD * 2, DM_DPR = Math.min(2, window.devicePixelRatio || 1);
+  var DM_REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DM_COL = {wait: [111, 227, 255], run: [67, 230, 160], low: [255, 180, 0], crit: [255, 93, 115], end: [255, 93, 115], none: [91, 108, 140]};
+  function dmTarget(str){
+    var t = new Array(DM_COLS * DM_ROWS).fill(0);
+    for(var i = 0; i < str.length; i++){ var g = GL[str[i]], L = DM_LAY[i]; for(var r = 0; r < DM_ROWS; r++) for(var c = 0; c < L.w; c++) if(g[r][c] === '1') t[r * DM_COLS + L.x + c] = 1; }
+    return t;
+  }
+  function tmPanels(bl){
+    return bl.map(function(b){ var k = phase + '|' + b.fac; return '<div class="tmp" data-tk="' + k + '"><div class="tmp-h"><span class="tmp-t">Fortress ' + b.n + ' · ' + esc(b.reward) + '</span><span class="tmp-s"></span></div><canvas class="tmp-c" data-tk="' + k + '"></canvas></div>'; }).join('');
+  }
+  function tmInit(){
+    var cs = document.querySelectorAll('#tmBar canvas.tmp-c');
+    for(var i = 0; i < cs.length; i++){ cs[i].width = DM_W * DM_DPR; cs[i].height = DM_H * DM_DPR; cs[i].style.aspectRatio = DM_W + ' / ' + DM_H; }
+  }
   function tmTick(){
-    var els = document.querySelectorAll('.tmv[data-tk]');
-    for(var i = 0; i < els.length; i++){
-      var c = D.tm[els[i].getAttribute('data-tk')]; if(!c) continue;
-      var r = tmCalc(c.t); if(els[i].textContent !== r.x) els[i].textContent = r.x; var cl = 'tmv ' + r.c; if(els[i].className !== cl) els[i].className = cl;
+    var cs = document.querySelectorAll('#tmBar canvas.tmp-c');
+    for(var i = 0; i < cs.length; i++){
+      var cv = cs[i], k = cv.getAttribute('data-tk'), c = D.tm[k], pnl = cv.parentNode, r = c ? tmCalc(c.t) : null;
+      var str = r ? r.s : '--:--:--', rgb = DM_COL[r ? r.c : 'none'], st = DM[k];
+      var t = dmTarget(str); if(!st){ st = DM[k] = {cur: t.slice()}; }
+      var lab = r ? r.lab : 'no timer', sp = pnl.querySelector('.tmp-s');
+      if(sp.textContent !== lab){ sp.textContent = lab; } sp.style.color = 'rgb(' + rgb.join(',') + ')';
+      var cl = 'tmp' + (r && r.c === 'end' ? ' end' : ''); if(pnl.className !== cl) pnl.className = cl;
+      var cx = cv.getContext('2d'); cx.setTransform(DM_DPR, 0, 0, DM_DPR, 0, 0); cx.clearRect(0, 0, DM_W, DM_H);
+      for(var q = 0; q < t.length; q++){
+        st.cur[q] += (t[q] - st.cur[q]) * (DM_REDUCE ? 1 : 0.28); if(Math.abs(t[q] - st.cur[q]) < 0.01) st.cur[q] = t[q];
+        var b = st.cur[q], x = DM_PAD + (q % DM_COLS) * DM_P + DM_P / 2, y = DM_PAD + Math.floor(q / DM_COLS) * DM_P + DM_P / 2, rad = DM_P * 0.36;
+        cx.shadowBlur = 0; cx.fillStyle = 'rgba(' + rgb.join(',') + ',0.10)'; cx.beginPath(); cx.arc(x, y, rad, 0, 6.2832); cx.fill();
+        if(b > 0.02){ cx.shadowColor = 'rgba(' + rgb.join(',') + ',' + (0.9 * b) + ')'; cx.shadowBlur = 10 * b; cx.fillStyle = 'rgba(' + rgb.join(',') + ',' + (0.15 + 0.85 * b) + ')'; cx.beginPath(); cx.arc(x, y, rad, 0, 6.2832); cx.fill(); }
+      }
+      cx.shadowBlur = 0;
     }
   }
-  setInterval(tmTick, 1000);
+  (function loop(){ try { tmTick(); } catch(e) {} requestAnimationFrame(loop); })();
   syncClock(); setInterval(syncClock, 60000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) syncClock(); });
   function setTimer(fac){
@@ -1371,8 +1416,8 @@
       }
       h += '</tbody></table></div></section>';
     });
+    $('tmBar').innerHTML = bl.length ? tmPanels(bl) : ''; tmInit();
     $('blocks').innerHTML = h;
-    tmTick();
     setTimeout(prerender, 30);
   }
 
