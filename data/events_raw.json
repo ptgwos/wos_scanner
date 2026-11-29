@@ -1,33 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-11-28",
- "count": 29,
+ "date": "2026-11-29",
+ "count": 28,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Alliance Mobilization",
-     "category": "Events",
-     "when": "23 Nov 00:00 – 28 Nov 24:00",
-     "begin_ts": 1795392000,
-     "end_ts": 1795910400
-    },
-    {
-     "name": "Canyon Clash",
-     "category": "Events",
-     "when": "23 Nov 00:00 – 28 Nov 24:00",
-     "begin_ts": 1795392000,
-     "end_ts": 1795910400
-    },
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "27 Nov 00:00 – 28 Nov 24:00",
-     "begin_ts": 1795737600,
-     "end_ts": 1795910400
-    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -52,9 +31,9 @@
     {
      "name": "State of Power",
      "category": "Events",
-     "when": "28 Nov 00:00 – 29 Nov 24:00",
+     "when": "28 Nov 00:00 – 7 Dec 24:00",
      "begin_ts": 1795824000,
-     "end_ts": 1795996800
+     "end_ts": 1796688000
     },
     {
      "name": "Officer Project",
@@ -111,6 +90,13 @@
      "when": "1 Dec 00:00 – 3 Dec 24:00",
      "begin_ts": 1796083200,
      "end_ts": 1796342400
+    },
+    {
+     "name": "Alliance Mobilization",
+     "category": "Events",
+     "when": "23 Nov 00:00 – 28 Nov 24:00",
+     "begin_ts": 1795392000,
+     "end_ts": 1795910400
     }
    ]
   },
@@ -137,6 +123,13 @@
      "when": "29 Nov 00:00 – 1 Dec 24:00",
      "begin_ts": 1795910400,
      "end_ts": 1796169600
+    },
+    {
+     "name": "Vault of Enigma",
+     "category": "Deals",
+     "when": "30 Nov 00:00 – 6 Dec 24:00",
+     "begin_ts": 1795996800,
+     "end_ts": 1796601600
     }
    ]
   },

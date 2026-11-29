@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-11-28",
- "fetched_at": "2026-11-28T08:02:27Z",
- "count": 29,
+ "api_date": "2026-11-29",
+ "fetched_at": "2026-11-29T07:41:51Z",
+ "count": 28,
  "events": [
   {
    "name": "Journey Treasures",
@@ -33,15 +33,6 @@
   },
   {
    "name": "Alliance Mobilization",
-   "category": "Events",
-   "when": "23 Nov 00:00 – 28 Nov 24:00",
-   "begin": "2026-11-23T00:00:00Z",
-   "end": "2026-11-29T00:00:00Z",
-   "begin_ts": 1795392000,
-   "end_ts": 1795910400
-  },
-  {
-   "name": "Canyon Clash",
    "category": "Events",
    "when": "23 Nov 00:00 – 28 Nov 24:00",
    "begin": "2026-11-23T00:00:00Z",
@@ -113,15 +104,6 @@
    "end_ts": 1796083200
   },
   {
-   "name": "Armament Competition",
-   "category": "Events",
-   "when": "27 Nov 00:00 – 28 Nov 24:00",
-   "begin": "2026-11-27T00:00:00Z",
-   "end": "2026-11-29T00:00:00Z",
-   "begin_ts": 1795737600,
-   "end_ts": 1795910400
-  },
-  {
    "name": "Emporium of Enigma",
    "category": "Frosty Fortune",
    "when": "27 Nov 00:00 – 4 Dec 24:00",
@@ -160,11 +142,11 @@
   {
    "name": "State of Power",
    "category": "Events",
-   "when": "28 Nov 00:00 – 29 Nov 24:00",
+   "when": "28 Nov 00:00 – 7 Dec 24:00",
    "begin": "2026-11-28T00:00:00Z",
-   "end": "2026-11-30T00:00:00Z",
+   "end": "2026-12-08T00:00:00Z",
    "begin_ts": 1795824000,
-   "end_ts": 1795996800
+   "end_ts": 1796688000
   },
   {
    "name": "Hall of Heroes",
@@ -205,6 +187,15 @@
   {
    "name": "Icefire Warhymn League",
    "category": "Icefire Warhymn League",
+   "when": "30 Nov 00:00 – 6 Dec 24:00",
+   "begin": "2026-11-30T00:00:00Z",
+   "end": "2026-12-07T00:00:00Z",
+   "begin_ts": 1795996800,
+   "end_ts": 1796601600
+  },
+  {
+   "name": "Vault of Enigma",
+   "category": "Deals",
    "when": "30 Nov 00:00 – 6 Dec 24:00",
    "begin": "2026-11-30T00:00:00Z",
    "end": "2026-12-07T00:00:00Z",
