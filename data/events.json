@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-11-29",
- "fetched_at": "2026-11-29T07:41:51Z",
- "count": 28,
+ "api_date": "2026-11-30",
+ "fetched_at": "2026-11-30T08:42:18Z",
+ "count": 24,
  "events": [
   {
    "name": "Journey Treasures",
@@ -12,42 +12,6 @@
    "end": "2026-12-07T00:00:00Z",
    "begin_ts": 1794182400,
    "end_ts": 1796601600
-  },
-  {
-   "name": "Hall of Heroism",
-   "category": "Tundra Arms League",
-   "when": "21 Nov 00:00 – 29 Nov 24:00",
-   "begin": "2026-11-21T00:00:00Z",
-   "end": "2026-11-30T00:00:00Z",
-   "begin_ts": 1795219200,
-   "end_ts": 1795996800
-  },
-  {
-   "name": "Alliance Championship",
-   "category": "Events",
-   "when": "23 Nov 00:00 – 29 Nov 24:00",
-   "begin": "2026-11-23T00:00:00Z",
-   "end": "2026-11-30T00:00:00Z",
-   "begin_ts": 1795392000,
-   "end_ts": 1795996800
-  },
-  {
-   "name": "Alliance Mobilization",
-   "category": "Events",
-   "when": "23 Nov 00:00 – 28 Nov 24:00",
-   "begin": "2026-11-23T00:00:00Z",
-   "end": "2026-11-29T00:00:00Z",
-   "begin_ts": 1795392000,
-   "end_ts": 1795910400
-  },
-  {
-   "name": "Foundry Battle",
-   "category": "Events",
-   "when": "23 Nov 00:00 – 29 Nov 24:00",
-   "begin": "2026-11-23T00:00:00Z",
-   "end": "2026-11-30T00:00:00Z",
-   "begin_ts": 1795392000,
-   "end_ts": 1795996800
   },
   {
    "name": "Hero Rally",
