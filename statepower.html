@@ -1021,6 +1021,30 @@
     .sp-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   /* report */
+  /* compare view: our own players stand out */
+  table.sp tr.sp-own td{background-image:linear-gradient(rgba(79,124,255,.14),rgba(79,124,255,.14));}
+  table.sp tr.sp-own td.sp-gp{background-image:linear-gradient(rgba(79,124,255,.14),rgba(79,124,255,.14)),linear-gradient(var(--sp-grp),var(--sp-grp));}
+  table.sp tr.sp-own td.sp-n{box-shadow:inset 4px 0 0 #4f7cff;}
+  :root[data-theme="light"] table.sp tr.sp-own td{background-image:linear-gradient(rgba(79,124,255,.16),rgba(79,124,255,.16));}
+  :root[data-theme="light"] table.sp tr.sp-own td.sp-gp{background-image:linear-gradient(rgba(79,124,255,.16),rgba(79,124,255,.16)),linear-gradient(var(--sp-grp),var(--sp-grp));}
+  table.sp tr.sp-own .nm{font-weight:700;color:var(--strong);}
+  /* top 15 window */
+  .sp-t15cat{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+  .sp-t15cat button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--text-dim);cursor:pointer;}
+  .sp-t15cat button:hover{color:var(--text);border-color:var(--ice-dim);}
+  .sp-t15cat button.on{border-color:#ff7a1a;color:#ff7a1a;font-weight:600;}
+  table.t15{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;}
+  table.t15 th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);text-align:right;padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  table.t15 th.l,table.t15 td.l{text-align:left;}
+  table.t15 td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border-soft);white-space:nowrap;color:var(--text);}
+  table.t15 td.n{color:#ff7a1a;font-weight:600;width:34px;text-align:left;}
+  table.t15 td .sp-pn{display:inline-flex;align-items:center;gap:6px;}
+  table.t15 .up{color:var(--good);font-weight:600;} table.t15 .down{color:var(--danger);font-weight:600;} table.t15 .z,table.t15 .nw{color:var(--text-faint);}
+  table.t15 small{display:block;font-size:11px;font-weight:500;opacity:.85;line-height:1.25;}
+  table.t15 tr.sp-own td{background-image:linear-gradient(rgba(79,124,255,.14),rgba(79,124,255,.14));}
+  table.t15 tr.sp-own td.n{box-shadow:inset 4px 0 0 #4f7cff;}
+  table.t15 tr.sp-own .nm{font-weight:700;color:var(--strong);}
+  @media (max-width:640px){table.t15{font-size:12.5px;} table.t15 td,table.t15 th{padding:6px 6px;} .t15-hide{display:none;}}
   .sp-rpbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2px 0 14px;}
   .sp-rpsp{flex:1;}
   .sp-rps{background:var(--panel);padding:14px;border-radius:8px;}
@@ -1077,6 +1101,7 @@
 <div class="modal-overlay" id="cpModal" role="dialog" aria-modal="true" aria-labelledby="cpTitle"><div class="modal-panel" style="max-width:1180px"><div class="modal-header"><h2 id="cpTitle">Compare players</h2><button type="button" class="modal-close" id="cpClose" aria-label="Close">×</button></div><div id="cpBody" style="padding:10px 18px 18px;overflow:auto"></div></div></div>
 <div class="modal-overlay" id="plModal" role="dialog" aria-modal="true" aria-labelledby="plTitle"><div class="modal-panel" style="max-width:760px"><div class="modal-header"><h2 id="plTitle">Player history</h2><button type="button" class="modal-close" id="plClose" aria-label="Close">×</button></div><div id="plBody" style="padding:10px 18px 18px;overflow:auto"></div></div></div>
 <div class="modal-overlay" id="rpModal" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="modal-panel" style="max-width:1020px"><div class="modal-header"><h2 id="rpTitle">Report</h2><button type="button" class="modal-close" id="rpClose" aria-label="Close">×</button></div><div style="padding:10px 18px 18px;overflow:auto"><div class="sp-rpbar"><div class="seg"><button type="button" id="rpAbs" class="active">Absolute gain</button><button type="button" id="rpPct">Percent gain</button></div><span class="sp-rpsp"></span><button type="button" class="btn" id="rpTxt">Copy as text</button><button type="button" class="btn" id="rpImg">Copy as picture</button></div><div id="rpShot" class="sp-rps"></div></div></div></div>
+<div class="modal-overlay" id="t15Modal" role="dialog" aria-modal="true" aria-labelledby="t15Title"><div class="modal-panel" style="max-width:940px"><div class="modal-header"><h2 id="t15Title">Top 15</h2><button type="button" class="modal-close" id="t15Close" aria-label="Close">×</button></div><div style="padding:10px 18px 18px;overflow:auto"><div class="sp-t15cat" id="t15Cat"></div><div class="sp-rpbar"><div class="seg"><button type="button" id="t15Val" class="active">By value</button><button type="button" id="t15Chg">By change</button></div><span class="sp-rpsp"></span><button type="button" class="btn" id="t15Txt">Copy as text</button><button type="button" class="btn" id="t15Img">Copy as picture</button></div><div id="t15Shot" class="sp-rps"></div></div></div></div>
 <div class="sp-toast" id="spToast" role="status"></div>
 <div class="wrap">
 <nav class="sitenav" aria-label="State 646 pages"><a href="index.html"><span class="sn-l">HOME</span><span class="sn-s">HOME</span></a><a href="roster.html">ROSTER</a><a href="svslb.html"><span class="sn-l">SvS LEADERBOARDS</span><span class="sn-s">SvS</span></a><a href="eventplan.html"><span class="sn-l">EVENT PLANNER</span><span class="sn-s">PLANNER</span></a><a href="formations.html">FORMATIONS</a><a href="rallyplan.html"><span class="sn-l">RALLY PLANNER</span><span class="sn-s">RALLY</span></a><a href="assignfsh.html"><span class="sn-l">FORTRESS/SH PLAN</span><span class="sn-s">FSH</span></a></nav>
@@ -1106,6 +1131,7 @@
       <div class="field" id="spDeBox" style="display:none"><label for="spDe">To</label><select id="spDe"></select></div>
       <button type="button" class="btn" id="rpBtn" title="Report: the five biggest gains per category in the chosen period">Report …</button>
       <button type="button" class="btn" id="cpBtn" title="Compare up to three players side by side">Compare …</button>
+      <button type="button" class="btn" id="t15Btn" title="The 15 best players of one category with value, change and rank movement">Top 15 …</button>
       <label class="switch" id="spDsBox" style="display:none" title="Sort the table by the change of the chosen column"><input type="checkbox" id="spDs"><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-label">Sort by change</span></label>
       <label class="switch av-sw" title="Show the profile pictures (avatars) of the players"><input type="checkbox" id="avSw"><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-label">Avatars</span></label>
     </div>
@@ -1114,7 +1140,7 @@
     <div class="sp-note" id="note" style="margin-top:12px;font-size:12px;color:var(--text-faint)">Top 100 of each category. A dash means the player is not among the top 100 of that column. Tap a column header to sort. Tap a player name to see the history of that player.</div>
   </div>
 
-  <footer id="foot">State 646 · State Power — data: Whiteout Stats API · build 2026-11-25 · sp18</footer>
+  <footer id="foot">State 646 · State Power — data: Whiteout Stats API · build 2026-11-30 · sp19</footer>
 </div>
 
 <script>
@@ -1198,6 +1224,8 @@
 
   // ---- history: change over a period, report, player history, state trend ----
   var IDX = null, HIST = {}, BASE = null, BASED = '', ENDM = null, ENDD = '', BASER = null, ENDR = null, BASEX = null, ENDX = null, LATEST = '', RG = 30, dtok = 0, plId = '', plK = 'state_transfer', plDs = [], plIdx = [], plRg = 30, plFrom = '', plTo = '', rpMode = 'abs', gid = 0, tt = 0;
+  function ocNew(l, k){ return {latest: l || '', kid: k || '', idx: null, hist: {}, base: null, baseR: null, endM: null, endR: null, based: '', endd: '', baseX: null, endX: null}; }
+  var OC = ocNew('', '');   // the same change data for the opponent state (files data/power/k<kid>-<day>.json)
   var TRK = TOT.concat([['kills', 'Kills'], ['player_count', 'Players']]);
   function p2(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(t){ return t.getUTCFullYear() + '-' + p2(t.getUTCMonth() + 1) + '-' + p2(t.getUTCDate()); }
@@ -1235,6 +1263,22 @@
       return Promise.all(use.map(fetchDay)).then(function(r){ return use.filter(function(d, i){ return r[i]; }); });
     });
   }
+  function fetchDayO(d){
+    if(O && d === OC.latest) return Promise.resolve(O);
+    if(OC.hist[d]) return Promise.resolve(OC.hist[d]);
+    return getJson('data/power/k' + OC.kid + '-' + d + '.json').then(function(x){ if(x && x.boards){ OC.hist[d] = x; return x; } return null; });
+  }
+  // the job writes no index for the opponent, so the last days are probed (it is only active for about a week)
+  function loadIndexO(){
+    if(!O) return Promise.resolve([]);
+    if(OC.idx) return Promise.resolve(OC.idx);
+    var c = []; for(var i = 0; i < 12; i++) c.push(addDays(OC.latest, -i));
+    return Promise.all(c.map(fetchDayO)).then(function(r){
+      var ds = c.filter(function(d, i){ return r[i]; });
+      if(ds.indexOf(OC.latest) < 0) ds.push(OC.latest);
+      ds.sort(); OC.idx = ds; return ds;
+    });
+  }
   function bmap(X){
     if(X._m) return X._m;
     var m = {}, q = {};
@@ -1246,12 +1290,17 @@
   function rmap(X){ bmap(X); return X._rk; }
   function fmtD(d, c){ var s = d > 0 ? '+' : d < 0 ? '−' : '±', a = Math.abs(d); return s + (c && c.g ? dots(a) : fmt(a)); }
   function pct1(p){ return (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(1).replace('.', ',') + ' %'; }
+  // change data of the state the row belongs to (own state, or the opponent in the opponent / compare view)
+  function dc(r){
+    var o = view === 'opp' || (view === 'cmp' && r.s !== ownLabel());
+    return o ? {B: OC.base, BR: OC.baseR, EM: OC.endM, ER: OC.endR, D: OC.based} : {B: BASE, BR: BASER, EM: ENDM, ER: ENDR, D: BASED};
+  }
   // value at the end of the period and at its start; b == null: the player was not in the top 100 back then
   function dpair(r, c){
-    if(view !== 'own' || !BASE) return null;
-    var v = ENDM ? (ENDM[c.k] ? ENDM[c.k][r.id] : null) : r.val[c.k];
+    var x = dc(r); if(!x.B) return null;
+    var v = x.EM ? (x.EM[c.k] ? x.EM[c.k][r.id] : null) : r.val[c.k];
     if(v == null) return null;
-    return {v: v, b: BASE[c.k] ? BASE[c.k][r.id] : null};
+    return {v: v, b: x.B[c.k] ? x.B[c.k][r.id] : null};
   }
   // change of one cell: undefined = nothing to show, null = player was not in the top 100 back then
   function dval(r, c){
@@ -1262,38 +1311,40 @@
   function dlt(r, c){
     var d = dval(r, c);
     if(d === undefined) return '';
-    if(d === null) return '<span class="sp-d nw" title="Not in the top 100 of this column on ' + esc(BASED) + '">new</span>';
+    if(d === null) return '<span class="sp-d nw" title="Not in the top 100 of this column on ' + esc(dc(r).D) + '">new</span>';
     return '<span class="sp-d ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'z') + '">' + fmtD(d, c) + '</span>';
   }
   // change of the RANK in a column: undefined = nothing to show, null = not in the top 100 back then; > 0 = moved up
   function rdel(r, c){
-    if(view !== 'own' || !BASE || !BASER) return undefined;
-    var now = ENDR ? (ENDR[c.k] ? ENDR[c.k][r.id] : null) : r.rk[c.k];
+    var x = dc(r); if(!x.B || !x.BR) return undefined;
+    var now = x.ER ? (x.ER[c.k] ? x.ER[c.k][r.id] : null) : r.rk[c.k];
     if(now == null) return undefined;
-    var b = BASER[c.k] ? BASER[c.k][r.id] : null;
+    var b = x.BR[c.k] ? x.BR[c.k][r.id] : null;
     return b == null ? null : b - now;
   }
   function rlt(r, c){
-    var d = rdel(r, c);
+    var d = rdel(r, c), x = dc(r);
     if(d === undefined) return '';
-    var now = ENDR ? ENDR[c.k][r.id] : r.rk[c.k];
-    if(d === null) return '<span class="sp-r nw" title="Not in the top 100 of this column on ' + esc(BASED) + '">new in the ranking</span>';
-    if(d === 0) return '<span class="sp-r z" title="Rank #' + now + ' – unchanged since ' + esc(BASED) + '">= #' + now + '</span>';
-    return '<span class="sp-r ' + (d > 0 ? 'up' : 'down') + '" title="Rank #' + (now + d) + ' on ' + esc(BASED) + ' → #' + now + ' now">' + (d > 0 ? '▲' : '▼') + Math.abs(d) + ' <small>#' + now + '</small></span>';
+    var now = x.ER ? x.ER[c.k][r.id] : r.rk[c.k];
+    if(d === null) return '<span class="sp-r nw" title="Not in the top 100 of this column on ' + esc(x.D) + '">new in the ranking</span>';
+    if(d === 0) return '<span class="sp-r z" title="Rank #' + now + ' – unchanged since ' + esc(x.D) + '">= #' + now + '</span>';
+    return '<span class="sp-r ' + (d > 0 ? 'up' : 'down') + '" title="Rank #' + (now + d) + ' on ' + esc(x.D) + ' → #' + now + ' now">' + (d > 0 ? '▲' : '▼') + Math.abs(d) + ' <small>#' + now + '</small></span>';
   }
-  function pickBase(ds){
+  function pickBase(ds, lat){
+    lat = lat || LATEST;
     if(st.dm === 'off') return '';
-    var prev = ds.filter(function(d){ return d < LATEST; });
+    var prev = ds.filter(function(d){ return d < lat; });
     if(!prev.length) return '';
     if(st.dm === '1') return prev[prev.length - 1];
     if(st.dm === 'date' || st.dm === 'range') return prev.indexOf(st.dd) >= 0 ? st.dd : '';
-    var tg = addDays(LATEST, -(+st.dm)), cand = prev.filter(function(d){ return d <= tg; });
+    var tg = addDays(lat, -(+st.dm)), cand = prev.filter(function(d){ return d <= tg; });
     return cand.length ? cand[cand.length - 1] : prev[0];
   }
-  function pickEnd(ds, b){ return st.dm === 'range' && ds.indexOf(st.de) >= 0 && st.de > b ? st.de : LATEST; }
+  function pickEnd(ds, b, lat){ lat = lat || LATEST; return st.dm === 'range' && ds.indexOf(st.de) >= 0 && st.de > b ? st.de : lat; }
   function opts(a){ return a.map(function(d){ return '<option value="' + d + '">' + d + '</option>'; }).join('') || '<option value="">–</option>'; }
-  function fillDates(ds){
-    var prev = ds.filter(function(d){ return d < LATEST; }).reverse();
+  function fillDates(ds, lat){
+    lat = lat || LATEST;
+    var prev = ds.filter(function(d){ return d < lat; }).reverse();
     if(prev.indexOf(st.dd) < 0) st.dd = prev[0] || '';
     $('spDd').innerHTML = opts(prev); $('spDd').value = st.dd;
     var ends = ds.filter(function(d){ return d > st.dd; }).reverse();
@@ -1302,11 +1353,11 @@
   }
   function dmUi(){
     var own = view === 'own';
-    $('spDmBox').style.display = own ? '' : 'none';
-    $('spDdBox').style.display = own && (st.dm === 'date' || st.dm === 'range') ? '' : 'none';
-    $('spDeBox').style.display = own && st.dm === 'range' ? '' : 'none';
+    $('spDmBox').style.display = '';
+    $('spDdBox').style.display = st.dm === 'date' || st.dm === 'range' ? '' : 'none';
+    $('spDeBox').style.display = st.dm === 'range' ? '' : 'none';
     $('spDdL').textContent = st.dm === 'range' ? 'From' : 'Date';
-    $('spDsBox').style.display = own && st.dm !== 'off' ? '' : 'none';
+    $('spDsBox').style.display = st.dm !== 'off' ? '' : 'none';
     $('rpBtn').style.display = own ? '' : 'none';
     $('cpBtn').style.display = own ? '' : 'none';
     $('spTr').style.display = own ? '' : 'none';
@@ -1315,27 +1366,39 @@
   function dinfo(msg){
     var el = $('spDinfo');
     if(msg){ el.style.display = ''; el.textContent = msg; return; }
-    if(view !== 'own' || st.dm === 'off'){ el.style.display = 'none'; return; }
+    if(st.dm === 'off'){ el.style.display = 'none'; return; }
     el.style.display = '';
-    if(!IDX){ el.textContent = 'Loading the history …'; return; }
-    if(!BASED){ el.textContent = 'No earlier day to compare with yet (' + plural(IDX.length, 'day') + ' of history so far). The history grows by one day every morning.'; return; }
-    var n = dayDiff(BASED, ENDD), t;
-    if(ENDD !== LATEST) t = 'Change from ' + BASED + ' to ' + ENDD + ' (' + plural(n, 'day') + ')';
-    else { t = 'Change since ' + BASED + ' (' + plural(n, 'day') + ' before the current status)'; if(/^\d+$/.test(st.dm) && n < +st.dm) t += ', the history is not that long yet'; }
+    var opp = view === 'opp', P = opp ? {ds: OC.idx, b: OC.based, e: OC.endd, l: OC.latest, nm: ' of state ' + oppLabel()} : {ds: IDX, b: BASED, e: ENDD, l: LATEST, nm: ''};
+    if(!P.ds){ el.textContent = 'Loading the history …'; return; }
+    if(!P.b){ el.textContent = 'No earlier day to compare with yet (' + plural(P.ds.length, 'day') + ' of history so far' + P.nm + '). The history grows by one day every morning.'; return; }
+    var n = dayDiff(P.b, P.e), t;
+    if(P.e !== P.l) t = 'Change from ' + P.b + ' to ' + P.e + ' (' + plural(n, 'day') + ')';
+    else { t = 'Change since ' + P.b + ' (' + plural(n, 'day') + ' before the current status)'; if(/^\d+$/.test(st.dm) && n < +st.dm) t += ', the history is not that long yet'; }
+    if(view === 'cmp'){
+      var sg = function(b, e, l, k){ return 'state ' + k + ': ' + (b ? (e !== l ? b + ' → ' + e : 'since ' + b) + ' (' + plural(dayDiff(b, e), 'day') + ')' : 'no earlier day yet'); };
+      t = 'Change · ' + sg(BASED, ENDD, LATEST, ownLabel()) + ' · ' + sg(OC.based, OC.endd, OC.latest, oppLabel());
+    }
     el.textContent = t + '. “new” = the player was not in the top 100 of that column at the start. Real power also shows the change of the rank (▲ = moved up, ▼ = moved down).' + (st.ds ? ' Sorted by change.' : '');
   }
   function applyDelta(){
-    var tok = ++dtok; BASE = null; BASED = ''; ENDM = null; ENDD = ''; BASER = null; ENDR = null; BASEX = null; ENDX = null;
-    if(st.dm === 'off' || !D){ dmUi(); render(); return Promise.resolve(); }
+    var tok = ++dtok;
+    function clear(){ BASE = null; BASED = ''; ENDM = null; ENDD = ''; BASER = null; ENDR = null; BASEX = null; ENDX = null; OC.base = null; OC.baseR = null; OC.endM = null; OC.endR = null; OC.based = ''; OC.endd = ''; OC.baseX = null; OC.endX = null; }
+    if(st.dm === 'off' || !D){ clear(); dmUi(); render(); return Promise.resolve(); }
     dinfo();
-    return loadIndex().then(function(ds){
+    return Promise.all([loadIndex(), loadIndexO()]).then(function(r){
       if(tok !== dtok) return;
-      fillDates(ds);
-      var b = pickBase(ds), e = b ? pickEnd(ds, b) : '';
-      if(!b){ dmUi(); render(); return; }
-      return Promise.all([fetchDay(b), e === LATEST ? Promise.resolve(D) : fetchDay(e)]).then(function(x){
+      var ds = r[0], dso = r[1];
+      if(view === 'opp' && O) fillDates(dso, OC.latest); else fillDates(ds, LATEST);
+      var b = pickBase(ds, LATEST), e = b ? pickEnd(ds, b, LATEST) : '';
+      var bo = O ? pickBase(dso, OC.latest) : '', eo = bo ? pickEnd(dso, bo, OC.latest) : '';
+      return Promise.all([
+        b ? Promise.all([fetchDay(b), e === LATEST ? Promise.resolve(D) : fetchDay(e)]) : null,
+        bo ? Promise.all([fetchDayO(bo), eo === OC.latest ? Promise.resolve(O) : fetchDayO(eo)]) : null
+      ]).then(function(x){
         if(tok !== dtok) return;
-        if(x[0] && x[1]){ BASE = bmap(x[0]); BASER = rmap(x[0]); BASEX = x[0]; ENDX = x[1]; BASED = b; ENDD = e; ENDM = e === LATEST ? null : bmap(x[1]); ENDR = e === LATEST ? null : rmap(x[1]); }
+        clear();
+        if(x[0] && x[0][0] && x[0][1]){ var a0 = x[0][0], a1 = x[0][1]; BASE = bmap(a0); BASER = rmap(a0); BASEX = a0; ENDX = a1; BASED = b; ENDD = e; ENDM = e === LATEST ? null : bmap(a1); ENDR = e === LATEST ? null : rmap(a1); }
+        if(x[1] && x[1][0] && x[1][1]){ var o0 = x[1][0], o1 = x[1][1]; OC.base = bmap(o0); OC.baseR = rmap(o0); OC.baseX = o0; OC.endX = o1; OC.based = bo; OC.endd = eo; OC.endM = eo === OC.latest ? null : bmap(o1); OC.endR = eo === OC.latest ? null : rmap(o1); }
         dmUi(); render();
       });
     });
@@ -1692,6 +1755,70 @@
       navigator.clipboard.write([new ClipboardItem({'image/png': shotBlob(el)})]).then(function(){ toast('Picture copied'); end(); }, function(){ save('Clipboard not available – picture downloaded').then(end); });
     } else save(mode === 'copy' ? 'Clipboard not available – picture downloaded' : 'Picture saved').then(end);
   }
+  // ---- Top 15 per category: value, change and rank movement (own state, opponent, or both states together) ----
+  var t15K = 'state_transfer', t15M = 'val';
+  function t15Cols(){ return COLS.filter(function(c){ return ROWS.some(function(r){ return r.val[c.k] != null; }); }); }
+  function t15Data(c){
+    var arr = ROWS.filter(function(r){ return r.val[c.k] != null; }).map(function(r){
+      var p = dpair(r, c), v = r.val[c.k], pct = null;
+      if(p && p.b != null){ var vv = c.g ? v % 10000 : v, bb = c.g ? p.b % 10000 : p.b; if(bb > 0) pct = (vv - bb) / bb * 100; }
+      return {r: r, v: v, d: dval(r, c), pct: pct, rd: rdel(r, c)};
+    });
+    arr.sort(function(a, b){
+      if(t15M === 'chg'){ var x = typeof a.d === 'number' ? a.d : -Infinity, y = typeof b.d === 'number' ? b.d : -Infinity; if(x !== y) return y - x; }
+      return (b.v - a.v) || a.r.n.localeCompare(b.r.n);
+    });
+    return arr.slice(0, 15);
+  }
+  function t15Period(){
+    if(st.dm === 'off') return '';
+    if(view === 'own') return BASED ? 'Change ' + BASED + ' → ' + ENDD : '';
+    if(view === 'opp') return OC.based ? 'Change ' + OC.based + ' → ' + OC.endd : '';
+    var a = BASED ? ownLabel() + ': ' + BASED + ' → ' + ENDD : '', b = OC.based ? oppLabel() + ': ' + OC.based + ' → ' + OC.endd : '';
+    return a && b ? 'Change · ' + a + ' · ' + b : a || b ? 'Change · ' + (a || b) : '';
+  }
+  function t15Title(c){
+    return (view === 'cmp' ? 'State ' + ownLabel() + ' vs ' + oppLabel() + ' together' : view === 'opp' ? 'State ' + oppLabel() : 'State ' + ownLabel()) + ' · Top 15 · ' + lab(c);
+  }
+  function t15Dtxt(e, c){ return e.d === undefined ? '–' : e.d === null ? 'new' : fmtD(e.d, c) + (e.pct != null && !c.g ? ' (' + pct1(e.pct) + ')' : ''); }
+  function t15Rtxt(e, c){ return e.rd === undefined ? '' : e.rd === null ? 'new in the ranking' : e.rd === 0 ? '= #' + e.r.rk[c.k] : (e.rd > 0 ? '▲' : '▼') + Math.abs(e.rd) + ' (#' + (e.r.rk[c.k] + e.rd) + ' → #' + e.r.rk[c.k] + ')'; }
+  function t15Render(){
+    var cols = t15Cols(); if(!cols.some(function(c){ return c.k === t15K; })) t15K = cols.length ? cols[0].k : 'state_transfer';
+    var c = colOf(t15K), per = t15Period();
+    if(!per && t15M === 'chg') t15M = 'val';
+    $('t15Cat').innerHTML = cols.map(function(x){ return '<button type="button" data-k="' + x.k + '" class="' + (x.k === t15K ? 'on' : '') + '" title="' + esc(x.t) + '">' + esc(lab(x)) + '</button>'; }).join('');
+    $('t15Val').classList.toggle('active', t15M === 'val'); $('t15Chg').classList.toggle('active', t15M === 'chg');
+    $('t15Chg').disabled = !per; $('t15Chg').title = per ? '' : 'Choose a period under “Change” first';
+    var rows = t15Data(c);
+    var h = '<div class="sp-rph"><b>' + esc(t15Title(c)) + '</b><span>' + (per ? esc(per) : 'Choose a period under “Change” (or wait for an earlier day) to see the changes') + (t15M === 'chg' ? ' · sorted by change' : '') + '</span></div>';
+    h += '<table class="t15"><thead><tr><th class="l">#</th><th class="l">Player</th><th>' + esc(lab(c)) + '</th><th>Change</th><th class="t15-hide">' + (view === 'cmp' ? 'Rank in own state' : 'Rank') + '</th></tr></thead><tbody>';
+    if(!rows.length) h += '<tr><td colspan="5" class="l">No players in this category.</td></tr>';
+    rows.forEach(function(e, i){
+      var r = e.r, d = e.d, cls = d === undefined || d === null ? 'nw' : d > 0 ? 'up' : d < 0 ? 'down' : 'z', rd = e.rd, rcls = rd === undefined ? '' : rd === null ? 'nw' : rd > 0 ? 'up' : rd < 0 ? 'down' : 'z';
+      h += '<tr' + (view === 'cmp' && r.s === ownLabel() ? ' class="sp-own"' : '') + '><td class="n l">' + (i < 3 ? medal(i + 1, 'Place ' + (i + 1)) : (i + 1)) + '</td><td class="l"><span class="sp-pn">' + avatar(r) + '<span class="nm">' + esc(r.n) + '</span>' + (view === 'cmp' ? '<span class="sp-st ' + (r.s === ownLabel() ? 'sp-st-a' : 'sp-st-b') + '">' + esc(r.s) + '</span>' : '') + tagChip(r.a) + '</span></td>' +
+        '<td>' + (c.g ? stg(e.v) : fmt(e.v)) + '</td><td class="' + cls + '">' + (d === undefined ? '–' : d === null ? 'new' : fmtD(d, c)) + (e.pct != null && !c.g ? '<small>' + pct1(e.pct) + '</small>' : '') + '</td>' +
+        '<td class="t15-hide ' + rcls + '">' + (t15Rtxt(e, c) ? esc(t15Rtxt(e, c)) : '') + '</td></tr>';
+    });
+    $('t15Shot').innerHTML = h + '</tbody></table>';
+  }
+  function t15Text(){
+    var c = colOf(t15K), per = t15Period(), t = t15Title(c) + (per ? '\n' + per : '') + '\n';
+    t15Data(c).forEach(function(e, i){
+      t += (i + 1) + '. ' + e.r.n + (e.r.a ? ' [' + e.r.a + ']' : '') + (view === 'cmp' ? ' (' + e.r.s + ')' : '') + '  ' + (c.g ? stg(e.v) : fmt(e.v)) + (per ? '  ' + t15Dtxt(e, c) + (t15Rtxt(e, c) ? '  ' + t15Rtxt(e, c) : '') : '') + '\n';
+    });
+    return t;
+  }
+  function openT15(){
+    if(!D) return;
+    if(!ROWS.some(function(r){ return r.val[t15K] != null; })) t15K = 'state_transfer';
+    if(st.sort && st.sort !== 'n' && t15K === 'state_transfer' && colOf(st.sort) && !t15Open) t15K = st.sort;
+    t15Open = true;
+    $('t15Modal').classList.add('open'); t15Render();
+    loadLib().catch(function(){});
+  }
+  var t15Open = false;
+  function closeT15(){ $('t15Modal').classList.remove('open'); }
+
   function openReport(){
     if(!BASE){ dinfo(st.dm === 'off' ? 'Choose a period under “Change” first: the report shows the biggest gains of that period.' : 'There is no earlier day to compare with yet, so no report can be made.'); return; }
     $('rpModal').classList.add('open'); repRender();
@@ -1743,6 +1870,14 @@
     $('spDe').addEventListener('change', function(){ st.de = this.value; persist(); applyDelta(); });
     $('spDs').addEventListener('change', function(){ st.ds = this.checked; persist(); dinfo(); render(); });
     $('rpBtn').addEventListener('click', openReport);
+    $('t15Btn').addEventListener('click', openT15);
+    $('t15Close').addEventListener('click', closeT15);
+    $('t15Modal').addEventListener('click', function(e){ if(e.target === $('t15Modal')) closeT15(); });
+    $('t15Cat').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('button[data-k]') : null; if(b){ t15K = b.getAttribute('data-k'); t15Render(); } });
+    $('t15Val').addEventListener('click', function(){ t15M = 'val'; t15Render(); });
+    $('t15Chg').addEventListener('click', function(){ if(!this.disabled){ t15M = 'chg'; t15Render(); } });
+    $('t15Txt').addEventListener('click', function(){ copyText(t15Text()); });
+    $('t15Img').addEventListener('click', function(){ copyImage(this, $('t15Shot'), 'state646-top15.png', 'copy'); });
     $('rpClose').addEventListener('click', closeReport);
     $('rpModal').addEventListener('click', function(e){ if(e.target === $('rpModal')) closeReport(); });
     $('rpAbs').addEventListener('click', function(){ rpMode = 'abs'; repRender(); });
@@ -1781,7 +1916,7 @@
     var q = st.q.trim().toLowerCase();
     var rows = ROWS.filter(function(r){ return !q || r.n.toLowerCase().indexOf(q) >= 0 || r.a.toLowerCase().indexOf(q) >= 0 || (view === 'cmp' && r.s.indexOf(q) >= 0); });
     var s = st.sort;
-    var useD = st.ds && BASE && view === 'own' && s !== 'n', sc = colOf(s);
+    var useD = st.ds && s !== 'n' && !!(view === 'own' ? BASE : view === 'opp' ? OC.base : (BASE || OC.base)), sc = colOf(s);
     rows.sort(function(a, b){
       var x = useD ? dval(a, sc) : a.val[s], y = useD ? dval(b, sc) : b.val[s];
       if(x == null && y == null) return a.n.localeCompare(b.n);
@@ -1798,7 +1933,7 @@
     h += '</tr></thead><tbody>';
     if(!rows.length) h += '<tr><td colspan="' + (cols.length + 2) + '" class="sp-empty">No players found.</td></tr>';
     rows.forEach(function(r, i){
-      h += '<tr data-id="' + esc(r.id) + '"><td class="sp-n">' + (i + 1) + '</td><td class="sp-p"><span class="sp-pn' + (view === 'own' ? ' sp-lk" title="Show the history of this player' : '') + '">' + avatar(r) + '<span class="nm" title="' + esc(r.n) + '">' + esc(r.n) + '</span>' + (view === 'cmp' ? '<span class="sp-st ' + (r.s === ownLabel() ? 'sp-st-a' : 'sp-st-b') + '" title="State ' + esc(r.s) + '">' + esc(r.s) + '</span>' : '') + tagChip(r.a) + '</span></td>';
+      h += '<tr data-id="' + esc(r.id) + '"' + (view === 'cmp' && r.s === ownLabel() ? ' class="sp-own"' : '') + '><td class="sp-n">' + (i + 1) + '</td><td class="sp-p"><span class="sp-pn' + (view === 'own' ? ' sp-lk" title="Show the history of this player' : '') + '">' + avatar(r) + '<span class="nm" title="' + esc(r.n) + '">' + esc(r.n) + '</span>' + (view === 'cmp' ? '<span class="sp-st ' + (r.s === ownLabel() ? 'sp-st-a' : 'sp-st-b') + '" title="State ' + esc(r.s) + '">' + esc(r.s) + '</span>' : '') + tagChip(r.a) + '</span></td>';
       cols.forEach(function(c){
         var v = r.val[c.k], k1 = gcls(cols, c), kd = c.g ? ' sp-kid' : '';
         if(v == null) h += '<td class="sp-no' + kd + k1 + '" title="Not in the top 100">–</td>';
@@ -1852,7 +1987,7 @@
     cb.textContent = view === 'cmp' ? 'Back to state ' + ownLabel() : 'Compare both states';
     ob.classList.toggle('sp-act', view === 'opp'); cb.classList.toggle('sp-act', view === 'cmp');
   }
-  function setView(v){ view = v; build(); totals(); subtitle(); btns(); render(); }
+  function setView(v){ view = v; build(); totals(); subtitle(); btns(); render(); applyDelta(); }
 
   function loadAll(){
     lastLoad = Date.now();
@@ -1870,6 +2005,7 @@
       OPP = x[2] ? x[2].cfg : null; O = x[2] ? x[2].o : null; if(!O) view = 'own';
       $('spSample').classList.toggle('on', !!D.sample);
       var nl = dayOf(D); if(nl !== LATEST) HIST = {}; LATEST = nl; IDX = null;
+      var ol = O ? dayOf(O) : '', ok = O ? String(O.kid || (OPP && OPP.kid) || '') : ''; if(ol !== OC.latest || ok !== OC.kid) OC = ocNew(ol, ok); else OC.idx = null;
       build(); totals(); subtitle(); btns(); render(); applyDelta();
       var sk = (D.stale || []).map(function(k){ var c = COLS.filter(function(x){ return x.k === k; })[0]; return c ? c.l : k; });
       $('note').textContent = 'Top 100 of each category. A dash means the player is not among the top 100 of that column. Tap a column header to sort' + (view === 'own' ? ', tap a player name for the history of that player' : '') + '.' + (sk.length ? ' Not updated in the last run: ' + sk.join(', ') + '.' : '');
@@ -1895,7 +2031,7 @@
     st.cols = k; persist(); render();
   });
   $('colReset').addEventListener('click', function(){ st.cols = null; st.exp = {}; persist(); colOpen(); render(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ $('colModal').classList.remove('open'); closePl(); closeCp(); closeReport(); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ $('colModal').classList.remove('open'); closePl(); closeCp(); closeReport(); closeT15(); } });
 
   $('spTbl').addEventListener('click', function(e){
     var pn = e.target.closest ? e.target.closest('.sp-pn') : null;
