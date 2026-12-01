@@ -1112,12 +1112,21 @@
   .du-lead{font-size:12px;font-weight:700;text-align:right;padding-right:6px;white-space:nowrap;color:var(--text-faint);}
   .du-lead.a{color:#7fa2ff;} .du-lead.b{color:#ff9a4d;}
   :root[data-theme="light"] .du-lead.a{color:#2a4fc4;} :root[data-theme="light"] .du-lead.b{color:#c25400;}
+  .du-sum{margin-right:auto;}
+  #duImg{padding:8px 12px;margin-bottom:2px;}
+  .du-off{position:fixed;left:-10000px;top:0;}
+  .du-pic{width:760px;}
+  .du-pic .du-sum{padding:0 0 10px;}
+  .du-pic .du-name,.du-pic .du-lead,.du-pic .du-val{white-space:nowrap;}
+  .du-pic .du-row{grid-template-columns:150px minmax(0,1fr) 96px;}
+  .du-pic .du-line{grid-template-columns:38px minmax(0,1fr) 128px;}
+  .du-pic .du-line .sp-st{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0;line-height:1;}
   .du-note{font-size:12px;color:var(--text-faint);margin:8px 0 4px;line-height:1.45;}
   @media (max-width:640px){
-    .du-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;}
-    .du-name{grid-column:1;grid-row:1;padding-left:2px;} .du-lead{grid-column:2;grid-row:1;padding-right:2px;}
-    .du-bars{grid-column:1 / -1;grid-row:2;}
-    .du-line{grid-template-columns:34px minmax(0,1fr) 96px;gap:6px;} .du-val{font-size:11.5px;}
+    #duBody .du-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;}
+    #duBody .du-name{grid-column:1;grid-row:1;padding-left:2px;} #duBody .du-lead{grid-column:2;grid-row:1;padding-right:2px;}
+    #duBody .du-bars{grid-column:1 / -1;grid-row:2;}
+    #duBody .du-line{grid-template-columns:34px minmax(0,1fr) 96px;gap:6px;} #duBody .du-val{font-size:11.5px;}
   }
 </style>
 </head>
@@ -1145,7 +1154,7 @@
     <div class="sp-sample" id="spSample">Sample data: only the columns Real power, Labyrinth, Island, Power and Kills are real, the others are made up to show the layout.</div>
     <div class="sp-view" id="spView"></div>
     <details class="sp-det" id="spDet"><summary>State totals</summary><div class="sp-tot" id="spTot"></div></details>
-    <details class="sp-det" id="spDu" open style="display:none"><summary id="duTitle">Growth compared</summary><div class="sp-trc"><div class="du-bar"><div class="field"><label for="duSel">Period</label><select id="duSel"></select></div><div class="du-sum" id="duSum"></div></div><div id="duBody"></div></div></details>
+    <details class="sp-det" id="spDu" open style="display:none"><summary id="duTitle">Growth compared</summary><div class="sp-trc"><div class="du-bar"><div class="field"><label for="duSel">Period</label><select id="duSel"></select></div><div class="du-sum" id="duSum"></div><button type="button" class="btn" id="duImg" title="Copy this comparison as a picture" disabled>Copy as picture</button></div><div id="duBody"></div></div></details>
     <details class="sp-det" id="spTr"><summary>State trend</summary><div class="sp-trc"><div class="sp-bar"><div class="field"><label for="spTrSel">Value</label><select id="spTrSel"></select></div><div class="field"><label for="spTrRg">Period</label><select id="spTrRg"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All days</option></select></div></div><div id="spTrChart"></div></div></details>
     <div class="sp-bar">
       <div class="field"><label for="spq">Search</label><span class="rq-box"><input type="text" id="spq" placeholder="Player name or alliance …" autocomplete="off"></span></div>
@@ -1166,7 +1175,7 @@
     <div class="sp-note" id="note" style="margin-top:12px;font-size:12px;color:var(--text-faint)">Top 100 of each category. A dash means the player is not among the top 100 of that column. Tap a column header to sort. Tap a player name to see the history of that player.</div>
   </div>
 
-  <footer id="foot">State 646 · State Power — data: Whiteout Stats API · build 2026-12-01 · sp21</footer>
+  <footer id="foot">State 646 · State Power — data: Whiteout Stats API · build 2026-12-01 · sp22</footer>
 </div>
 
 <script>
@@ -1672,6 +1681,7 @@
     });
   }
   function duRender(){
+    $('duImg').disabled = true;
     var tok = duTok, key = $('duSel').value, p = duList.filter(function(x){ return x.k === key; })[0], body = $('duBody'), sum = $('duSum');
     if(!p){ sum.textContent = ''; body.innerHTML = '<div class="sp-empty">No finished prep day yet. The first comparison appears after the next daily snapshot.</div>'; return; }
     Promise.all([fetchDay(p.from), fetchDay(p.to), fetchDayO(p.from), fetchDayO(p.to)]).then(function(s){
@@ -1693,9 +1703,19 @@
       sum.innerHTML = 'More growth: <b>' + esc(a) + '</b> in ' + winA + ', <b>' + esc(b) + '</b> in ' + winB + (winA + winB === 1 ? ' category' : ' categories');
       body.innerHTML = (h || '<div class="sp-empty">No changes in this period.</div>') +
         '<div class="du-note">Change of the state totals from ' + esc(p.from) + ' to ' + esc(p.to) + '. The snapshots are taken shortly after 00:00 UTC; the running day appears after the next one. Each row has its own scale (the longer bar is the bigger change); striped red = decrease.</div>';
+      $('duImg').disabled = !h; loadLib().catch(function(){});   // preload, so that the picture button works inside the click
     });
   }
   $('duSel').addEventListener('change', function(){ duKey = this.value; duRender(); });
+  // the picture is built from a hidden copy with a fixed width, so it looks the same from a phone and a PC
+  $('duImg').addEventListener('click', function(){
+    var p = duList.filter(function(x){ return x.k === $('duSel').value; })[0]; if(!p) return;
+    var off = document.querySelector('.du-off');
+    if(!off){ off = document.createElement('div'); off.className = 'du-off panel'; off.setAttribute('aria-hidden', 'true'); document.body.appendChild(off); }
+    var title = 'Growth: State ' + ownLabel() + ' vs ' + oppLabel() + ' · ' + (p.k === 'all' ? p.t : 'Phase ' + p.k.slice(1));
+    off.innerHTML = '<div class="sp-rps du-pic"><div class="sp-rph"><b>' + esc(title) + '</b><span>' + esc(p.from) + ' → ' + esc(p.to) + '</span></div><div class="du-sum">' + $('duSum').innerHTML + '</div>' + $('duBody').innerHTML + '<div class="sp-shf">state646.com · State Power</div></div>';
+    copyImage(this, off.firstChild, 'state646-growth-' + oppLabel() + '-' + p.k + '.png', 'copy');
+  });
 
   // ---- report: the five biggest gains per category ----
   function toast(msg){ var t = $('spToast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ t.classList.remove('show'); }, 2400); }
@@ -1816,7 +1836,7 @@
   }
   function shotBlob(el){
     return loadLib().then(function(){
-      var bg = getComputedStyle(el.closest('.modal-panel')).backgroundColor || '#0f1626';
+      var bg = getComputedStyle(el.closest('.modal-panel, .panel')).backgroundColor || '#0f1626';
       var opt = {pixelRatio: 2, backgroundColor: bg, cacheBust: false, skipFonts: true, imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
       var safari = /iP(hone|ad|od)|^((?!chrome|android|crios|edg).)*safari/i.test(navigator.userAgent);
       var run = function(){ return window.htmlToImage.toBlob(el, opt); };
