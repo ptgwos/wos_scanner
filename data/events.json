@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-11-30",
- "fetched_at": "2026-11-30T08:42:18Z",
- "count": 24,
+ "api_date": "2026-12-01",
+ "fetched_at": "2026-12-01T16:16:27Z",
+ "count": 20,
  "events": [
   {
    "name": "Journey Treasures",
@@ -23,24 +23,6 @@
    "end_ts": 1796601600
   },
   {
-   "name": "Gourmet Quest",
-   "category": "Thanksgiving",
-   "when": "24 Nov 00:00 – 30 Nov 24:00",
-   "begin": "2026-11-24T00:00:00Z",
-   "end": "2026-12-01T00:00:00Z",
-   "begin_ts": 1795478400,
-   "end_ts": 1796083200
-  },
-  {
-   "name": "Gourmet Rally",
-   "category": "Thanksgiving",
-   "when": "24 Nov 00:00 – 30 Nov 24:00",
-   "begin": "2026-11-24T00:00:00Z",
-   "end": "2026-12-01T00:00:00Z",
-   "begin_ts": 1795478400,
-   "end_ts": 1796083200
-  },
-  {
    "name": "King of the Meadows",
    "category": "Thanksgiving",
    "when": "24 Nov 00:00 – 30 Nov 24:00",
@@ -51,15 +33,6 @@
   },
   {
    "name": "Thanksgiving Menu",
-   "category": "Thanksgiving",
-   "when": "24 Nov 00:00 – 30 Nov 24:00",
-   "begin": "2026-11-24T00:00:00Z",
-   "end": "2026-12-01T00:00:00Z",
-   "begin_ts": 1795478400,
-   "end_ts": 1796083200
-  },
-  {
-   "name": "Top-up Benefits",
    "category": "Thanksgiving",
    "when": "24 Nov 00:00 – 30 Nov 24:00",
    "begin": "2026-11-24T00:00:00Z",
@@ -95,15 +68,6 @@
    "end_ts": 1796342400
   },
   {
-   "name": "Mercenary Prestige",
-   "category": "Events",
-   "when": "28 Nov 00:00 – 30 Nov 24:00",
-   "begin": "2026-11-28T00:00:00Z",
-   "end": "2026-12-01T00:00:00Z",
-   "begin_ts": 1795824000,
-   "end_ts": 1796083200
-  },
-  {
    "name": "State of Power",
    "category": "Events",
    "when": "28 Nov 00:00 – 7 Dec 24:00",
@@ -120,15 +84,6 @@
    "end": "2026-12-02T00:00:00Z",
    "begin_ts": 1795910400,
    "end_ts": 1796169600
-  },
-  {
-   "name": "Officer Project",
-   "category": "Events",
-   "when": "29 Nov 00:00 – 30 Nov 24:00",
-   "begin": "2026-11-29T00:00:00Z",
-   "end": "2026-12-01T00:00:00Z",
-   "begin_ts": 1795910400,
-   "end_ts": 1796083200
   },
   {
    "name": "Alliance Championship",
@@ -219,6 +174,15 @@
    "end": "2026-12-02T00:01:00Z",
    "begin_ts": 1796083260,
    "end_ts": 1796169660
+  },
+  {
+   "name": "Castle Battle",
+   "category": "Events",
+   "when": "5 Dec 2026 12:00 – 17:00",
+   "begin": "2026-12-05T12:00:00Z",
+   "end": "2026-12-05T17:00:00Z",
+   "begin_ts": 1796472000,
+   "end_ts": 1796490000
   }
  ]
 }
