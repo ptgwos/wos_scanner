@@ -1095,6 +1095,30 @@
   .cp-col .cp-ch{min-height:268px;display:flex;flex-direction:column;} .cp-col .cp-ch .sp-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;}
   .cp-best{color:var(--good);font-weight:700;}
   #cpShot.sp-rps .tag,#cpShot .sp-hnm .tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:18px;padding:0 7px;line-height:1;}
+  /* growth: our state against the opponent */
+  .du-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:8px;}
+  .du-sum{font-size:13px;color:var(--text-dim);padding-bottom:9px;}
+  .du-sum b{color:var(--strong);}
+  .du-row{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--border-soft);}
+  .du-row.du-main{background:rgba(255,180,0,.06);}
+  .du-name{font-size:13px;font-weight:600;color:var(--strong);padding-left:6px;}
+  .du-line{display:grid;grid-template-columns:34px minmax(0,1fr) 118px;gap:8px;align-items:center;margin:2px 0;}
+  .du-line .sp-st{justify-content:center;text-align:center;}
+  .du-track{height:12px;border-radius:3px;background:var(--panel-2);overflow:hidden;}
+  .du-track i{display:block;height:100%;border-radius:3px;}
+  .du-a i{background:#4f7cff;} .du-b i{background:#ff7a1a;}
+  .du-track i.neg{background:repeating-linear-gradient(135deg,var(--danger) 0 4px,transparent 4px 7px);}
+  .du-val{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap;}
+  .du-lead{font-size:12px;font-weight:700;text-align:right;padding-right:6px;white-space:nowrap;color:var(--text-faint);}
+  .du-lead.a{color:#7fa2ff;} .du-lead.b{color:#ff9a4d;}
+  :root[data-theme="light"] .du-lead.a{color:#2a4fc4;} :root[data-theme="light"] .du-lead.b{color:#c25400;}
+  .du-note{font-size:12px;color:var(--text-faint);margin:8px 0 4px;line-height:1.45;}
+  @media (max-width:640px){
+    .du-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;}
+    .du-name{grid-column:1;grid-row:1;padding-left:2px;} .du-lead{grid-column:2;grid-row:1;padding-right:2px;}
+    .du-bars{grid-column:1 / -1;grid-row:2;}
+    .du-line{grid-template-columns:34px minmax(0,1fr) 96px;gap:6px;} .du-val{font-size:11.5px;}
+  }
 </style>
 </head>
 <body>
@@ -1121,6 +1145,7 @@
     <div class="sp-sample" id="spSample">Sample data: only the columns Real power, Labyrinth, Island, Power and Kills are real, the others are made up to show the layout.</div>
     <div class="sp-view" id="spView"></div>
     <details class="sp-det" id="spDet"><summary>State totals</summary><div class="sp-tot" id="spTot"></div></details>
+    <details class="sp-det" id="spDu" open style="display:none"><summary id="duTitle">Growth compared</summary><div class="sp-trc"><div class="du-bar"><div class="field"><label for="duSel">Period</label><select id="duSel"></select></div><div class="du-sum" id="duSum"></div></div><div id="duBody"></div></div></details>
     <details class="sp-det" id="spTr"><summary>State trend</summary><div class="sp-trc"><div class="sp-bar"><div class="field"><label for="spTrSel">Value</label><select id="spTrSel"></select></div><div class="field"><label for="spTrRg">Period</label><select id="spTrRg"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All days</option></select></div></div><div id="spTrChart"></div></div></details>
     <div class="sp-bar">
       <div class="field"><label for="spq">Search</label><span class="rq-box"><input type="text" id="spq" placeholder="Player name or alliance …" autocomplete="off"></span></div>
@@ -1141,7 +1166,7 @@
     <div class="sp-note" id="note" style="margin-top:12px;font-size:12px;color:var(--text-faint)">Top 100 of each category. A dash means the player is not among the top 100 of that column. Tap a column header to sort. Tap a player name to see the history of that player.</div>
   </div>
 
-  <footer id="foot">State 646 · State Power — data: Whiteout Stats API · build 2026-11-30 · sp20</footer>
+  <footer id="foot">State 646 · State Power — data: Whiteout Stats API · build 2026-12-01 · sp21</footer>
 </div>
 
 <script>
@@ -1613,6 +1638,65 @@
     });
   }
 
+  // ---- growth of both states, per prep phase (only while opponent data is active) ----
+  var DU = [['state_transfer', 'Real Power'], ['personal_power', 'Chief Power'], ['hero_total', 'Hero Total Power'], ['single_hero', 'Hero Power'], ['troop_power', 'Troops Power'], ['research_power', 'Research Power'], ['building_power', 'Building Power'], ['pet_power', 'Pet Power'], ['master_power', 'Expert Power'], ['chief_gear', 'Chief Gear Power'], ['chief_charm', 'Chief Charm Power'], ['island_prosperity', 'Island Prosperity'], ['labyrinth', 'Labyrinth'], ['kills', 'Kills']];
+  var duKey = '', duList = [], duTok = 0;
+  // Prep starts on the Monday before the Castle Battle (opponent.json "until" = that Saturday)
+  function duPeriods(days){
+    var until = String(OPP && OPP.until || ''); if(!/^\d{4}-\d{2}-\d{2}$/.test(until)) return [];
+    var wd = new Date(until + 'T00:00:00Z').getUTCDay(), start = addDays(until, -((wd + 6) % 7));
+    var has = function(d){ return days.indexOf(d) >= 0; }, out = [], last = '';
+    for(var i = 1; i <= 5; i++){
+      var a = addDays(start, i - 1), b = addDays(start, i);
+      if(has(a) && has(b)) out.push({k: 'p' + i, from: a, to: b, t: 'Phase ' + i + ' (' + a + ')'});
+      if(has(b)) last = b;
+    }
+    if(has(start) && last) out.push({k: 'all', from: start, to: last, t: 'Prep so far (' + plural(dayDiff(start, last), 'day') + ')'});
+    return out;
+  }
+  function duInit(){
+    var box = $('spDu'), tok = ++duTok;
+    if(!O || !OPP){ box.style.display = 'none'; return; }
+    box.style.display = '';
+    $('duTitle').textContent = 'Growth: ' + ownLabel() + ' vs ' + oppLabel();
+    Promise.all([loadIndex(), loadIndexO()]).then(function(r){
+      if(tok !== duTok) return;
+      duList = duPeriods(r[0].filter(function(d){ return r[1].indexOf(d) >= 0; }));
+      // default: the latest finished phase; a choice made by the viewer is kept on reload
+      var days = duList.filter(function(p){ return p.k !== 'all'; });
+      if(!duList.some(function(p){ return p.k === duKey; })) duKey = '';
+      var sel = duKey || (days.length ? days[days.length - 1].k : duList.length ? 'all' : '');
+      $('duSel').innerHTML = duList.map(function(p){ return '<option value="' + p.k + '">' + esc(p.t) + '</option>'; }).join('') || '<option value="">–</option>';
+      $('duSel').value = sel;
+      duRender();
+    });
+  }
+  function duRender(){
+    var tok = duTok, key = $('duSel').value, p = duList.filter(function(x){ return x.k === key; })[0], body = $('duBody'), sum = $('duSum');
+    if(!p){ sum.textContent = ''; body.innerHTML = '<div class="sp-empty">No finished prep day yet. The first comparison appears after the next daily snapshot.</div>'; return; }
+    Promise.all([fetchDay(p.from), fetchDay(p.to), fetchDayO(p.from), fetchDayO(p.to)]).then(function(s){
+      if(tok !== duTok || $('duSel').value !== key) return;
+      if(s.some(function(x){ return !x || !x.state; })){ sum.textContent = ''; body.innerHTML = '<div class="sp-empty">The data of this period could not be loaded.</div>'; return; }
+      var a = ownLabel(), b = oppLabel(), winA = 0, winB = 0, h = '';
+      var diff = function(x0, x1, k){ var u = x0.state[k], v = x1.state[k]; return u == null || v == null ? null : v - u; };
+      DU.forEach(function(t){
+        var x = diff(s[0], s[1], t[0]), y = diff(s[2], s[3], t[0]);
+        if(x == null || y == null || (!x && !y)) return;
+        var mx = Math.max(Math.abs(x), Math.abs(y)), who = x > y ? 'a' : y > x ? 'b' : '';
+        if(who === 'a') winA++; if(who === 'b') winB++;
+        var hi = Math.max(x, y), lo = Math.min(x, y), more = '';
+        if(who && lo > 0){ var q = hi / lo; more = q >= 10 ? ' >×10' : q >= 2 ? ' ×' + q.toFixed(1).replace('.', ',') : ' +' + Math.round((q - 1) * 100) + ' %'; }
+        var line = function(cls, st_, lbl, v){ return '<div class="du-line du-' + cls + '"><span class="sp-st ' + st_ + '">' + esc(lbl) + '</span><span class="du-track"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + (Math.abs(v) / mx * 100).toFixed(1) + '%"></i></span><span class="du-val">' + sgn(v) + '</span></div>'; };
+        h += '<div class="du-row' + (t[0] === 'state_transfer' ? ' du-main' : '') + '" data-k="' + t[0] + '"><div class="du-name">' + esc(t[1]) + '</div><div class="du-bars">' + line('a', 'sp-st-a', a, x) + line('b', 'sp-st-b', b, y) + '</div>' +
+          '<div class="du-lead ' + who + '">' + (who ? esc(who === 'a' ? a : b) + more : 'even') + '</div></div>';
+      });
+      sum.innerHTML = 'More growth: <b>' + esc(a) + '</b> in ' + winA + ', <b>' + esc(b) + '</b> in ' + winB + (winA + winB === 1 ? ' category' : ' categories');
+      body.innerHTML = (h || '<div class="sp-empty">No changes in this period.</div>') +
+        '<div class="du-note">Change of the state totals from ' + esc(p.from) + ' to ' + esc(p.to) + '. The snapshots are taken shortly after 00:00 UTC; the running day appears after the next one. Each row has its own scale (the longer bar is the bigger change); striped red = decrease.</div>';
+    });
+  }
+  $('duSel').addEventListener('change', function(){ duKey = this.value; duRender(); });
+
   // ---- report: the five biggest gains per category ----
   function toast(msg){ var t = $('spToast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ t.classList.remove('show'); }, 2400); }
   function repData(){
@@ -2007,7 +2091,7 @@
       $('spSample').classList.toggle('on', !!D.sample);
       var nl = dayOf(D); if(nl !== LATEST) HIST = {}; LATEST = nl; IDX = null;
       var ol = O ? dayOf(O) : '', ok = O ? String(O.kid || (OPP && OPP.kid) || '') : ''; if(ol !== OC.latest || ok !== OC.kid) OC = ocNew(ol, ok); else OC.idx = null;
-      build(); totals(); subtitle(); btns(); render(); applyDelta();
+      build(); totals(); subtitle(); btns(); render(); applyDelta(); duInit();
       var sk = (D.stale || []).map(function(k){ var c = COLS.filter(function(x){ return x.k === k; })[0]; return c ? c.l : k; });
       $('note').textContent = 'Top 100 of each category. A dash means the player is not among the top 100 of that column. Tap a column header to sort' + (view === 'own' ? ', tap a player name for the history of that player' : '') + '.' + (sk.length ? ' Not updated in the last run: ' + sk.join(', ') + '.' : '');
     }).catch(function(){ $('sub').textContent = 'No data yet.'; $('spTbl').innerHTML = '<tbody><tr><td class="sp-empty">The data file data/power.json could not be loaded.</td></tr></tbody>'; });
