@@ -1,0 +1,43 @@
+name: Update troops
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = test with 3 players (writes data/troops_probe.json), full = all FC8-FC10 players (writes data/troops.json)'
+        required: true
+        default: 'probe'
+        type: choice
+        options:
+          - probe
+          - full
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-troops
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch troop levels
+        env:
+          WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+          TROOPS_PROBE_IDS: '94704631'
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "full" ]; then python tools/update_troops.py; else python tools/update_troops.py --probe 3; fi
+      - name: Commit changes
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Update troops" && git pull --rebase && git push)
