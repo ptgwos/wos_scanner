@@ -1,25 +1,18 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-01",
- "count": 20,
+ "date": "2026-12-02",
+ "count": 18,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Flame and Fangs",
+     "name": "Defeat nearby beasts",
      "category": "Events",
-     "when": "30 Nov 00:00 – 1 Dec 24:00",
-     "begin_ts": 1795996800,
-     "end_ts": 1796169600
-    },
-    {
-     "name": "Frostfire Mine",
-     "category": "Events",
-     "when": "1 Dec 2026 00:00 – 24:00",
+     "when": "1 Dec 00:00 – 2 Dec 24:00",
      "begin_ts": 1796083200,
-     "end_ts": 1796169600
+     "end_ts": 1796256000
     },
     {
      "name": "State of Power",
@@ -43,13 +36,6 @@
      "end_ts": 1796342400
     },
     {
-     "name": "Defeat nearby beasts",
-     "category": "Events",
-     "when": "1 Dec 00:00 – 2 Dec 24:00",
-     "begin_ts": 1796083200,
-     "end_ts": 1796256000
-    },
-    {
      "name": "Fortress Battles",
      "category": "Events",
      "when": "1 Dec 00:00 – 4 Dec 24:00",
@@ -69,19 +55,19 @@
      "when": "5 Dec 2026 12:00 – 17:00",
      "begin_ts": 1796472000,
      "end_ts": 1796490000
+    },
+    {
+     "name": "Flame and Fangs",
+     "category": "Events",
+     "when": "30 Nov 00:00 – 1 Dec 24:00",
+     "begin_ts": 1795996800,
+     "end_ts": 1796169600
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Hall of Heroes",
-     "category": "Deals",
-     "when": "29 Nov 00:00 – 1 Dec 24:00",
-     "begin_ts": 1795910400,
-     "end_ts": 1796169600
-    },
     {
      "name": "Journey Treasures",
      "category": "Deals",
@@ -102,6 +88,13 @@
      "when": "30 Nov 00:00 – 6 Dec 24:00",
      "begin_ts": 1795996800,
      "end_ts": 1796601600
+    },
+    {
+     "name": "Hall of Heroes",
+     "category": "Deals",
+     "when": "6 Dec 00:00 – 8 Dec 24:00",
+     "begin_ts": 1796515200,
+     "end_ts": 1796774400
     }
    ]
   },
@@ -109,25 +102,18 @@
    "name": "Thanksgiving",
    "events": [
     {
-     "name": "Thanksgiving Feast",
-     "category": "Thanksgiving",
-     "when": "1 Dec 00:01 – 2 Dec 00:01",
-     "begin_ts": 1796083260,
-     "end_ts": 1796169660
-    },
-    {
-     "name": "King of the Meadows",
-     "category": "Thanksgiving",
-     "when": "24 Nov 00:00 – 30 Nov 24:00",
-     "begin_ts": 1795478400,
-     "end_ts": 1796083200
-    },
-    {
      "name": "Thanksgiving Menu",
      "category": "Thanksgiving",
      "when": "24 Nov 00:00 – 30 Nov 24:00",
      "begin_ts": 1795478400,
      "end_ts": 1796083200
+    },
+    {
+     "name": "Thanksgiving Feast",
+     "category": "Thanksgiving",
+     "when": "1 Dec 00:01 – 2 Dec 00:01",
+     "begin_ts": 1796083260,
+     "end_ts": 1796169660
     }
    ]
   },
