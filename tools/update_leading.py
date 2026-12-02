@@ -10,6 +10,8 @@ Merged states (e.g. 631 -> 646: the API answers for the old number with the data
 States that do not exist (any more), e.g. 631 after a merger, are detected (HTTP 4xx or an empty answer), remembered under "gone" and only
 checked again every GONE_RECHECK days, so they cost (almost) nothing and never break the run.
 A state that fails for other reasons (timeout, 5xx) keeps its old values and is marked "stale".
+Two brackets: A (data/leading.json, data/leading/, data/leading_scores.json) and an optional B (data/leading_b.json, data/leading_b/,
+data/leading_scores_b.json), switchable on leading.html. States that lie in both brackets are fetched only once per run.
 Bracket: set by the super admin in access.html (Supabase table ld_settings, public read, read with the URL/key from eventplan-config.js);
 environment WOS_FIRST / WOS_LAST override it (tests); fallback = the bracket of the last data/leading.json, then 536-803.
 When the bracket changes, the old history is moved to data/leading_archive/<first>-<last>/ and the new one starts fresh.
@@ -22,7 +24,10 @@ import json, os, re, shutil, sys, time, urllib.request, urllib.error
 BASE = os.environ.get('WOS_API_BASE', 'https://api.whiteoutstats.com/v1')
 UA = 'state646-board/1.0 (+https://www.state646.com)'
 OUT = os.environ.get('WOS_OUT', 'data')
-FIRST, LAST = 536, 803                  # replaced in resolve_range()
+FIRST, LAST = 536, 803                  # the bracket that is being processed (set per bracket in run_slot())
+BRK = {}                                # {'a': (first, last, source), 'b': (first, last, source) or None}
+CACHE = {}                              # kid -> (code, entry): a state in both brackets costs one request
+NAMES = {'a': ('leading.json', 'leading', 'leading_scores.json', 'leading_archive'), 'b': ('leading_b.json', 'leading_b', 'leading_scores_b.json', 'leading_archive_b')}
 PAUSE = float(os.environ.get('WOS_PAUSE', '1.2'))
 MAXMIN = float(os.environ.get('WOS_MAXMIN', '40'))
 GONE_RECHECK = 14                       # days
@@ -93,11 +98,11 @@ def load(p):
         return None
 
 
-def resolve_range(old):
-    """Bracket: environment (tests) > Supabase table ld_settings (set in access.html) > last leading.json > 536-803."""
-    global FIRST, LAST
-    f, l, src = None, None, 'default'
-    if old.get('first') and old.get('last'): f, l, src = int(old['first']), int(old['last']), 'last run'
+def resolve_ranges(old_a, old_b):
+    """Brackets: environment (tests) > Supabase table ld_settings (set in access.html) > last leading.json > 536-803. B only when set (or environment)."""
+    fa = la = fb = lb = None; src_a = src_b = 'default'
+    if old_a.get('first') and old_a.get('last'): fa, la, src_a = int(old_a['first']), int(old_a['last']), 'last run'
+    if old_b.get('first') and old_b.get('last'): fb, lb, src_b = int(old_b['first']), int(old_b['last']), 'last run'
     url, key = os.environ.get('SUPABASE_URL', '').strip().rstrip('/'), os.environ.get('SUPABASE_KEY', '').strip()
     if not (url and key):
         try:    # no secrets needed: the public URL and key from eventplan-config.js (as in update_players.py)
@@ -107,19 +112,31 @@ def resolve_range(old):
         except Exception:
             pass
     if url and key:
-        try:
-            h = {'apikey': key, 'Accept': 'application/json', 'User-Agent': UA}
-            if key.startswith('eyJ'): h['Authorization'] = 'Bearer ' + key
-            with urllib.request.urlopen(urllib.request.Request(url + '/rest/v1/ld_settings?select=first_kid,last_kid&id=eq.1', headers=h), timeout=30) as r:
-                rows = json.loads(r.read().decode('utf-8'))
-            if rows and int(rows[0]['first_kid']) <= int(rows[0]['last_kid']): f, l, src = int(rows[0]['first_kid']), int(rows[0]['last_kid']), 'access.html setting'
-        except Exception as e:
-            print(f'bracket setting not readable ({e}), using the {src} value', flush=True)
+        h = {'apikey': key, 'Accept': 'application/json', 'User-Agent': UA}
+        if key.startswith('eyJ'): h['Authorization'] = 'Bearer ' + key
+        rows = None
+        for cols, two in (('first_kid,last_kid,first_kid_b,last_kid_b', True), ('first_kid,last_kid', False)):     # the second form works before the SQL update was run
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url + '/rest/v1/ld_settings?select=' + cols + '&id=eq.1', headers=h), timeout=30) as r:
+                    rows = json.loads(r.read().decode('utf-8'))
+                break
+            except Exception as e:
+                print(f'bracket setting not readable with columns {cols} ({e})', flush=True)
+        if rows:
+            r0 = rows[0]
+            try:
+                if int(r0['first_kid']) <= int(r0['last_kid']): fa, la, src_a = int(r0['first_kid']), int(r0['last_kid']), 'access.html setting'
+                if r0.get('first_kid_b') and r0.get('last_kid_b') and int(r0['first_kid_b']) <= int(r0['last_kid_b']): fb, lb, src_b = int(r0['first_kid_b']), int(r0['last_kid_b']), 'access.html setting'
+                elif 'first_kid_b' in r0: fb = lb = None                   # B was switched off in access.html
+            except Exception as e:
+                print(f'bracket setting unusable ({e})', flush=True)
     ef, el = os.environ.get('WOS_FIRST', '').strip(), os.environ.get('WOS_LAST', '').strip()
-    if ef and el: f, l, src = int(ef), int(el), 'environment'
-    if not (f and l): f, l, src = 536, 803, 'default'
-    FIRST, LAST = f, l
-    print(f'Bracket {FIRST}-{LAST} (source: {src})', flush=True)
+    if ef and el: fa, la, src_a = int(ef), int(el), 'environment'
+    ebf, ebl = os.environ.get('WOS_FIRST_B', '').strip(), os.environ.get('WOS_LAST_B', '').strip()
+    if ebf and ebl: fb, lb, src_b = int(ebf), int(ebl), 'environment'
+    if not (fa and la): fa, la, src_a = 536, 803, 'default'
+    BRK['a'] = (fa, la, src_a); BRK['b'] = (fb, lb, src_b) if (fb and lb) else None
+    print(f'Bracket A {fa}-{la} (source: {src_a})' + (f', bracket B {fb}-{lb} (source: {src_b})' if BRK['b'] else ', no bracket B'), flush=True)
 
 
 def stamp(t):
@@ -130,7 +147,14 @@ SCORES = {}
 
 
 def fetch_state(kid):
-    """-> ('ok', entry) | ('gone', None) | ('err', None)"""
+    """-> ('ok', entry) | ('gone', None) | ('err', None); the second element is True when it came from the cache (no request was made)"""
+    if kid in CACHE: return CACHE[kid][0], CACHE[kid][1], True
+    code, e = fetch_state_net(kid)
+    CACHE[kid] = (code, e)
+    return code, e, False
+
+
+def fetch_state_net(kid):
     code, d = get(f'/states/{kid}/ranks?board={BOARD}&limit=100')
     if code != 200: return code, None
     b = None
@@ -174,11 +198,14 @@ def dedupe(states, gone, today):
     return merged
 
 
-def main():
+def run_slot(slot, old):
+    """One bracket (slot 'a' or 'b'). Returns the exit code part (0 or 1)."""
+    global FIRST, LAST
+    FJ, FD, FS, FA = NAMES[slot]
+    FIRST, LAST = BRK[slot][0], BRK[slot][1]
+    SCORES.clear()
+    print(f'===== Bracket {slot.upper()}: states {FIRST}-{LAST} =====', flush=True)
     only = [int(x) for x in re.findall(r'\d+', os.environ.get('WOS_KIDS', ''))]
-    old = load(os.path.join(OUT, 'leading.json')) or {}
-    if old.get('sample'): old = {}
-    resolve_range(old)
     kids = only or list(range(FIRST, LAST + 1))
     # a different bracket (new transfer cycle): start fresh; the old history is archived once the new data is there
     changed = bool(old.get('first') and old.get('last')) and (int(old['first']), int(old['last'])) != (FIRST, LAST) and not only
@@ -201,7 +228,7 @@ def main():
             if age < GONE_RECHECK: n_skip += 1; continue
         if (time.time() - T0) / 60 > MAXMIN:
             print(f'Time limit of {MAXMIN:g} min reached at state {kid}; the remaining states keep their old values.', flush=True); break
-        code, e = fetch_state(kid); n_req += 1
+        code, e, cached = fetch_state(kid); n_req += 0 if cached else 1
         if code == 'ok':
             if n_ok == 0 and k in states: print(f"  check state {k}: top-1 before {states[k].get('t1')}, now {e.get('t1')}; sum before {states[k].get('s')}, now {e.get('s')}", flush=True)
             states[k] = e; gone.pop(k, None); n_ok += 1; fails_in_row = 0
@@ -215,7 +242,7 @@ def main():
             n_err += 1; fails_in_row += 1
             if k in states: states[k]['stale'] = True
             if fails_in_row >= 8: print('8 failures in a row: the API seems to have a problem, stopping. Old values are kept.', flush=True); break
-        time.sleep(PAUSE)
+        if not cached: time.sleep(PAUSE)
     merged = dedupe(states, gone, today)
     if merged: print('Merged states (identical data, dropped): ' + ', '.join(f'{a} -> {b}' for a, b in sorted(merged.items())), flush=True)
     old_merged = dict(old.get('merged') or {}); old_merged.update(merged)
@@ -232,41 +259,54 @@ def main():
     # research file data/leading_scores.json: the top-100 scores of every state (written on every run, also when nothing else changed)
     os.makedirs(OUT, exist_ok=True)
     try:
-        oldsc = load(os.path.join(OUT, 'leading_scores.json')) or {}
+        oldsc = load(os.path.join(OUT, FS)) or {}
         sc = dict(oldsc.get('states') or {}); sc.update(SCORES)
         sc = {k: v for k, v in sc.items() if k in out['states']}
-        with open(os.path.join(OUT, 'leading_scores.json') + '.tmp', 'w', encoding='utf-8') as f:
+        with open(os.path.join(OUT, FS) + '.tmp', 'w', encoding='utf-8') as f:
             json.dump({'captured': cap, 'updated': int(time.time()), 'states': dict(sorted(sc.items(), key=lambda kv: int(kv[0])))}, f, separators=(',', ':'))
-        os.replace(os.path.join(OUT, 'leading_scores.json') + '.tmp', os.path.join(OUT, 'leading_scores.json'))
+        os.replace(os.path.join(OUT, FS) + '.tmp', os.path.join(OUT, FS))
     except Exception as e:
         print(f'scores file skipped: {e}', flush=True)
     same = old.get('states') == out['states'] and old.get('gone') == out['gone'] and old.get('merged') == out['merged'] and old.get('captured') == cap
     if same:
-        print('Nothing changed since the last run, nothing written.'); write_usage(os.path.join(OUT, 'usage.json'), 'leading state job'); return 0
+        print('Nothing changed since the last run, nothing written.'); return 0
     if prev_old is not None:                                  # archive the history of the old bracket
-        ad = os.path.join(OUT, 'leading_archive', f"{prev_old['first']}-{prev_old['last']}")
+        ad = os.path.join(OUT, FA, f"{prev_old['first']}-{prev_old['last']}")
         os.makedirs(ad, exist_ok=True)
         try:
             with open(os.path.join(ad, 'leading_final.json'), 'w', encoding='utf-8') as f: json.dump(prev_old, f, ensure_ascii=False, separators=(',', ':'))
-            ld = os.path.join(OUT, 'leading')
+            ld = os.path.join(OUT, FD)
             for fn in (os.listdir(ld) if os.path.isdir(ld) else []):
                 if fn.endswith('.json'): shutil.move(os.path.join(ld, fn), os.path.join(ad, fn))
             print(f'Old history archived in {ad}', flush=True)
         except Exception as e:
             print(f'archiving failed: {e}', flush=True)
-    os.makedirs(os.path.join(OUT, 'leading'), exist_ok=True)
+    os.makedirs(os.path.join(OUT, FD), exist_ok=True)
     day = time.strftime('%Y-%m-%d', time.gmtime(cap)) if cap else today
     snap = {'captured': cap, 's': {k: [v['s'], v['n'], v.get('c')] for k, v in out['states'].items() if not v.get('stale')}}
-    for path, data in ((os.path.join(OUT, 'leading.json'), out), (os.path.join(OUT, 'leading', day + '.json'), snap)):
+    for path, data in ((os.path.join(OUT, FJ), out), (os.path.join(OUT, FD, day + '.json'), snap)):
         with open(path + '.tmp', 'w', encoding='utf-8') as f: json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
         os.replace(path + '.tmp', path)
-    d = os.path.join(OUT, 'leading')
+    d = os.path.join(OUT, FD)
     days = sorted(f[:-5] for f in os.listdir(d) if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
     with open(os.path.join(d, 'index.json') + '.tmp', 'w', encoding='utf-8') as f: json.dump({'dates': days}, f, separators=(',', ':'))
     os.replace(os.path.join(d, 'index.json') + '.tmp', os.path.join(d, 'index.json'))
-    print(f'Written: data/leading.json and data/leading/{day}.json ({len(days)} days of history).', flush=True)
-    write_usage(os.path.join(OUT, 'usage.json'), 'leading state job')
+    print(f'Written: data/{FJ} and data/{FD}/{day}.json ({len(days)} days of history).', flush=True)
     return 1 if n_err > max(3, len(kids) // 20) else 0      # a few failed states are no reason to mark the whole run as failed
+
+
+def main():
+    old = {s_: (load(os.path.join(OUT, NAMES[s_][0])) or {}) for s_ in ('a', 'b')}
+    for s_ in old:
+        if old[s_].get('sample'): old[s_] = {}
+    resolve_ranges(old['a'], old['b'])
+    # the run_slot code reads "old" for its own bracket; the bracket-change test uses old['first'/'last']
+    rc = 0
+    for slot in ('a', 'b'):
+        if not BRK.get(slot): continue
+        rc = max(rc, run_slot(slot, old[slot]))
+    write_usage(os.path.join(OUT, 'usage.json'), 'leading state job')
+    return rc
 
 
 if __name__ == '__main__':
