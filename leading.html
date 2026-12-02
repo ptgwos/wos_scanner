@@ -1129,6 +1129,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     <div class="eyebrow">State 646 — Leading State</div>
     <h1>Leading <span>State</span></h1>
     <p class="subtitle" id="sub">Loading …</p>
+    <div class="seg" id="ldBr" role="group" aria-label="Bracket" style="display:none;justify-content:center;margin-top:12px"></div>
   </header>
 
   <div class="divider"></div>
@@ -1160,7 +1161,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     <div style="overflow:auto;padding:6px 0 4px"><div id="ldDtShot"></div></div></div></div>
   <div class="sp-toast" id="spToast" role="status"></div>
 
-  <footer id="foot">State 646 · Leading State — data: Whiteout Stats API · build 2026-11-14 · l7</footer>
+  <footer id="foot">State 646 · Leading State — data: Whiteout Stats API · build 2026-12-02 · l8</footer>
 </div>
 
 <script>
@@ -1179,13 +1180,31 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   function stamp(t){ if(!t) return 'unknown'; var d = new Date(t * 1000); function z(n){ return ('0' + n).slice(-2); } return d.getUTCFullYear() + '-' + z(d.getUTCMonth() + 1) + '-' + z(d.getUTCDate()) + ' ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()) + ' UTC'; }
   function getJ(u){ return fetch(u + (u.indexOf('?') < 0 ? '?t=' + Date.now() : ''), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }); }
 
+  // two brackets (A = data/leading*.json, B = data/leading_b*.json): the switch is shown when both exist
+  var BR = 'a', BH = {};
+  try { if(localStorage.getItem('ld_br') === 'b') BR = 'b'; } catch(e) {}
+  function PF(b){ b = b || BR; return b === 'b' ? {j: 'data/leading_b.json', d: 'data/leading_b/', s: 'data/leading_scores_b.json'} : {j: 'data/leading.json', d: 'data/leading/', s: 'data/leading_scores.json'}; }
+  function brDraw(){
+    var el = $('ldBr'); if(!el) return;
+    if(!(BH.a && BH.b)){ el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = ['a', 'b'].map(function(k){ return '<button type="button" data-b="' + k + '" class="' + (BR === k ? 'active' : '') + '" title="Bracket ' + k.toUpperCase() + '">' + k.toUpperCase() + ' · ' + BH[k].first + '–' + BH[k].last + '</button>'; }).join('');
+  }
+  function brHeads(){
+    ['a', 'b'].forEach(function(k){
+      if(BH[k] !== undefined) return; BH[k] = 0;
+      getJ(PF(k).j).then(function(j){ if(j && j.first && j.last && !j.sample){ BH[k] = {first: j.first, last: j.last}; brDraw(); } }).catch(function(){});
+    });
+  }
+
   function load(){
-    SC = null;
-    return getJ('data/leading.json').then(function(d){ D = d; return getJ('data/leading/index.json').catch(function(){ return {dates: []}; }); }).then(function(ix){
+    SC = null; SCP = null;
+    var pf = PF();
+    return getJ(pf.j).then(function(d){ D = d; if(d.first && d.last) BH[BR] = {first: d.first, last: d.last}; return getJ(pf.d + 'index.json').catch(function(){ return {dates: []}; }); }).then(function(ix){
       var dates = (ix.dates || []).slice(-HMAX);
-      return Promise.all(dates.map(function(x){ return getJ('data/leading/' + x + '.json').then(function(j){ j.date = x; return j; }).catch(function(){ return null; }); }));
-    }).then(function(h){ HIST = h.filter(Boolean).sort(function(a, b){ return a.date < b.date ? -1 : 1; }); build(); render(); })
-      .catch(function(){ D = null; $('sub').textContent = 'No data yet'; $('ldHero').innerHTML = ''; $('ldTbl').innerHTML = ''; $('ldChart').innerHTML = ''; $('ldChips').innerHTML = ''; $('ldNote').innerHTML = '<div class="ld-empty">There is no data yet. Run the workflow “Update Leading State” in GitHub (Actions) once.</div>'; });
+      return Promise.all(dates.map(function(x){ return getJ(pf.d + x + '.json').then(function(j){ j.date = x; return j; }).catch(function(){ return null; }); }));
+    }).then(function(h){ HIST = h.filter(Boolean).sort(function(a, b){ return a.date < b.date ? -1 : 1; }); build(); render(); brHeads(); brDraw(); })
+      .catch(function(){ if(BR === 'b'){ BR = 'a'; try { localStorage.setItem('ld_br', 'a'); } catch(e) {} return load(); } D = null; $('sub').textContent = 'No data yet'; $('ldHero').innerHTML = ''; $('ldTbl').innerHTML = ''; $('ldChart').innerHTML = ''; $('ldChips').innerHTML = ''; $('ldNote').innerHTML = '<div class="ld-empty">There is no data yet. Run the workflow “Update Leading State” in GitHub (Actions) once.</div>'; });
   }
 
   // ---- rows with rank, gap, change ----
@@ -1380,7 +1399,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   function dtOpen(k){
     if(!D || !ROWS.length) return;
     DT.k = String(k); $('ldDt').classList.add('open'); dtRender(); loadLib().catch(function(){});
-    if(!SC && !SCP) SCP = getJ('data/leading_scores.json').then(function(j){ SC = j; SCP = null; if($('ldDt').classList.contains('open')) dtRender(); }).catch(function(){ SC = {states: {}}; SCP = null; });
+    if(!SC && !SCP) SCP = getJ(PF().s).then(function(j){ SC = j; SCP = null; if($('ldDt').classList.contains('open')) dtRender(); }).catch(function(){ SC = {states: {}}; SCP = null; });
   }
   function dtClose(){ $('ldDt').classList.remove('open'); }
   $('ldTbl').addEventListener('click', function(e){ if(e.target.closest('th')) return; var tr = e.target.closest('tr[data-k]'); if(tr) dtOpen(tr.dataset.k); });
@@ -1478,6 +1497,12 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   $('ldShCopy').addEventListener('click', function(){ shareImage(this, 'copy'); });
   $('ldShSave').addEventListener('click', function(){ shareImage(this, 'save'); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') shareClose(); });
+  $('ldBr').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b || !b.dataset.b || b.dataset.b === BR) return;
+    BR = b.dataset.b; try { localStorage.setItem('ld_br', BR); } catch(x) {}
+    st.sel = null; st.base = 'prev'; st.q = ''; st.top = false; $('ldTop').classList.remove('sp-act'); var q = $('ldq'); if(q) q.value = '';
+    load();
+  });
   var rb = $('refreshBtn'); if(rb) rb.addEventListener('click', function(){ load(); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && D && Date.now() / 1000 - D.updated > 900) load(); });
   var th0 = $('themeToggle');

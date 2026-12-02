@@ -1117,7 +1117,7 @@
   </header>
   <div class="divider"></div>
   <div class="panel" id="adm"><div class="rl-empty">Loading …</div></div>
-  <footer id="foot">State 646 · Admin — data: Supabase · build 2026-11-27 · a26</footer>
+  <footer id="foot">State 646 · Admin — data: Supabase · build 2026-12-02 · a27</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1162,7 +1162,7 @@
         {id: 'u3', name: 'Anna', role: 'editor', alliances: ['PKB', 'GYN'], active: true, pages: []}, {id: 'u4', name: 'Old user', role: 'editor', alliances: ['PKB'], active: false, pages: []}];
       var hqDb = {PKB: {t: '600/600', i: '300/900'}};
       var alDb = [{tag: 'PKB', selected: true, manual: false, color: '#f2b705', battle: true, moons: 4, stars: 2}, {tag: 'AIR', selected: true, manual: false, color: '#2563eb', battle: false, moons: 0, stars: 0}, {tag: 'GYN', selected: true, manual: false, color: '#f2b705', battle: true, moons: 0, stars: 1}];
-      var ldDb = {first_kid: 536, last_kid: 803, updated_by: 'Peter', updated_at: '2026-11-01T10:00:00Z'};
+      var ldDb = {first_kid: 617, last_kid: 892, first_kid_b: 469, last_kid_b: 697, updated_by: 'Peter', updated_at: '2026-11-01T10:00:00Z'};
       var rq = [{discord_id: '123456789012345678', name: 'xX_frostwolf_Xx', nick: 'Frosty (PKB)', avatar: '', created_at: '2026-10-26T18:00:00Z', member: true}, {discord_id: '223456789012345678', name: 'Stranger', avatar: '', created_at: '2026-10-26T19:10:00Z', member: false}];
       return {
         me: function(c){ return Promise.resolve(c === 'admin' ? {role: 'super', name: 'Test admin', rallyleads: true} : c === 'viewer' ? {role: 'admin', name: 'Test viewer', rallyleads: false} : null); },
@@ -1173,7 +1173,7 @@
         hqsel: function(){ return Promise.resolve(Object.keys(hqDb).map(function(t){ var h = hqDb[t], a = /(\d+)\/(\d+)/.exec(h.t || ''), b = /(\d+)\/(\d+)/.exec(h.i || ''); return {tag: t, t_x: a ? +a[1] : null, t_y: a ? +a[2] : null, i_x: b ? +b[1] : null, i_y: b ? +b[2] : null}; })); },
         hqset: function(a){ if(a.p_code !== 'admin') return Promise.reject(new Error('Not allowed (super admin only).')); a.p_items.forEach(function(it){ if(it.t || it.i) hqDb[it.tag] = {t: it.t, i: it.i}; else delete hqDb[it.tag]; }); return Promise.resolve(a.p_items.length); },
         ldget: function(){ return Promise.resolve(JSON.parse(JSON.stringify(ldDb))); },
-        ldset: function(a){ if(a.p_first > a.p_last) return Promise.reject(new Error('Invalid bracket: from must be 1 or more and not above to.')); ldDb = {first_kid: a.p_first, last_kid: a.p_last, updated_by: 'Test admin', updated_at: new Date().toISOString()}; return Promise.resolve(); },
+        ldset: function(a){ if(a.p_first > a.p_last) return Promise.reject(new Error('Invalid bracket: from must be 1 or more and not above to.')); ldDb = {first_kid: a.p_first, last_kid: a.p_last, first_kid_b: a.p_first_b == null ? null : a.p_first_b, last_kid_b: a.p_last_b == null ? null : a.p_last_b, updated_by: 'Test admin', updated_at: new Date().toISOString()}; return Promise.resolve(); },
         alset: function(a){ a.p_items.forEach(function(it){ var r = alDb.filter(function(x){ return x.tag === it.tag; })[0]; if(r){ r.selected = it.selected; r.manual = r.manual || !!it.manual; if('color' in it) r.color = it.color || null; if('battle' in it) r.battle = !!it.battle; if('moons' in it) r.moons = it.moons; if('stars' in it) r.stars = it.stars; } else alDb.push({tag: it.tag, selected: it.selected, manual: !!it.manual, color: it.color || null, battle: !!it.battle, moons: it.moons || 0, stars: it.stars || 0}); }); return Promise.resolve(a.p_items.length); },
         reqs: function(){ return Promise.resolve(JSON.parse(JSON.stringify(rq))); },
         link: function(a){ var u = users.filter(function(x){ return x.id === a.p_uid; })[0]; u.discord_id = a.p_did; rq = rq.filter(function(r){ return r.discord_id !== a.p_did; }); return Promise.resolve(); },
@@ -1198,9 +1198,11 @@
       return fetch(CFG.url.replace(/\/+$/, '') + '/rest/v1/alli_hq?select=tag,t_x,t_y,i_x,i_y', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     }
     function ldget(){
-      return fetch(CFG.url.replace(/\/+$/, '') + '/rest/v1/ld_settings?select=first_kid,last_kid,updated_at,updated_by&id=eq.1', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(a){ return a && a[0] ? a[0] : null; });
+      var u = CFG.url.replace(/\/+$/, '') + '/rest/v1/ld_settings?select=';
+      function q(cols){ return fetch(u + cols + '&id=eq.1', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(a){ return a && a[0] ? a[0] : null; }); }
+      return q('first_kid,last_kid,first_kid_b,last_kid_b,updated_at,updated_by').catch(function(){ return q('first_kid,last_kid,updated_at,updated_by'); });   // the second form works before leading_two.sql was run
     }
-    return {alsel: alsel, hqsel: hqsel, hqset: function(a){ return rpc('sa_hq_set', a); }, ldget: ldget, ldset: function(a){ return rpc('ld_range_set', a); }, alset: function(a){ return rpc('sa_alli_set', a); }, me: function(c){ return rpc('sa_me', {p_code: c}); }, list: function(c){ return rpc('sa_list', {p_code: c}); }, set: function(a){ return rpc('sa_set', a); }, save: function(a){ return rpc('ev_user_save', a); },
+    return {alsel: alsel, hqsel: hqsel, hqset: function(a){ return rpc('sa_hq_set', a); }, ldget: ldget, ldset: function(a){ return rpc('ld_ranges_set', a); }, alset: function(a){ return rpc('sa_alli_set', a); }, me: function(c){ return rpc('sa_me', {p_code: c}); }, list: function(c){ return rpc('sa_list', {p_code: c}); }, set: function(a){ return rpc('sa_set', a); }, save: function(a){ return rpc('ev_user_save', a); },
       reqs: function(c){ return rpc('sa_requests', {p_code: c}); }, link: function(a){ return rpc('sa_dc_link', a); }, mknew: function(a){ return rpc('sa_dc_new', a); }, reject: function(a){ return rpc('sa_dc_reject', a); }, unlink: function(a){ return rpc('sa_dc_unlink', a); },
       usernew: function(a){ return rpc('sa_user_new', a); }, userdc: function(a){ return rpc('sa_user_discord', a); }};
   })();
@@ -1333,18 +1335,33 @@
     tabPos();
   }
   window.addEventListener('resize', tabPos);
+  function ldNum(id){ var v = parseInt($(id).value, 10); return isNaN(v) ? null : v; }
+  function ldVals(){ return {f: ldNum('ldF'), l: ldNum('ldL'), fb: $('ldFb') ? ldNum('ldFb') : null, lb: $('ldLb') ? ldNum('ldLb') : null}; }
   function ldHtml(){
     if(!st.ld) return '<div class="dq"><h3>Leading State – states of the bracket</h3><p class="ad-note" style="margin:0">Not set up yet: please run leading.sql in Supabase (see the instructions).</p></div>';
-    var f = st.ld.first_kid, l = st.ld.last_kid;
+    var f = st.ld.first_kid, l = st.ld.last_kid, hasB = 'first_kid_b' in st.ld, fb = st.ld.first_kid_b, lb = st.ld.last_kid_b;
+    function inp(id, v){ return '<input type="number" id="' + id + '" min="1" max="9999" value="' + (v == null ? '' : v) + '" style="width:90px">'; }
     return '<div class="dq" id="ldBox"><h3>Leading State – states of the bracket</h3>' +
-      '<p class="ad-note" style="margin:0 0 8px">The Leading State page compares the states of the current transfer bracket. Enter the first and the last state number of the new bracket. It is used by the next run of “Update Leading State” (' + (l - f + 1) + ' states = ' + (l - f + 1) + ' API requests per run). <b>A new bracket starts a fresh history</b>; the old one is kept in an archive folder.</p>' +
-      '<div class="al-bar">From <input type="number" id="ldF" min="1" max="9999" value="' + f + '" style="width:90px"> to <input type="number" id="ldL" min="1" max="9999" value="' + l + '" style="width:90px"> <button type="button" class="btn" id="ldSave" disabled>Save</button>' +
+      '<p class="ad-note" style="margin:0 0 8px">The Leading State page compares the states of a transfer bracket. Enter the first and the last state number. With a second bracket B you can switch between two brackets on the page. They are used by the next run of “Update Leading State” (one API request per state; states in both brackets are fetched only once). <b>A new bracket starts a fresh history</b>; the old one is kept in an archive folder.</p>' +
+      '<div class="al-bar"><b style="min-width:78px;display:inline-block">Bracket A</b> From ' + inp('ldF', f) + ' to ' + inp('ldL', l) + '</div>' +
+      (hasB ? '<div class="al-bar" style="margin-top:8px"><b style="min-width:78px;display:inline-block">Bracket B</b> From ' + inp('ldFb', fb) + ' to ' + inp('ldLb', lb) + ' <span class="ad-note">(leave both empty = no bracket B)</span></div>'
+            : '<p class="ad-note" style="margin:8px 0 0">Bracket B is not available yet: please run leading_two.sql in Supabase first.</p>') +
+      '<div class="al-bar" style="margin-top:10px"><button type="button" class="btn" id="ldSave" disabled>Save</button>' +
       '<span class="ad-note" id="ldNote" style="margin-left:8px">' + (st.ld.updated_by ? 'Last changed by ' + esc(st.ld.updated_by) + (st.ld.updated_at ? ' on ' + esc(String(st.ld.updated_at).slice(0, 10)) : '') + '.' : '') + '</span></div></div>';
   }
   function ldCheck(){
-    var f = parseInt($('ldF').value, 10), l = parseInt($('ldL').value, 10), sv = $('ldSave'), same = f === st.ld.first_kid && l === st.ld.last_kid;
-    sv.disabled = !(f >= 1 && l <= 9999 && f <= l && l - f + 1 <= 600) || same; sv.textContent = 'Save'; sv.dataset.arm = '';
-    $('ldNote').textContent = f > l ? 'The first state must not be above the last.' : l - f + 1 > 600 ? 'At most 600 states.' : same ? '' : (l - f + 1) + ' states = ' + (l - f + 1) + ' API requests per run.';
+    var v = ldVals(), sv = $('ldSave'), hasB = !!$('ldFb'), msg = '', ok = true;
+    function bad(a, b){ return !(a >= 1 && b <= 9999 && a <= b && b - a + 1 <= 600); }
+    if(v.f == null || v.l == null || bad(v.f, v.l)){ ok = false; msg = (v.f != null && v.l != null && v.f > v.l) ? 'Bracket A: the first state must not be above the last.' : 'Bracket A: please enter two state numbers (at most 600 states).'; }
+    var useB = hasB && (v.fb != null || v.lb != null);
+    if(ok && useB && (v.fb == null || v.lb == null || bad(v.fb, v.lb))){ ok = false; msg = (v.fb != null && v.lb != null && v.fb > v.lb) ? 'Bracket B: the first state must not be above the last.' : 'Bracket B: enter both numbers (at most 600 states) or leave both empty.'; }
+    var same = v.f === st.ld.first_kid && v.l === st.ld.last_kid && (!hasB || ((v.fb == null ? null : v.fb) === (st.ld.first_kid_b == null ? null : st.ld.first_kid_b) && (v.lb == null ? null : v.lb) === (st.ld.last_kid_b == null ? null : st.ld.last_kid_b)));
+    if(ok && !same){
+      var seen = {}, n = 0; function add(a, b){ for(var k = a; k <= b; k++){ if(!seen[k]){ seen[k] = 1; n++; } } } add(v.f, v.l); if(useB) add(v.fb, v.lb);
+      msg = n + ' different states = up to ' + n + ' API requests per run.';
+    }
+    sv.disabled = !ok || same; sv.textContent = 'Save'; sv.dataset.arm = '';
+    $('ldNote').textContent = msg;
   }
   function alHtml(){
     if(!st.al || !st.al.db) return '<div class="dq"><h3>Alliances of State 646</h3><p class="ad-note" style="margin:0">Not set up yet: please run alliances.sql in Supabase (see the instructions).</p></div>';
@@ -1393,7 +1410,7 @@
   function dcDo(fn, args, msg){
     api[fn](args).then(function(){ toast(msg, true); load(); }).catch(function(err){ toast(err.message); });
   }
-  $('adm').addEventListener('input', function(e){ if(e.target.id === 'alQ'){ st.alQ = e.target.value; alRows(); } if(e.target.id === 'ldF' || e.target.id === 'ldL') ldCheck(); });
+  $('adm').addEventListener('input', function(e){ if(e.target.id === 'alQ'){ st.alQ = e.target.value; alRows(); } if(e.target.id === 'ldF' || e.target.id === 'ldL' || e.target.id === 'ldFb' || e.target.id === 'ldLb') ldCheck(); });
   $('adm').addEventListener('click', function(e){
     var b = e.target.closest('button'); if(!b) return;
     if(b.dataset.tab){ tabSet(b.dataset.tab); return; }
@@ -1407,8 +1424,9 @@
     }
     if(b.id === 'ldSave'){
       if(b.dataset.arm !== '1'){ b.dataset.arm = '1'; b.textContent = 'Really change? New history'; clearTimeout(b._t); b._t = setTimeout(function(){ if(document.body.contains(b)){ b.dataset.arm = ''; b.textContent = 'Save'; } }, 5000); return; }
-      var f = parseInt($('ldF').value, 10), l = parseInt($('ldL').value, 10); b.disabled = true;
-      api.ldset({p_code: st.code, p_first: f, p_last: l}).then(function(){ toast('Saved: states ' + f + '–' + l + ' – active with the next “Update Leading State” run', true); return api.ldget().then(function(o){ st.ld = o; draw(); }); })
+      var v = ldVals(), f = v.f, l = v.l, useB = $('ldFb') && v.fb != null && v.lb != null; b.disabled = true;
+      var args = {p_code: st.code, p_first: f, p_last: l}; if($('ldFb')){ args.p_first_b = useB ? v.fb : null; args.p_last_b = useB ? v.lb : null; }
+      api.ldset(args).then(function(){ toast('Saved: A ' + f + '–' + l + (useB ? ', B ' + v.fb + '–' + v.lb : '') + ' – active with the next “Update Leading State” run', true); return api.ldget().then(function(o){ st.ld = o; draw(); }); })
         .catch(function(err){ toast(err.message); b.disabled = false; });
       return;
     }
