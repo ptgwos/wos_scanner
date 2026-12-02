@@ -1,0 +1,240 @@
+{
+ "asked": [
+  "84346030",
+  "93508262",
+  "94704631"
+ ],
+ "headers": {
+  "x-ratelimit-limit-minute": "360",
+  "x-ratelimit-remaining-minute": "359",
+  "x-ratelimit-reset-minute": "1796202300",
+  "x-ratelimit-limit-day": "30000",
+  "x-ratelimit-remaining-day": "28679",
+  "x-ratelimit-reset-day": "1796256000"
+ },
+ "answer": {
+  "ok": true,
+  "id_type": "chief_id",
+  "include": [
+   "troops"
+  ],
+  "requested": 3,
+  "count": 3,
+  "refresh": {
+   "done": 2,
+   "cooldown": 1
+  },
+  "players": [
+   {
+    "ok": true,
+    "uid": 21048226,
+    "chief_id": 84346030,
+    "id_type": "chief_id",
+    "include": [
+     "troops"
+    ],
+    "fresh": true,
+    "cached_at": 1796202281.5899253,
+    "age_seconds": 0,
+    "player": {
+     "uid": 21048226,
+     "chief_id": 84346030,
+     "fid": 84346030,
+     "nick_name": "Sekhmet ༺ʍǟʀɨɛ༻",
+     "kid": 646,
+     "power": 3492365907,
+     "furnace_level": 80,
+     "vip": null,
+     "x": 729,
+     "y": 517,
+     "kills": 727371148,
+     "office": 0,
+     "online": true,
+     "last_active_at": 1796202248.0,
+     "last_login": "Active 34s ago",
+     "avatar_url": "https://gof-formal-avatar.akamaized.net/avatar/2026/12/02/Pjk7m4_1796188429.png",
+     "alliance": {
+      "aid": 631000173,
+      "abbr": "TBR",
+      "name": "TacticalBakedRCP",
+      "rank": 4,
+      "rank_label": "R4",
+      "power": 84717749114,
+      "count": 98,
+      "flag_url": "/assets/icons/alliance_badge_006.png",
+      "leader_name": "Lil Meow Meow"
+     },
+     "shield_endtime": null,
+     "burn_endtime": null,
+     "language": "en"
+    },
+    "troops": [
+     {
+      "type": "infantry",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 11200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_11200.png"
+     },
+     {
+      "type": "lancer",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 21200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_21200.png"
+     },
+     {
+      "type": "marksman",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 31200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_31200.png"
+     }
+    ],
+    "troops_checked_at": 1796202281.5899253,
+    "refresh": "done"
+   },
+   {
+    "ok": true,
+    "uid": 23374200,
+    "chief_id": 93508262,
+    "id_type": "chief_id",
+    "include": [
+     "troops"
+    ],
+    "fresh": true,
+    "cached_at": 1796202282.1538482,
+    "age_seconds": 0,
+    "player": {
+     "uid": 23374200,
+     "chief_id": 93508262,
+     "fid": 93508262,
+     "nick_name": "Zerethusta",
+     "kid": 646,
+     "power": 3316306499,
+     "furnace_level": 80,
+     "vip": null,
+     "x": 447,
+     "y": 443,
+     "kills": 974065564,
+     "office": 14,
+     "online": true,
+     "last_active_at": 1796202242.0,
+     "last_login": "Active 40s ago",
+     "avatar_url": "https://gof-formal-avatar.akamaized.net/avatar/2026/02/28/gn7yVl_1772316879.png",
+     "alliance": {
+      "aid": 631000007,
+      "abbr": "BLP",
+      "name": "BlackPearl",
+      "rank": 4,
+      "rank_label": "R4",
+      "power": 101813784785,
+      "count": 99,
+      "flag_url": "/assets/icons/alliance_badge_001.png",
+      "leader_name": "Nikkithena"
+     },
+     "shield_endtime": null,
+     "burn_endtime": null,
+     "language": "en"
+    },
+    "troops": [
+     {
+      "type": "infantry",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 11200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_11200.png"
+     },
+     {
+      "type": "lancer",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 21200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_21200.png"
+     },
+     {
+      "type": "marksman",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 31200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_31200.png"
+     }
+    ],
+    "troops_checked_at": 1796202282.1538482,
+    "refresh": "done"
+   },
+   {
+    "ok": true,
+    "uid": 23395715,
+    "chief_id": 94704631,
+    "id_type": "chief_id",
+    "include": [
+     "troops"
+    ],
+    "fresh": false,
+    "cached_at": 1796197879.9867058,
+    "age_seconds": 4400,
+    "player": {
+     "uid": 23395715,
+     "chief_id": 94704631,
+     "fid": 94704631,
+     "nick_name": "Peter the Seagod",
+     "kid": 646,
+     "power": 1441348568,
+     "furnace_level": 80,
+     "vip": null,
+     "x": 733,
+     "y": 538,
+     "kills": 112855817,
+     "office": 0,
+     "online": false,
+     "last_active_at": 1796193452.0,
+     "last_login": "Last active 2h ago",
+     "avatar_url": "https://gof-formal-avatar.akamaized.net/avatar/2026/12/01/AM8GY3_1796090783.png",
+     "alliance": {
+      "aid": 631000173,
+      "abbr": "TBR",
+      "name": "TacticalBakedRCP",
+      "rank": 4,
+      "rank_label": "R4",
+      "power": 84717749114,
+      "count": 98,
+      "flag_url": "/assets/icons/alliance_badge_006.png",
+      "leader_name": "Lil Meow Meow"
+     },
+     "shield_endtime": null,
+     "burn_endtime": null,
+     "language": "en"
+    },
+    "troops": [
+     {
+      "type": "infantry",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 11200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_11200.png"
+     },
+     {
+      "type": "lancer",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 21200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_21200.png"
+     },
+     {
+      "type": "marksman",
+      "tier": 12,
+      "fire_crystal_level": 10,
+      "troop_id": 31200,
+      "icon": "https://whiteoutstats.com/static/troops/soldier_avatar_31200.png"
+     }
+    ],
+    "troops_checked_at": 1796197879.9867058,
+    "refresh": "cooldown"
+   }
+  ],
+  "not_found": [],
+  "pending": [],
+  "failed": []
+ }
+}
