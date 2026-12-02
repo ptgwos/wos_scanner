@@ -65,11 +65,41 @@ def stamp(t):
     return time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(t)) if t else 'unknown'
 
 
+NAME_KEYS = ('nick_name', 'nickname', 'name', 'player_name', 'display_name', 'nick')
+NAME_WARNED = []
+
+
+def pick_name(r):
+    """Player name of a board row; the API field has been renamed or empty before, so several keys are tried."""
+    for k in NAME_KEYS:
+        v = r.get(k)
+        if isinstance(v, str) and v.strip(): return v
+    return ''
+
+
+def known_names(old, hist_prefix):
+    """Names we already know (uid / chief id -> name), used when the API sends no name: the previous status, the roster
+    (data/players.json) and the last day files of this state. Real names only, never the '?' placeholder."""
+    kn = {}
+    def add(i, n):
+        if i is not None and isinstance(n, str) and n and n != '?': kn.setdefault(str(i), n)
+    for u, v in (old.get('players') or {}).items(): add(u, v.get('n')); add(v.get('c'), v.get('n'))
+    if not hist_prefix:                                     # the roster only knows our own state
+        for u, v in ((load(os.path.join(OUT, 'players.json')) or {}).get('players') or {}).items(): add(u, v.get('n'))
+    d = os.path.join(OUT, 'power')
+    if os.path.isdir(d):
+        rx = re.compile('^' + re.escape(hist_prefix) + r'\d{4}-\d{2}-\d{2}\.json$')
+        for f in sorted((f for f in os.listdir(d) if rx.match(f)), reverse=True)[:3]:
+            for u, v in ((load(os.path.join(d, f)) or {}).get('players') or {}).items(): add(u, v.get('n')); add(v.get('c'), v.get('n'))
+    return kn
+
+
 def run(kid, latest, hist_prefix):
     """Fetch one state. Returns True when something usable was fetched."""
     old = load(os.path.join(OUT, latest)) or {}
     if old.get('sample'): old = {}                      # never carry sample data over
     boards, players, captured, stale = {}, {}, [], []
+    KN = known_names(old, hist_prefix); noname = 0
 
     st = get(f'/states/{kid}')
     fresh_flag = (st or {}).get('fresh')
@@ -104,7 +134,11 @@ def run(kid, latest, hist_prefix):
             uid = r.get('uid')
             if not uid: continue
             rows.append([uid, r.get('score'), r.get('rank')])
-            players[str(uid)] = {'n': r.get('nick_name') or '?', 'a': r.get('alliance_abbr') or '', 'v': r.get('avatar_url') or '',
+            nm = pick_name(r)
+            if not nm:
+                noname += 1; nm = KN.get(str(uid)) or KN.get(str(r.get('chief_id'))) or '?'
+                if not NAME_WARNED: NAME_WARNED.append(1); print(f'  WARNING: the API sent no player name (keys of a row: {sorted(r.keys())}); using known names where possible', flush=True)
+            players[str(uid)] = {'n': nm, 'a': r.get('alliance_abbr') or '', 'v': r.get('avatar_url') or '',
                                  'c': r.get('chief_id') or None}
         boards[slug] = rows
         time.sleep(PAUSE)
@@ -122,7 +156,9 @@ def run(kid, latest, hist_prefix):
     out = {'sample': False, 'kid': int(kid), 'captured': cap, 'updated': int(time.time()), 'stale': stale,
            'state': state, 'boards': boards, 'players': players}
 
-    if old.get('captured') == cap and not stale and old.get('boards') == boards:
+    if noname: print(f'  {noname} board rows without a name from the API', flush=True)
+    same_names = {k: v.get('n') for k, v in (old.get('players') or {}).items()} == {k: v.get('n') for k, v in players.items()}
+    if old.get('captured') == cap and not stale and old.get('boards') == boards and same_names:
         print(f'State {kid}: boards unchanged since the last run (game capture {stamp(cap)}, API fresh={fresh_flag}), nothing written.'); return True
 
     os.makedirs(os.path.join(OUT, 'power'), exist_ok=True)
