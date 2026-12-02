@@ -89,6 +89,15 @@ def players_in(data):
     return out
 
 
+def slim(o):
+    """Keeps only what the pages need: per type [tier, fire crystal level], when the API checked it, and whether it was fresh."""
+    t = {}
+    for x in (o.get('troops') or []):
+        if isinstance(x, dict) and x.get('type'):
+            t[str(x['type'])] = [x.get('tier'), x.get('fire_crystal_level')]
+    return {'t': t, 'c': int(o.get('troops_checked_at') or 0), 'fresh': bool(o.get('fresh'))}
+
+
 def fetch(ids):
     q = {'ids': ','.join(ids), 'include': 'troops'}
     if WAIT: q['wait'] = str(WAIT)
@@ -129,7 +138,8 @@ def full():
             o = pl.get(i)
             if not o: bad += 1; continue
             if o.get('fresh') is False: stale += 1
-            res[i] = o; ok += 1
+            if not o.get('troops'): bad += 1; continue
+            res[i] = slim(o); ok += 1
         left = (hdr or {}).get('X-RateLimit-Remaining-Day')
         print(f'  batch {n // BATCH + 1}: {len(pl)}/{len(chunk)} players' + (f', {left} requests left today' if left else ''), flush=True)
     gone = [i for i in res if i not in set(ids)]
