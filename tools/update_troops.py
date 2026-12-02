@@ -26,6 +26,7 @@ PROBE = ROOT / 'data' / 'troops_probe.json'
 FC_MIN = int(os.environ.get('TROOPS_FC_MIN', '8')); FC_MAX = int(os.environ.get('TROOPS_FC_MAX', '10'))
 WAIT = int(os.environ.get('TROOPS_WAIT', '30')); PAUSE = float(os.environ.get('TROOPS_PAUSE', '9'))
 BATCH = 50
+RETRIES = int(os.environ.get('TROOPS_RETRIES', '2')); RETRY_PAUSE = int(os.environ.get('TROOPS_RETRY_PAUSE', '45'))   # second/third try for players the API had no troops for yet
 KEY = os.environ.get('WOS_API_KEY', '').strip()
 
 
@@ -122,41 +123,68 @@ def probe(n):
     print('written: data/troops_probe.json')
 
 
+def why(o):
+    """Short reason why a player came back without troops."""
+    if o is None: return 'not in the answer'
+    bits = ['refresh=' + str(o.get('refresh'))]
+    if o.get('ok') is False: bits.append('ok=false')
+    for k in ('error', 'message', 'reason', 'detail', 'retry_after'):
+        if o.get(k): bits.append(k + '=' + str(o[k])[:60])
+    if isinstance(o.get('troops'), list) and not o['troops']: bits.append('troops empty')
+    elif 'troops' not in o: bits.append('no troops key')
+    return ', '.join(bits)
+
+
 def full():
     ids, d = pick_ids()
     print(f'{len(ids)} players with FC{FC_MIN}-FC{FC_MAX} (of {sum(len(a.get("m") or []) for a in (d.get("alliances") or {}).values())} members)', flush=True)
     old = {}
     try: old = json.loads(OUT.read_text(encoding='utf-8'))
     except Exception: pass
-    res = dict((old.get('players') or {})); ok = bad = stale = 0
-    for n in range(0, len(ids), BATCH):
-        chunk = ids[n:n + BATCH]
-        if n: time.sleep(PAUSE)
-        data, hdr = fetch(chunk)
-        pl = players_in(data) if data else {}
-        for i in chunk:
-            o = pl.get(i)
-            if not o: bad += 1; continue
-            if o.get('fresh') is False: stale += 1
-            if not o.get('troops'): bad += 1; continue
-            res[i] = slim(o); ok += 1
-        left = (hdr or {}).get('X-RateLimit-Remaining-Day')
-        print(f'  batch {n // BATCH + 1}: {len(pl)}/{len(chunk)} players' + (f', {left} requests left today' if left else ''), flush=True)
+    res = dict((old.get('players') or {})); got = set(); stale = 0
+    reasons = {}
+    todo = list(ids)
+    for rnd in range(1 + RETRIES):
+        if not todo: break
+        if rnd:
+            print(f'round {rnd + 1}: {len(todo)} players without troops, asking again in {RETRY_PAUSE}s', flush=True); time.sleep(RETRY_PAUSE)
+        miss = []
+        for n in range(0, len(todo), BATCH):
+            chunk = todo[n:n + BATCH]
+            if n: time.sleep(PAUSE)
+            data, hdr = fetch(chunk)
+            pl = players_in(data) if data else {}
+            for i in chunk:
+                o = pl.get(i)
+                if o and o.get('troops'):
+                    if o.get('fresh') is False: stale += 1
+                    res[i] = slim(o); got.add(i)
+                else:
+                    miss.append(i); reasons[i] = why(o)
+            left = (hdr or {}).get('X-RateLimit-Remaining-Day')
+            print(f'  batch {n // BATCH + 1}: {sum(1 for i in chunk if i in got)}/{len(chunk)} with troops' + (f', {left} requests left today' if left else ''), flush=True)
+        todo = miss
     gone = [i for i in res if i not in set(ids)]
     for i in gone: res.pop(i, None)            # no longer in the group (left, or furnace below FC8)
-    if not ok:
+    if todo:
+        cnt = {}
+        for i in todo: cnt[reasons[i]] = cnt.get(reasons[i], 0) + 1
+        print(f'WITHOUT troops after {RETRIES + 1} round(s): {len(todo)} players. Reasons:')
+        for r, c in sorted(cnt.items(), key=lambda x: -x[1]): print(f'  {c} x {r}')
+        print('  ids (first 10): ' + ', '.join(todo[:10]))
+        print(f'::warning::{len(todo)} players returned no troop data (see log)')
+    if not got:
         print('nothing could be fetched, file left as it was'); sys.exit(1)
     new = {'fc': [FC_MIN, FC_MAX], 'players': res}
     j = lambda o: json.dumps(o, sort_keys=True, ensure_ascii=False)
     if j({'fc': old.get('fc'), 'players': old.get('players')}) == j(new):
-        print(f'no changes ({ok} players, {stale} with stale data)'); return
+        print(f'no changes ({len(got)} players, {stale} with stale data)'); return
     new['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
     OUT.parent.mkdir(parents=True, exist_ok=True)
     tmp = str(OUT) + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f: f.write(json.dumps(new, ensure_ascii=False, separators=(',', ':'), sort_keys=True))
     os.replace(tmp, OUT)
-    print(f'written: {ok} players ({stale} with stale data, {bad} not answered, {len(gone)} removed)')
-    if bad: sys.exit(1)
+    print(f'written: {len(got)} players now, {len(res)} in the file ({stale} with stale data, {len(todo)} without troops, {len(gone)} removed)')
 
 
 if __name__ == '__main__':
