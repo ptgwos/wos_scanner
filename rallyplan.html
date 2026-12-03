@@ -1186,7 +1186,7 @@
     <button type="button" class="btn" id="rpAddBlock">+ Add block</button>
     <div class="rp-hint" id="rpHint">Tap the + to pick a player. Tap a name to change it, × to clear. The plan is stored on the server: everyone with Rally Planner rights edits the same event, changes show up for all within a few seconds.</div>
   </div>
-  <footer id="foot">State 646 · Rally Planner — data: Whiteout Stats API · build 2026-11-07 · rp38</footer>
+  <footer id="foot">State 646 · Rally Planner — data: Whiteout Stats API · build 2026-12-03 · rp39</footer>
 </div>
 <script src="eventplan-config.js"></script>
 <script>
@@ -1852,21 +1852,29 @@ ${escapeHtml(lab)}</textarea></div>`;
     if(!items.length) return {html: mnHtml, any: !!mnHtml};
     items.forEach(it => { const c0 = it.all.hrs.find(c => it.cs[c]); it.b = c0 != null ? it.cs[c0].b : Math.max(0, S.blocks.findIndex(b => petHrs(b, it.id).includes(it.all.hrs[0]))); });
     const byBlock = psSort === 'block';
-    items.sort((a, b) => (byBlock ? a.b - b.b : 0) || a.all.hrs[0] - b.all.hrs[0] || String(bmNameOf(a.id)).localeCompare(String(bmNameOf(b.id))));
     let anyWarn = false;
-    let lastB = -1;
-    const rows = items.map(it => {
+    // one entry per player (sorted by time) or, when sorted by block, one entry per player AND block: a player whose pets run in
+    // two blocks appears in both block sections, each time with only the bars of that block
+    const ents = [];
+    items.forEach(it => {
       const iss = petIssues(it.all.hrs, it.all.dup); if(iss.length) anyWarn = true;
-      const hrs = it.all.hrs;
       const runs = [];
-      hrs.forEach(c => {
+      it.all.hrs.forEach(c => {
         const x = it.cs[c], key = x ? x.b + '|' + x.lab : 'off', last = runs[runs.length - 1];
         const bj = x ? x.b : Math.max(0, S.blocks.findIndex(b => petHrs(b, it.id).includes(c)));
         if(last && last.key === key && last.end === c - 1) last.end = c; else runs.push({key, start: c, end: c, x, b: bj});
       });
-      const segs = runs.map(r => '<div class="ps-seg ' + (r.x ? 'on' : 'off') + ' b' + (r.b % 5) + '" style="grid-column:' + (r.start + 1) + ' / span ' + (r.end - r.start + 1) + '" title="' + escapeHtml(r.x ? blockName(r.b) + ' · ' + r.x.lab : 'Pets active, not leading a rally') + '"><span>' + (r.x ? escapeHtml(r.x.lab) : '') + '</span></div>').join('');
+      if(!byBlock) { ents.push({it, iss, runs, b: it.b, t: it.all.hrs[0]}); return; }
+      const bs = [...new Set(runs.map(r => r.b))];
+      bs.forEach(b => { const rr = runs.filter(r => r.b === b); ents.push({it, iss, runs: rr, b, t: rr[0].start}); });
+    });
+    ents.sort((a, b) => (byBlock ? a.b - b.b : 0) || a.t - b.t || String(bmNameOf(a.it.id)).localeCompare(String(bmNameOf(b.it.id))));
+    let lastB = -1;
+    const rows = ents.map(en => {
+      const it = en.it, iss = en.iss;
+      const segs = en.runs.map(r => '<div class="ps-seg ' + (r.x ? 'on' : 'off') + ' b' + (r.b % 5) + '" style="grid-column:' + (r.start + 1) + ' / span ' + (r.end - r.start + 1) + '" title="' + escapeHtml(r.x ? blockName(r.b) + ' · ' + r.x.lab : 'Pets active, not leading a rally') + '"><span>' + (r.x ? escapeHtml(r.x.lab) : '') + '</span></div>').join('');
       const nm = escapeHtml(bmNameOf(it.id));
-      const gh = byBlock && it.b !== lastB ? '<div class="ps-grp"><span class="ps-sw b' + (it.b % 5) + '"></span>' + escapeHtml(blockName(it.b)) + (S.blocks[it.b].ally ? ' · ' + escapeHtml(S.blocks[it.b].ally) : '') + '</div>' : ''; lastB = it.b;
+      const gh = byBlock && en.b !== lastB ? '<div class="ps-grp"><span class="ps-sw b' + (en.b % 5) + '"></span>' + escapeHtml(blockName(en.b)) + (S.blocks[en.b].ally ? ' · ' + escapeHtml(S.blocks[en.b].ally) : '') + '</div>' : ''; lastB = en.b;
       return gh + '<div class="ps-row"><div class="ps-nm" title="' + nm + '"><span class="ps-nt">' + nm + '</span>' + (iss.length ? '<span class="ps-warn" title="' + escapeHtml(iss.join('; ')) + '">⚠</span>' : '') + '</div><div class="ps-track" style="grid-template-columns:repeat(' + NC + ',1fr)">' + segs + '</div></div>';
     }).join('');
     const leg = '<div class="ps-leg">' + (S.blocks.length > 1 ? S.blocks.map((b, j) => '<i><span class="ps-sw b' + (j % 5) + '"></span>' + escapeHtml(blockName(j)) + '</i>').join('') : '') + '<i><span class="ps-sw off b0" style="--bc:150,160,180;--bt:150,160,180"></span>Pets active, no rally (hatched)</i>' + (anyWarn ? '<i><span class="ps-warn">⚠</span>More than 2 hours, not consecutive or set twice</i>' : '') + '</div>';
