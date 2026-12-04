@@ -1031,6 +1031,9 @@
   .rp-gate p{color:var(--text-dim);font-size:15px;line-height:1.5;margin:0 0 14px;}
   .rp-gate .btn{width:auto;padding:9px 22px;margin:4px;}
   .sh-pets{max-width:1100px;margin:0 auto;}
+  .rp-pw{display:inline-flex;padding:0;overflow:hidden;gap:0;}
+  .rp-pw span{padding:7px 12px;color:var(--text-dim);}
+  .rp-pw span.on{background:var(--gold);color:#231400;font-weight:700;}
   .ps-seg.on{background:rgba(var(--bc),.22);border:1px solid rgb(var(--bc));color:rgb(var(--bt));}
   .ps-seg.off{background:repeating-linear-gradient(135deg,rgba(var(--bc),.14) 0 6px,transparent 6px 12px);border:1px dashed rgba(var(--bc),.6);color:var(--text-faint);}
   .ps-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:12px;color:var(--text-dim);}
@@ -1180,13 +1183,13 @@
   </div>
   <div class="panel" id="rpGate" hidden><div class="rp-gate"><div class="gt">Login required</div><p id="rpGateTxt">The Rally Planner is private. Please log in.</p><div id="rpGateBtns"></div></div></div>
   <div class="panel" id="rpMain">
-    <div class="rp-tools"><button type="button" class="btn" id="rpShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Share pic</button><button type="button" class="btn" id="rpPets"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><ellipse cx="5.5" cy="11" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="18.5" cy="11" rx="2.2" ry="2.8"/><path d="M12 11.5c-3.2 0-6 3.4-6 6 0 1.9 1.5 2.7 3 2.7 1.1 0 1.9-.5 3-.5s1.9.5 3 .5c1.5 0 3-.8 3-2.7 0-2.6-2.8-6-6-6z"/></svg>Pets schedule</button><label class="switch rp-cs" title="One-line name tiles without power"><input type="checkbox" id="rpCompact"><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-label">Compact</span></label></div>
+    <div class="rp-tools"><button type="button" class="btn" id="rpShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Share pic</button><button type="button" class="btn" id="rpPets"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><ellipse cx="5.5" cy="11" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="18.5" cy="11" rx="2.2" ry="2.8"/><path d="M12 11.5c-3.2 0-6 3.4-6 6 0 1.9 1.5 2.7 3 2.7 1.1 0 1.9-.5 3-.5s1.9.5 3 .5c1.5 0 3-.8 3-2.7 0-2.6-2.8-6-6-6z"/></svg>Pets schedule</button><label class="switch rp-cs" title="One-line name tiles without power"><input type="checkbox" id="rpCompact"><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-label">Compact</span></label><button type="button" class="btn rp-pw" id="rpPow" title="Power shown at the players: Chief power (all players) or Real power (State Power page, top 100 only)"><span data-m="chief">Chief power</span><span data-m="real">Real power</span></button></div>
     <div id="rpBlocks"></div>
     <div id="rpEmpty" hidden></div>
     <button type="button" class="btn" id="rpAddBlock">+ Add block</button>
     <div class="rp-hint" id="rpHint">Tap the + to pick a player. Tap a name to change it, × to clear. The plan is stored on the server: everyone with Rally Planner rights edits the same event, changes show up for all within a few seconds.</div>
   </div>
-  <footer id="foot">State 646 · Rally Planner — data: Whiteout Stats API · build 2026-12-03 · rp39</footer>
+  <footer id="foot">State 646 · Rally Planner — data: Whiteout Stats API · build 2026-12-04 · rp40</footer>
 </div>
 <script src="eventplan-config.js"></script>
 <script>
@@ -1211,6 +1214,10 @@
   const DEF_ROWS = ['Text','Group 1','Group 2','Group 3'];
   const KEY = 'svs646_rally';
   const fmtM = n => n == null ? '–' : (Number(n) >= 999e6 ? (Number(n) / 1e9).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' B' : (Number(n) / 1e6).toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' M');
+  // power shown at the players: "chief" = Chief power from data/players.json, "real" = Real power from data/power.json (board state_transfer, top 100 of the state)
+  let POW = 'chief', REAL = {};
+  try { if(localStorage.getItem('rp_pow') === 'real') POW = 'real'; } catch(e) {}
+  const pw = (id, p) => POW === 'real' ? (REAL[String(id)] != null ? REAL[String(id)] : null) : (p ? p.p : null);
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   const PREF_KEY = 'svs646_prefs';
   const PREFS = (() => {
@@ -1314,7 +1321,7 @@ ${escapeHtml(lab)}</textarea></div>`;
         TIMES.forEach((t, c) => {
           const id = blk.cells[rk + '-' + c], pall = id != null ? petAll(id) : {hrs: [], dup: []}, pet = pall.hrs.includes(c), pwarn = pet && petIssues(pall.hrs, pall.dup).length > 0, p = id && D && D.players && D.players[id], at = `data-b="${bi}" data-r="${rk}" data-c="${c}"`;
           if(id && p){
-            h += `<div data-pid="${escapeHtml(String(id))}" class="rp-cell has rp-has${pet ? ' pet' + (pwarn ? ' petwarn' : '') : ''}${mnCls(id, c)}">${mnTag(id, c)}<button type="button" class="rp-pick" ${at} title="Change">${avatar(id, p, 30)}<span class="tx"><span class="nm">${escapeHtml(p.n || id)}</span><span class="pw">${fmtM(p.p)}</span></span></button><button type="button" class="rp-paw" ${at} aria-label="Pets" title="${pet ? 'Pets active' : 'Pets'}"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.5" cy="11" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="18.5" cy="11" rx="2.2" ry="2.8"/><path d="M12 11.5c-3.2 0-6 3.4-6 6 0 1.9 1.5 2.7 3 2.7 1.1 0 1.9-.5 3-.5s1.9.5 3 .5c1.5 0 3-.8 3-2.7 0-2.6-2.8-6-6-6z"/></svg></button><button type="button" class="rp-x" ${at} aria-label="Clear" title="Clear">×</button></div>`;
+            h += `<div data-pid="${escapeHtml(String(id))}" class="rp-cell has rp-has${pet ? ' pet' + (pwarn ? ' petwarn' : '') : ''}${mnCls(id, c)}">${mnTag(id, c)}<button type="button" class="rp-pick" ${at} title="Change">${avatar(id, p, 30)}<span class="tx"><span class="nm">${escapeHtml(p.n || id)}</span><span class="pw">${fmtM(pw(id, p))}</span></span></button><button type="button" class="rp-paw" ${at} aria-label="Pets" title="${pet ? 'Pets active' : 'Pets'}"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.5" cy="11" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="18.5" cy="11" rx="2.2" ry="2.8"/><path d="M12 11.5c-3.2 0-6 3.4-6 6 0 1.9 1.5 2.7 3 2.7 1.1 0 1.9-.5 3-.5s1.9.5 3 .5c1.5 0 3-.8 3-2.7 0-2.6-2.8-6-6-6z"/></svg></button><button type="button" class="rp-x" ${at} aria-label="Clear" title="Clear">×</button></div>`;
           } else if(id){
             h += `<div data-pid="${escapeHtml(String(id))}" class="rp-cell has"><button type="button" class="rp-pick" ${at}><span class="tx"><span class="nm">ID ${escapeHtml(id)}</span><span class="pw">–</span></span></button><button type="button" class="rp-x" ${at} aria-label="Clear">×</button></div>`;
           } else {
@@ -1666,7 +1673,7 @@ ${escapeHtml(lab)}</textarea></div>`;
     let arr = hour.filter(fltOk).map(x => ({x, p: D && D.players && D.players[x.pid]}));
     if(q) arr = arr.filter(o => (o.p && norm(o.p.n).includes(q)) || String(o.x.pid).includes(q));
     arr.forEach(o => { const id = String(o.x.pid); o.where = slotWhere(id, cur.c, cur.b, cur.r, cur.k); o.placed = used.has(id) || o.where.length > 0; });
-    arr.sort((a, b) => (a.placed ? 1 : 0) - (b.placed ? 1 : 0) || ((b.p && b.p.p) || 0) - ((a.p && a.p.p) || 0));   // not yet placed first, then a thin line, then the already placed ones
+    arr.sort((a, b) => (a.placed ? 1 : 0) - (b.placed ? 1 : 0) || (pw(String(b.x.pid), b.p) || 0) - (pw(String(a.x.pid), a.p) || 0) || ((b.p && b.p.p) || 0) - ((a.p && a.p.p) || 0));   // not yet placed first, then a thin line, then the already placed ones
     const firstPlaced = arr.findIndex(o => o.placed);
     pkList.innerHTML = arr.length ? arr.map((o, ix) => { const id = String(o.x.pid), where = o.where, placed = o.placed, sep = ix > 0 && ix === firstPlaced ? '<div class="pk-sep" role="separator"></div>' : '';
       const tip = where.length ? 'Already placed in this hour: ' + where.join('; ') : 'Already placed in this block (another hour)';
@@ -1691,9 +1698,9 @@ ${escapeHtml(lab)}</textarea></div>`;
     if(pkAl.value === '*') arr = Object.entries(D.players).map(([id, p]) => ({id, p}));
     else { const ent = allianceList().find(x => x[0] === pkAl.value); arr = (ent ? ent[1] : []).filter(id => D.players[id]).map(id => ({id, p: D.players[id]})); }
     if(q) arr = arr.filter(o => norm(o.p.n).includes(q) || o.id.includes(q));
-    arr.sort((a, b) => (b.p.p || 0) - (a.p.p || 0));
+    arr.sort((a, b) => (pw(b.id, b.p) || 0) - (pw(a.id, a.p) || 0) || (b.p.p || 0) - (a.p.p || 0));
     const total = arr.length; arr = arr.slice(0, 300);
-    pkList.innerHTML = arr.length ? arr.map(o => `<button type="button" class="rp-row" data-id="${escapeHtml(o.id)}">${avatar(o.id, o.p, 24)}<span class="nm">${escapeHtml(o.p.n || o.id)}</span>${used.has(o.id) ? '<span class="used">placed</span>' : ''}${cur.k == null ? `<span class="pw">${fmtM(o.p.p)}</span>` : ''}</button>`).join('') + (total > arr.length ? `<div class="rp-empty">${total - arr.length} more – refine the search</div>` : '') : '<div class="rp-empty">No player found.</div>';
+    pkList.innerHTML = arr.length ? arr.map(o => `<button type="button" class="rp-row" data-id="${escapeHtml(o.id)}">${avatar(o.id, o.p, 24)}<span class="nm">${escapeHtml(o.p.n || o.id)}</span>${used.has(o.id) ? '<span class="used">placed</span>' : ''}${cur.k == null ? `<span class="pw">${fmtM(pw(o.id, o.p))}</span>` : ''}</button>`).join('') + (total > arr.length ? `<div class="rp-empty">${total - arr.length} more – refine the search</div>` : '') : '<div class="rp-empty">No player found.</div>';
   }
   function openPick(b, r, c, k){
     cur = {b, r, c, k: Number.isInteger(k) ? k : null};
@@ -2171,7 +2178,7 @@ ${escapeHtml(lab)}</textarea></div>`;
       TIMES.forEach((t, c) => {
         if(!cols.includes(c)) return;
         const id = blk.cells[rk + '-' + c], p = id != null ? pl(id) : null, pall = id != null ? petAll(id) : {hrs: [], dup: []}, pet = pall.hrs.includes(c), pwarn = pet && petIssues(pall.hrs, pall.dup).length > 0;
-        if(id != null){ has = true; cells += `<div class="rp-cell has rp-has${pet ? ' pet' + (pwarn ? ' petwarn' : '') : ''}${mnCls(id, c)}">${mnTag(id, c)}<div class="rp-pick">${avatar(id, p, 30)}<span class="tx"><span class="nm">${escapeHtml(p ? (p.n || id) : 'ID ' + id)}</span><span class="pw">${p ? fmtM(p.p) : '–'}</span></span></div>${pet ? '<span class="rp-paw"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.5" cy="11" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="18.5" cy="11" rx="2.2" ry="2.8"/><path d="M12 11.5c-3.2 0-6 3.4-6 6 0 1.9 1.5 2.7 3 2.7 1.1 0 1.9-.5 3-.5s1.9.5 3 .5c1.5 0 3-.8 3-2.7 0-2.6-2.8-6-6-6z"/></svg></span>' : ''}</div>`; }
+        if(id != null){ has = true; cells += `<div class="rp-cell has rp-has${pet ? ' pet' + (pwarn ? ' petwarn' : '') : ''}${mnCls(id, c)}">${mnTag(id, c)}<div class="rp-pick">${avatar(id, p, 30)}<span class="tx"><span class="nm">${escapeHtml(p ? (p.n || id) : 'ID ' + id)}</span><span class="pw">${p ? fmtM(pw(id, p)) : '–'}</span></span></div>${pet ? '<span class="rp-paw"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.5" cy="11" rx="2.2" ry="2.8"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.9"/><ellipse cx="18.5" cy="11" rx="2.2" ry="2.8"/><path d="M12 11.5c-3.2 0-6 3.4-6 6 0 1.9 1.5 2.7 3 2.7 1.1 0 1.9-.5 3-.5s1.9.5 3 .5c1.5 0 3-.8 3-2.7 0-2.6-2.8-6-6-6z"/></svg></span>' : ''}</div>`; }
         else cells += '<div class="rp-cell sh-empty"></div>';
         if(blk.bb && !blk.shut[r]){
           const arr = blk.buds[rk + '-' + c] || []; let sl = '';
@@ -2266,14 +2273,23 @@ ${escapeHtml(lab)}</textarea></div>`;
   })();
   // ---- data ----
   let lastLoad = 0, loading = false;
+  function powUi(){ const bt = document.getElementById('rpPow'); if(bt) bt.querySelectorAll('span').forEach(x => x.classList.toggle('on', x.dataset.m === POW)); }
+  function loadReal(){
+    return fetch('data/power.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => {
+      const m = {}; const rows = (j && j.boards && j.boards.state_transfer) || [], pl = (j && j.players) || {};
+      rows.forEach(r => { const q = pl[String(r[0])]; if(q && q.c && r[1] != null) m[String(q.c)] = Number(r[1]); });
+      REAL = m;
+    }).catch(() => { REAL = {}; });
+  }
+  document.getElementById('rpPow').addEventListener('click', () => { POW = POW === 'real' ? 'chief' : 'real'; try { localStorage.setItem('rp_pow', POW); } catch(e) {} powUi(); render(); if(cur) fillList(); });
   function loadData(){
     if(loading) return; loading = true;
     const b = document.getElementById('refreshBtn'); if(b) b.classList.add('spin');
-    fetch('data/players.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : Promise.reject()).then(j => { D = j; D.players = D.players || {}; lastLoad = Date.now(); render(); if(cur) fillList(); if(b){ b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1500); } })
+    loadReal().then(() => fetch('data/players.json', {cache: 'no-cache'})).then(r => r.ok ? r.json() : Promise.reject()).then(j => { D = j; D.players = D.players || {}; lastLoad = Date.now(); render(); if(cur) fillList(); if(b){ b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1500); } })
       .catch(() => { document.getElementById('sub').textContent = 'No data available (data/players.json not found).'; })
       .then(() => { loading = false; if(b) b.classList.remove('spin'); });
   }
-  render(); loadData(); rpInit();
+  powUi(); render(); loadData(); rpInit();
   try { const cn = document.querySelector('.sitenav .cur'); if(cn && cn.scrollIntoView) cn.scrollIntoView({block: 'nearest', inline: 'center'}); } catch(e) {}
   document.getElementById('refreshBtn').addEventListener('click', loadData);
   setInterval(() => { if(!document.hidden) loadData(); }, 300000);
