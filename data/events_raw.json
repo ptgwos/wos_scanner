@@ -1,19 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-04",
- "count": 23,
+ "date": "2026-12-05",
+ "count": 22,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Fortress Battles",
-     "category": "Events",
-     "when": "1 Dec 00:00 – 4 Dec 24:00",
-     "begin_ts": 1796083200,
-     "end_ts": 1796428800
-    },
     {
      "name": "State of Power",
      "category": "Events",
@@ -99,11 +92,18 @@
      "end_ts": 1796947200
     },
     {
-     "name": "Crazy Joe",
+     "name": "Hero's Mission",
      "category": "Events",
-     "when": "1 Dec 00:00 – 3 Dec 24:00",
-     "begin_ts": 1796083200,
-     "end_ts": 1796342400
+     "when": "9 Dec 00:00 – 11 Dec 24:00",
+     "begin_ts": 1796774400,
+     "end_ts": 1797033600
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "9 Dec 00:00 – 10 Dec 24:00",
+     "begin_ts": 1796774400,
+     "end_ts": 1796947200
     }
    ]
   },
@@ -163,18 +163,6 @@
      "when": "8 Dec 00:00 – 10 Dec 24:00",
      "begin_ts": 1796688000,
      "end_ts": 1796947200
-    }
-   ]
-  },
-  {
-   "name": "Frosty Fortune",
-   "events": [
-    {
-     "name": "Emporium of Enigma",
-     "category": "Frosty Fortune",
-     "when": "27 Nov 00:00 – 4 Dec 24:00",
-     "begin_ts": 1795737600,
-     "end_ts": 1796428800
     }
    ]
   },
