@@ -182,6 +182,7 @@ alliances = dict(old.get('alliances', {}))
 now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 ok, failed, missing = [], [], []
 seen_now = {}
+NAME_CH = []     # (id, old name, new name): renamed players, written to the change log as {k: 'n', o: old, n: new}
 
 for n, tag in enumerate(TAGS):
     if n: time.sleep(PAUSE)
@@ -206,6 +207,8 @@ for n, tag in enumerate(TAGS):
         seen_now[cid] = tag
         p = players.get(cid, {})
         p.pop('gs', None)                    # seen again: no longer "missing since"
+        _nn, _on = m.get('nick_name'), p.get('n')
+        if _nn and _on and _nn != _on and cid not in {c for c, _o, _n in NAME_CH}: NAME_CH.append((cid, _on, _nn))
         p.update({'n': m.get('nick_name', p.get('n', '')), 'a': tag, 'r': m.get('alliance_rank_label', ''),
                   'p': m.get('power'), 'f': m.get('furnace_level'), 's': now})
         au_new = avatar_url(m.get('avatar_url'))
@@ -223,18 +226,23 @@ for n, tag in enumerate(TAGS):
         players[cid] = p
     print(f'{tag}: {len(members)} members', flush=True); ok.append(tag)
 
-# debounce: players of a fetched alliance who are missing in all fetched rosters stay where they were for GONE_AFTER seconds
+# debounce: players of a fetched alliance who are missing in all fetched rosters stay where they were for GONE_AFTER seconds.
+# They only fill the gap between the roster and the member count the API reports for the alliance (never more than the game maximum of 100),
+# so a complete roster (length = member_count) shows exactly the real members and an alliance can never display more than it has.
+MAX_MEMBERS = 100
 nowts = int(time.time()); kept = 0
 for tag in ok:
     cur = set(alliances[tag].get('m') or [])
+    cnt = alliances[tag].get('count')
+    room = min(MAX_MEMBERS, cnt if isinstance(cnt, int) and cnt > 0 else MAX_MEMBERS) - len(cur)
     for cid in ((old.get('alliances', {}).get(tag) or {}).get('m') or []):
         if cid in cur or cid in seen_now: continue      # still there, or now listed by another alliance (a real move)
         p = players.get(cid)
         if p is None: continue
         gs = p.setdefault('gs', nowts)
-        if nowts - gs >= GONE_AFTER:
-            p.pop('gs', None); continue                 # missing long enough: really gone
-        alliances[tag]['m'].append(cid); kept += 1
+        if nowts - gs >= GONE_AFTER or room <= 0:
+            p.pop('gs', None); continue                 # missing long enough, or the roster is already complete: really gone
+        alliances[tag]['m'].append(cid); kept += 1; room -= 1
 if kept: print(f'{kept} player(s) missing in the rosters, kept for now', flush=True)
 
 # profile pictures: download only when the URL is new
@@ -275,6 +283,10 @@ try:
     ents = wos_history.diff(old.get('alliances', {}), alliances, {k: v.get('n', '') for k, v in players.items()},
                             now_dt.strftime('%Y-%m-%dT%H:%MZ'), TAGS, first_time) if old.get('alliances') else []
     oldlog = json.loads(HIST.read_text(encoding='utf-8')).get('log', []) if HIST.exists() else []
+    if NAME_CH:   # name changes (the same change is never logged twice)
+        have = {(e.get('i'), e.get('o'), e.get('n')) for e in oldlog if e.get('k') == 'n'}
+        tstr = now_dt.strftime('%Y-%m-%dT%H:%MZ')
+        ents = ents + [{'t': tstr, 'i': c, 'k': 'n', 'o': o, 'n': n} for c, o, n in NAME_CH if (c, o, n) not in have]
     if ents or not HIST.exists():
         wos_history.dump(HIST, wos_history.merge(oldlog, ents, now_dt))
     print(f'history: {len(ents)} change(s)', flush=True)
