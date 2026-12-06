@@ -1,19 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-05",
- "count": 22,
+ "date": "2026-12-06",
+ "count": 21,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "State of Power",
-     "category": "Events",
-     "when": "28 Nov 00:00 – 7 Dec 24:00",
-     "begin_ts": 1795824000,
-     "end_ts": 1796688000
-    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -22,11 +15,11 @@
      "end_ts": 1796601600
     },
     {
-     "name": "Castle Battle",
+     "name": "State of Power",
      "category": "Events",
-     "when": "5 Dec 2026 12:00 – 17:00",
-     "begin_ts": 1796472000,
-     "end_ts": 1796490000
+     "when": "28 Nov 00:00 – 7 Dec 24:00",
+     "begin_ts": 1795824000,
+     "end_ts": 1796688000
     },
     {
      "name": "State Transfer",
