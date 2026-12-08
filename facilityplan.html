@@ -1151,10 +1151,10 @@
       }, function(e){ clearTimeout(tm); throw new Error(e && e.name === 'AbortError' ? 'The server did not answer in time. Please try again.' : 'No connection. Please try again.'); });
     }
     return {
-      can: function(c){ return c ? rpc('fp_can', {p_code: c}) : Promise.resolve({edit: false, name: null}); },
-      list: function(){ return fetch(CFG.url.replace(/\/+$/, '') + '/rest/v1/fp_plans?select=id,name,data,updated_at,updated_by&order=updated_at.desc&limit=200', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); },
-      save: function(c, id, name, data, ver){ return rpc('fp_save', {p_code: c, p_id: id || null, p_name: name, p_data: data, p_ver: ver || null}); },
-      del: function(c, id){ return rpc('fp_delete', {p_code: c, p_id: id}); }
+      can: function(c){ return c ? rpc('fpl_can', {p_code: c}) : Promise.resolve({edit: false, name: null}); },
+      list: function(){ return fetch(CFG.url.replace(/\/+$/, '') + '/rest/v1/fpl_plans?select=id,name,data,updated_at,updated_by&order=updated_at.desc&limit=200', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); },
+      save: function(c, id, name, data, ver){ return rpc('fpl_save', {p_code: c, p_id: id || null, p_name: name, p_data: data, p_ver: ver || null}); },
+      del: function(c, id){ return rpc('fpl_delete', {p_code: c, p_id: id}); }
     };
   })();
 
