@@ -917,9 +917,9 @@
   <div class="fm-card" id="fpAdd" style="display:none"></div>
   <div class="fm-card" id="fpOv" style="display:none"></div>
   <div id="fpTiles" class="fp-grid"></div>
-  <p class="fm-note" id="fpFoot" style="display:none">All checks assume that nobody else attacks or changes the facilities. A facility counts as captured after it was held without a break for 15 / 20 / 25 / 30 minutes (level 1 / 2 / 3 / 4); then the 72h protection starts, followed by 24h vulnerable. All times are UTC. The game status is updated hourly, so the checks are estimates. Everybody can look at the plans; only users with the Facility Planning right can change them.</p>
+  <p class="fm-note" id="fpFoot" style="display:none">All checks assume that nobody else attacks or changes the facilities. A facility counts as captured after it was held without a break for 15 / 20 / 25 / 30 minutes (level 1 / 2 / 3 / 4); then the 72h protection starts, followed by 24h vulnerable. All times are UTC. The fight only has to start while the facility is vulnerable; the capture may finish after the window ends. The game status is updated hourly, so the checks are estimates. Everybody can look at the plans; only users with the Facility Planning right can change them.</p>
   </div>
-  <footer id="foot">State 646 · Facility Planning · build 2026-12-08 · fpl1</footer>
+  <footer id="foot">State 646 · Facility Planning · build 2026-12-08 · fpl2</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1067,9 +1067,8 @@
       else {
         var q = advTo({k: c.k, end: c.end}, s.t);
         if(q.k === 'pr') r.w.push({l: 'err', m: 'Not possible: the facility is protected at this time' + (q.end ? ' (until ' + utc(q.end) + ', then vulnerable for 24h)' : '') + '.'});
-        else if(q.k === 'vu'){
-          if(s.t + H > q.end) r.w.push({l: 'err', m: 'The window closes at ' + utc(q.end) + ' – a Level ' + f.l + ' facility needs ' + (H / 60e3) + ' min to be captured, so it would not be finished in time.'});
-        } else if(q.k === 'xx') r.w.push({l: 'wrn', m: 'The game status is unknown: cannot check the time.'});
+        else if(q.k === 'vu'){ /* the fight only has to START inside the vulnerable window; the capture may finish after it ends */ }
+        else if(q.k === 'xx') r.w.push({l: 'wrn', m: 'The game status is unknown: cannot check the time.'});
         c = {k: 'pr', end: s.t + H + HP};
       }
       if(s.t < T0 - 60e3) r.w.push({l: 'wrn', m: 'This time is in the past.'});
@@ -1189,7 +1188,7 @@
     var rows = ITEMS.filter(function(f){
       if(AF.ty && f.t !== AF.ty) return false; if(AF.lv && String(f.l) !== AF.lv) return false;
       var e = eff(f); if(AF.st && (!e || e.k !== AF.st)) return false;
-      if(AF.q){ var q = AF.q.toLowerCase(), s = (f.t + ' l' + f.l + ' ' + f.x + ' ' + f.y + ' ' + f.x + '/' + f.y + ' ' + (f.al || '') + ' ' + ((SD[f.x + ',' + f.y] || {}).owner || '')).toLowerCase(); if(s.indexOf(q) < 0) return false; }
+      if(AF.q){ var q = AF.q.toLowerCase(), s = (f.t + ' l' + f.l + ' ' + f.x + ' ' + f.y + ' ' + f.x + '/' + f.y + ' ' + (f.al || '') + ' ' + f.cn.join(' ') + ' ' + ((SD[f.x + ',' + f.y] || {}).owner || '')).toLowerCase(); if(s.indexOf(q) < 0) return false; }
       return true;
     }).sort(function(a, b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : b.l - a.l || a.x - b.x; });
     var show = rows.slice(0, AF.n);
@@ -1197,10 +1196,10 @@
       '<label>Type <select id="afTy"><option value="">all</option>' + TYPES.map(function(t){ return '<option' + (AF.ty === t.k ? ' selected' : '') + '>' + t.k + '</option>'; }).join('') + '</select></label>' +
       '<label>Level <select id="afLv"><option value="">all</option>' + [1, 2, 3, 4].map(function(l){ return '<option' + (AF.lv === String(l) ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></label>' +
       '<label>Status <select id="afSt"><option value="">all</option>' + [['vu', 'Vulnerable'], ['pr', 'Protected'], ['un', 'Unoccupied']].map(function(s){ return '<option value="' + s[0] + '"' + (AF.st === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
-      '<label>Search <input type="text" id="afQ" placeholder="X/Y, alliance …" value="' + esc(AF.q) + '"></label><span class="fp-meta">' + rows.length + ' facilities</span>' +
+      '<label>Search <input type="text" id="afQ" placeholder="X/Y, alliance, connected …" value="' + esc(AF.q) + '"></label><span class="fp-meta">' + rows.length + ' facilities</span>' +
       '<button type="button" class="fp-b sm" id="afAll"' + (rows.length ? '' : ' disabled') + '>Add all ' + rows.length + ' shown</button></div><div class="fp-lst"><table>' +
       show.map(function(f){ var t = TY[f.t], k = f.x + ',' + f.y, e = eff(f), s = SD[k] || {};
-        return '<tr><td><svg viewBox="-34 -34 68 68" class="fp-ic"><path d="' + shape(t.s, 26) + '" fill="' + t.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg></td><td><b>' + esc(f.t) + ' L' + f.l + '</b> <span class="fm-ro">X ' + f.x + ' / Y ' + f.y + '</span></td><td>' + stHtml(e) + '</td><td>' + (s.owner ? chip(s.owner) : '') + '</td><td style="text-align:right">' + (have[k] ? '<span class="fm-ro">added</span>' : '<button type="button" class="fp-b sm" data-add="' + k + '">+ Add</button>') + '</td></tr>'; }).join('') +
+        return '<tr><td><svg viewBox="-34 -34 68 68" class="fp-ic"><path d="' + shape(t.s, 26) + '" fill="' + t.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg></td><td><b>' + esc(f.t) + ' L' + f.l + '</b> <span class="fm-ro">X ' + f.x + ' / Y ' + f.y + '</span></td><td>' + stHtml(e) + '</td><td>' + (s.owner ? chip(s.owner) : '') + '</td><td>' + (f.cn.length ? '<span class="fm-ro" style="font-size:11px">conn.</span> ' + f.cn.map(chip).join('') : '') + '</td><td style="text-align:right">' + (have[k] ? '<span class="fm-ro">added</span>' : '<button type="button" class="fp-b sm" data-add="' + k + '">+ Add</button>') + '</td></tr>'; }).join('') +
       '</table></div>' + (rows.length > show.length ? '<div class="fp-row" style="margin-top:8px"><button type="button" class="fp-b sm" id="afMore">Show more</button></div>' : '') + '</details>';
     box.innerHTML = h;
   }
@@ -1211,7 +1210,7 @@
     var ed = ST.can.edit, ty = TY[f.t], S = sim(f, t, R[0], R[1]), e = eff(f), s = SD[t.k] || {};
     var dis = ed ? '' : ' disabled', cls = 'fp-c' + (S.bad ? ' bad' : S.wrn ? ' wrn' : '');
     var h = '<div class="' + cls + '" data-k="' + t.k + '"><div class="fp-ct"><svg viewBox="-34 -34 68 68" class="fp-ic"><path d="' + shape(ty.s, 26) + '" fill="' + ty.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg><b>' + esc(f.t) + ' · Level ' + f.l + '</b><span class="xy">X ' + f.x + ' / Y ' + f.y + '</span>' + (ed ? '<button type="button" class="fp-b sm x dng" data-rm="' + t.k + '" title="Remove this facility from the plan">✕</button>' : '') + '</div>';
-    h += '<div class="fp-info"><span>' + stHtml(e) + '</span><span>' + tmHtml(e) + '</span><span><span class="k">Held by</span>' + (s.owner ? chip(s.owner) : '–') + '</span><span><span class="k">Buff</span>' + esc(f.b) + ' +' + Math.round(f.v * 100) + '%</span>' + (f.al ? '<span><span class="k">Assigned</span>' + chip(f.al) + '</span>' : '') + '</div>';
+    h += '<div class="fp-info"><span>' + stHtml(e) + '</span><span>' + tmHtml(e) + '</span><span><span class="k">Held by</span>' + (s.owner ? chip(s.owner) : '–') + '</span><span><span class="k">Buff</span>' + esc(f.b) + ' +' + Math.round(f.v * 100) + '%</span>' + (f.al ? '<span><span class="k">Assigned</span>' + chip(f.al) + '</span>' : '') + (f.cn.length ? '<span><span class="k">Connected</span>' + f.cn.map(chip).join('') + '</span>' : '') + '</div>';
     h += '<div class="fp-tgt"><span>Alliance at the event:</span>' + (ed ? '<select data-tg="' + t.k + '"><option value="">– choose –</option>' + TAGS.map(function(a){ return '<option' + (t.al === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + (t.al && TAGS.indexOf(t.al) < 0 ? '<option selected>' + esc(t.al) + '</option>' : '') + '</select>' : (t.al ? chip(t.al) : '<span class="fm-ro">not chosen</span>')) + '</div>';
     h += tlHtml(f, t, S, R, true);
     h += '<div class="fp-steps">';
@@ -1299,7 +1298,7 @@
     return ITEMS.filter(function(f){
       if(AF.ty && f.t !== AF.ty) return false; if(AF.lv && String(f.l) !== AF.lv) return false;
       var e = eff(f); if(AF.st && (!e || e.k !== AF.st)) return false;
-      if(AF.q){ var q = AF.q.toLowerCase(), s = (f.t + ' l' + f.l + ' ' + f.x + ' ' + f.y + ' ' + f.x + '/' + f.y + ' ' + (f.al || '') + ' ' + ((SD[f.x + ',' + f.y] || {}).owner || '')).toLowerCase(); if(s.indexOf(q) < 0) return false; }
+      if(AF.q){ var q = AF.q.toLowerCase(), s = (f.t + ' l' + f.l + ' ' + f.x + ' ' + f.y + ' ' + f.x + '/' + f.y + ' ' + (f.al || '') + ' ' + f.cn.join(' ') + ' ' + ((SD[f.x + ',' + f.y] || {}).owner || '')).toLowerCase(); if(s.indexOf(q) < 0) return false; }
       return true;
     }).map(function(f){ return f.x + ',' + f.y; });
   }
