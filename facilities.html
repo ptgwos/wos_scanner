@@ -863,7 +863,7 @@
     <div class="fm-fl" id="fmFl"></div>
     <div class="fm-tw"><table class="fm-t"><thead><tr id="fmHd"></tr></thead><tbody id="fmRows"></tbody></table></div>
   </div>
-  <footer id="foot">State 646 · Facilities · build 2026-12-08 · fa12</footer>
+  <footer id="foot">State 646 · Facilities · build 2026-12-08 · fa13</footer>
 </div>
 <div id="fmTip"></div>
 <div id="fmPop"></div>
@@ -1214,8 +1214,9 @@
     if(F.ty.length) p.push('Type: ' + F.ty.join(', ')); if(F.lv.length) p.push('Level: ' + F.lv.join(', ')); if(F.st.length) p.push('Status: ' + F.st.join(', '));
     return p.length ? p.join(' · ') : 'All facilities';
   }
-  var XH = ['Level', 'Type', 'Bonus', 'Bonus %', 'X', 'Y', 'Alliance', 'Connected'];
-  function xrows(){ return curRows().map(function(f){ return [f.l, f.t, f.b, Math.round(f.v * 100), f.x, f.y, f.al, f.cn.join(', ')]; }); }
+  var XH = ['Level', 'Type', 'Bonus', 'Bonus %', 'X', 'Y', 'Alliance', 'Connected', 'Status', 'Next change (UTC)', 'Held by'], SNM = {pr: 'Protected', vu: 'Vulnerable', un: 'Unoccupied'};
+  function xst(f){ var e = eff(f), s = SD[f.x + ',' + f.y]; return e ? [SNM[e.k] || '', e.next ? (e.est ? '~' : '') + utc(e.next) : '', s && s.owner || ''] : ['', '', '']; }
+  function xrows(){ return curRows().map(function(f){ return [f.l, f.t, f.b, Math.round(f.v * 100), f.x, f.y, f.al, f.cn.join(', ')].concat(xst(f)); }); }
   function dl(blob, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800); }
   var CT = null;
   function crc(u){ if(!CT){ CT = []; for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CT[n] = c >>> 0; } } var c2 = 0xFFFFFFFF; for(var i = 0; i < u.length; i++) c2 = CT[(c2 ^ u[i]) & 255] ^ (c2 >>> 8); return (c2 ^ 0xFFFFFFFF) >>> 0; }
@@ -1235,7 +1236,7 @@
   }
   function xe(v){ return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function xlsx(head, rows){
-    var W = [7, 14, 22, 9, 7, 7, 11, 24];
+    var W = [7, 14, 22, 9, 7, 7, 11, 24, 13, 22, 10];
     function cell(v, r, c, st){ var ref = String.fromCharCode(65 + c) + r, s = st ? ' s="1"' : ''; return typeof v === 'number' ? '<c r="' + ref + '"' + s + '><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + s + '><is><t xml:space="preserve">' + xe(v) + '</t></is></c>'; }
     var sd = '<row r="1">' + head.map(function(v, c){ return cell(v, 1, c, 1); }).join('') + '</row>' + rows.map(function(r, i){ return '<row r="' + (i + 2) + '">' + r.map(function(v, c){ return cell(v, i + 2, c, 0); }).join('') + '</row>'; }).join('');
     var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -1262,7 +1263,7 @@
       var sep = k === 'csv' ? ',' : ';', txt = [XH].concat(rows).map(function(r){ return r.map(function(v){ return csvq(v, sep); }).join(sep); }).join('\r\n');
       dl(new Blob([(k === 'csv2' ? '﻿' : '') + txt], {type: 'text/csv;charset=utf-8'}), base + (k === 'csv2' ? '-semicolon' : '') + '.csv'); toast('CSV file created', true);
     } else {
-      copyText('Facility Map – ' + descr() + ' (' + rows.length + ')\n' + curRows().map(function(f){ return 'L' + f.l + ' ' + f.t + ' (' + f.x + '/' + f.y + ')' + (f.al ? ' – ' + f.al : '') + (f.cn.length ? ' (connected: ' + f.cn.join(', ') + ')' : ''); }).join('\n'));
+      copyText('Facility Map – ' + descr() + ' (' + rows.length + ')\n' + curRows().map(function(f){ return 'L' + f.l + ' ' + f.t + ' (' + f.x + '/' + f.y + ')' + (f.al ? ' – ' + f.al : '') + (function(){ var q = xst(f); return q[0] ? ' [' + q[0] + (q[1] ? ' until ' + q[1] : '') + (q[2] ? ', held by ' + q[2] : '') + ']' : ''; })() + (f.cn.length ? ' (connected: ' + f.cn.join(', ') + ')' : ''); }).join('\n'));
     }
   }
 
@@ -1299,13 +1300,15 @@
     var tc = {}, ac = {}; rows.forEach(function(f){ tc[f.t] = (tc[f.t] || 0) + 1; if(f.al) ac[f.al] = (ac[f.al] || 0) + 1; });
     var leg = TYPES.filter(function(t){ return tc[t.k]; }).map(function(t){ return '<span class="fm-lg">' + tyIc(t) + '<span>' + t.k + '</span><small>' + tc[t.k] + '</small></span>'; }).join('') +
       Object.keys(ac).sort(function(a, b){ return TAGS.indexOf(a) - TAGS.indexOf(b); }).map(function(a){ return chip(a) + '<small class="sh-n">' + ac[a] + '</small>'; }).join('');
+    var hasSt = STOK && rows.some(function(f){ return SD[f.x + ',' + f.y]; });
+    function stCell(f){ var e = eff(f); return stHtml(e) + '</td><td>' + (e && e.next ? '<span class="fm-tm">' + (e.est ? '~' : '') + fmtT(e.next - Date.now()) + '</span><span class="fm-tu">' + (e.k === 'pr' ? 'until vulnerable' : 'until protected') + '</span>' : '<span class="fm-ro">–</span>') + '</td><td>' + holdHtml(f); }
     function tbl(l){
-      return '<table class="fm-t"><thead><tr><th class="n">Lvl</th><th>Type</th><th class="n">X</th><th class="n">Y</th><th>Alliance</th><th>Connected</th></tr></thead><tbody>' + l.map(function(f){
-        return '<tr><td class="n"><span class="lv">' + f.l + '</span></td><td><span class="ty">' + tyIc(TY[f.t]) + f.t + '</span></td><td class="n">' + f.x + '</td><td class="n">' + f.y + '</td><td>' + (f.al ? chip(f.al) : '') + '</td><td>' + f.cn.map(chip).join('') + '</td></tr>'; }).join('') + '</tbody></table>';
+      return '<table class="fm-t"><thead><tr><th class="n">Lvl</th><th>Type</th><th class="n">X</th><th class="n">Y</th>' + (hasSt ? '<th>Status</th><th>Next change</th><th>Held by</th>' : '') + '<th>Alliance</th><th>Connected</th></tr></thead><tbody>' + l.map(function(f){
+        return '<tr><td class="n"><span class="lv">' + f.l + '</span></td><td><span class="ty">' + tyIc(TY[f.t]) + f.t + '</span></td><td class="n">' + f.x + '</td><td class="n">' + f.y + '</td>' + (hasSt ? '<td>' + stCell(f) + '</td>' : '') + '<td>' + (f.al ? chip(f.al) : '') + '</td><td>' + f.cn.map(chip).join('') + '</td></tr>'; }).join('') + '</tbody></table>';
     }
-    var half = Math.ceil(rows.length / 2), tb = rows.length > 24 ? '<div class="sh-two"><div>' + tbl(rows.slice(0, half)) + '</div><div>' + tbl(rows.slice(half)) + '</div></div>' : tbl(rows);
+    var half = Math.ceil(rows.length / 2), tb = rows.length > 24 && !hasSt ? '<div class="sh-two"><div>' + tbl(rows.slice(0, half)) + '</div><div>' + tbl(rows.slice(half)) + '</div></div>' : tbl(rows);
     var d = new Date(), ds = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
-    box.innerHTML = '<div class="sh-h"><b>State 646 · Facility Map</b><span>' + ds + ' (UTC)</span></div><div class="sh-f">' + esc(descr()) + ' · ' + rows.length + ' of ' + ITEMS.length + ' facilities</div>';
+    box.innerHTML = '<div class="sh-h"><b>State 646 · Facility Map</b><span>' + ds + ' (UTC)</span></div><div class="sh-f">' + esc(descr()) + ' · ' + rows.length + ' of ' + ITEMS.length + ' facilities' + (hasSt && STAT ? ' · status from ' + utc(STAT).replace(/^[^ ]+ /, '') : '') + '</div>';
     var mp = document.createElement('div'); mp.className = 'sh-map'; mp.appendChild(sv2); box.appendChild(mp);
     var lg = document.createElement('div'); lg.className = 'sh-leg'; lg.innerHTML = leg + '<span class="sh-n" style="margin-left:auto">number = level · ring = alliance</span>'; box.appendChild(lg);
     var tw = document.createElement('div'); tw.innerHTML = tb; box.appendChild(tw);
@@ -1357,7 +1360,7 @@
       .catch(function(){ toast('Could not create the picture. Please try the smaller size.'); }).then(function(){ box.remove(); picBusy = false; btn.disabled = false; });
   }
   var picCache = {}, picBusy = false;
-  function picKey(){ return JSON.stringify([F, document.documentElement.getAttribute('data-theme'), ITEMS.map(function(f){ return f.al + ':' + f.cn.join('.'); }).join('|')]); }
+  function picKey(){ return JSON.stringify([F, document.documentElement.getAttribute('data-theme'), ITEMS.map(function(f){ return f.al + ':' + f.cn.join('.'); }).join('|'), STAT, Math.floor(Date.now() / 60000)]); }
   function sharePic(btn, mode){
     if(picBusy) return;
     if(!curRows().length){ toast('No facilities match the filter.'); return; }
