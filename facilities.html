@@ -798,9 +798,9 @@
   .fm-fl label.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);cursor:pointer;} .fm-fl label.chk input{accent-color:var(--ice);}
   .fm-fl .cnt{margin-left:auto;font-size:12px;color:var(--text-faint);}
   .fm-tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
-  table.fm-t{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;}
+  table.fm-t{width:100%;border-collapse:collapse;font-size:13px;min-width:760px;}
   .fm-t th{position:sticky;top:0;background:var(--panel-2);color:var(--text-dim);font-size:11px;letter-spacing:.07em;text-transform:uppercase;text-align:left;padding:8px 10px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--border);user-select:none;}
-  .fm-t th.n,.fm-t td.n{width:1%;white-space:nowrap;} .fm-t td:nth-child(5),.fm-t td:nth-child(6){white-space:nowrap;}
+  .fm-t th.n,.fm-t td.n{width:1%;white-space:nowrap;} .fm-t td:nth-child(5),.fm-t td:nth-child(6),.fm-t td:nth-child(7),.fm-t td:nth-child(8){white-space:nowrap;}
   .fm-t th.on{color:var(--ice);} .fm-t th.n,.fm-t td.n{text-align:right;font-variant-numeric:tabular-nums;}
   .fm-t td{padding:5px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
   .fm-t tbody tr:last-child td{border-bottom:0;} .fm-t tbody tr:hover,.fm-t tbody tr.hi{background:rgba(255,180,0,.12);}
@@ -830,6 +830,12 @@
   #fmShot table.fm-t{min-width:0;font-size:13px;} #fmShot .fm-t th{position:static;cursor:default;} #fmShot .fm-t tbody tr:hover{background:none;} #fmShot .fm-t td{padding:4px 8px;}
   #fmShot .fm-t{border:1px solid var(--border);}
   .fm-st{font-size:12.5px;color:var(--text-dim);margin:0 0 8px;} .fm-st b{color:var(--strong);}
+  .fm-b{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:800;letter-spacing:.05em;border:1px solid;white-space:nowrap;}
+  .fm-b.pr{color:var(--good);border-color:var(--good);background:rgba(67,230,160,.12);}
+  .fm-b.vu{color:var(--danger);border-color:var(--danger);background:rgba(255,93,115,.12);}
+  .fm-b.un,.fm-b.xx{color:var(--text-faint);border-color:var(--border);background:transparent;}
+  .fm-tm{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text);font-weight:600;} .fm-tu{color:var(--text-faint);font-size:11.5px;margin-left:4px;}
+  #fmUp.old{color:var(--gold);}
 </style>
 </head>
 <body>
@@ -852,10 +858,11 @@
   </div>
   <div class="fm-card">
     <p class="fm-st" id="fmSt"></p>
+    <p class="fm-st" id="fmUp"></p>
     <div class="fm-fl" id="fmFl"></div>
     <div class="fm-tw"><table class="fm-t"><thead><tr id="fmHd"></tr></thead><tbody id="fmRows"></tbody></table></div>
   </div>
-  <footer id="foot">State 646 · Facilities · build 2026-11-26 · fa10</footer>
+  <footer id="foot">State 646 · Facilities · build 2026-12-08 · fa11</footer>
 </div>
 <div id="fmTip"></div>
 <div id="fmPop"></div>
@@ -897,7 +904,8 @@
   ITEMS.forEach(function(f){ TY[f.t].n++; });
   var TAGS = [], COL = {}, CAN = {edit: false, name: ''}, DBOK = false;
   var code = ''; try { code = localStorage.getItem('ep_code') || ''; } catch(e) {}
-  var F = {al: [], cn: false, ty: [], lv: [], sk: 'ty', sd: 1};     // filters and sorting
+  var F = {al: [], cn: false, ty: [], lv: [], st: [], sk: 'ty', sd: 1};     // filters and sorting
+  var SD = {}, STOK = false, STAT = 0;     // game status per facility (table fac_state, filled by the hourly job), key 'x,y'
 
   /* ---------- backend ---------- */
   var api = (function(){
@@ -908,7 +916,16 @@
         hq: function(){ return Promise.resolve([{tag: 'PKB', t_x: 300, t_y: 900, i_x: 700, i_y: 300}, {tag: 'GYN', t_x: 900, t_y: 300, i_x: 500, i_y: 100}, {tag: 'TBR', t_x: 150, t_y: 150, i_x: null, i_y: null}]); },
         can: function(c){ return Promise.resolve(c === 'admin' ? {edit: true, super: true, name: 'Test admin'} : c === 'fac' ? {edit: true, super: false, name: 'Test editor'} : {edit: false, super: false, name: c ? 'Test viewer' : null}); },
         list: function(){ var d = ld(); return Promise.resolve(ITEMS.map(function(f){ var a = d[f.id] || {}; return {id: f.id, al: a.al || null, cn: a.cn || []}; })); },
-        set: function(c, id, al, cn){ if(c !== 'admin' && c !== 'fac') return Promise.reject(new Error('Not allowed (no Facilities permission).')); var d = ld(); d[id] = {al: al || null, cn: cn}; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} return Promise.resolve({id: id, al: al || null, cn: cn}); }
+        set: function(c, id, al, cn){ if(c !== 'admin' && c !== 'fac') return Promise.reject(new Error('Not allowed (no Facilities permission).')); var d = ld(); d[id] = {al: al || null, cn: cn}; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} return Promise.resolve({id: id, al: al || null, cn: cn}); },
+        st: function(){                       // test data (?mock=1): a mix of protected, vulnerable, unoccupied and expired timers
+          var now = Date.now(), H = 3600e3;
+          return Promise.resolve(ITEMS.map(function(f, i){
+            var k = i % 9 === 0 ? 'un' : i % 4 === 0 ? 'vu' : 'pr', end = k === 'vu' ? now + ((i * 3) % 24 + 1) * H : now + ((i * 5) % 70 + 1) * H;
+            if(i % 11 === 1) end = now - 2 * H;                     // expired -> shown as an estimate
+            if(i === 2) end = now + 8000;                           // crosses zero during a test
+            return {x: f.x, y: f.y, state: k === 'un' ? 'unoccupied' : k === 'vu' ? 'vulnerable' : 'protected', owner: k === 'un' ? null : 'TBR', end_time: k === 'un' ? null : new Date(end).toISOString(), fetched_at: new Date(now - 14 * 60e3).toISOString()};
+          }));
+        }
       };
     }
     var H = {apikey: CFG.key, 'Content-Type': 'application/json'}; if(/^eyJ/.test(CFG.key)) H.Authorization = 'Bearer ' + CFG.key;
@@ -922,7 +939,8 @@
       can: function(c){ return c ? rpc('fac_can', {p_code: c}) : Promise.resolve({edit: false, super: false, name: null}); },
       list: function(){ return rpc('fac_list'); },
       hq: function(){ return fetch(CFG.url.replace(/\/+$/, '') + '/rest/v1/alli_hq?select=tag,t_x,t_y,i_x,i_y', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); },
-      set: function(c, id, al, cn){ return rpc('fac_set', {p_code: c, p_id: id, p_alliance: al || '', p_connected: cn}); }
+      set: function(c, id, al, cn){ return rpc('fac_set', {p_code: c, p_id: id, p_alliance: al || '', p_connected: cn}); },
+      st: function(){ return fetch(CFG.url.replace(/\/+$/, '') + '/rest/v1/fac_state?select=x,y,state,owner,end_time,fetched_at&limit=500', {headers: H, cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
     };
   })();
 
@@ -1011,6 +1029,35 @@
   sc.addEventListener('dragstart', function(e){ e.preventDefault(); });
   function tagCol(t){ return COL[t] || '#59688a'; }
   function chip(t){ return '<span class="fm-tag" style="background:' + esc(tagCol(t)) + '">' + esc(t) + '</span>'; }
+  /* ---------- game status (protected / vulnerable) ---------- */
+  var HP = 72 * 3600e3, HV = 24 * 3600e3, BL = {pr: 'PROTECTED', vu: 'VULNERABLE', un: 'UNOCCUPIED'}, SN = {Protected: 'pr', Vulnerable: 'vu', Unoccupied: 'un'};
+  /* what the facility is right now: k = pr | vu | un | xx (unknown); next = time of the next change (ms); est = true when the stored end has passed and
+     the next update has not arrived yet (protected -> 24h vulnerable -> new 72h shield, assuming nobody attacks) */
+  function eff(f){
+    var s = SD[f.x + ',' + f.y]; if(!s) return null;
+    var k = s.state === 'vulnerable' ? 'vu' : s.state === 'protected' ? 'pr' : s.state === 'unoccupied' ? 'un' : 'xx', end = s.end, est = false, n = 0, now = Date.now();
+    if(k === 'un' || k === 'xx' || !end) return {k: k, raw: s.state, next: null, est: false};
+    while(now >= end && n++ < 60){ est = true; if(k === 'pr'){ k = 'vu'; end += HV; } else { k = 'pr'; end += HP; } }
+    return {k: k, raw: s.state, next: end, est: est};
+  }
+  function fmtT(ms){ var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + 'h ' + ('0' + m).slice(-2) + 'm' : m + 'm ' + ('0' + x).slice(-2) + 's'; }
+  function utc(ms){ var d = new Date(ms); return ('0' + d.getUTCDate()).slice(-2) + '.' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '. ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + ' UTC'; }
+  function stHtml(e){ return e ? '<span class="fm-b ' + e.k + '"' + (e.est ? ' title="Estimated: waiting for the next update"' : '') + '>' + (BL[e.k] || esc(String(e.raw || '?')).toUpperCase()) + '</span>' : '<span class="fm-ro">–</span>'; }
+  function tmHtml(e){
+    if(!e || !e.next) return '<span class="fm-ro">–</span>';
+    return '<span class="fm-tm" data-nx="' + e.next + '" data-est="' + (e.est ? 1 : 0) + '" title="' + utc(e.next) + (e.est ? ' (estimated)' : '') + '">' + (e.est ? '~' : '') + fmtT(e.next - Date.now()) + '</span><span class="fm-tu">' + (e.k === 'pr' ? 'until vulnerable' : 'until protected') + '</span>';
+  }
+  function mergeSt(l){
+    var d = {}, mx = 0; (l || []).forEach(function(r){ var e = r.end_time ? Date.parse(r.end_time) : NaN, t = Date.parse(r.fetched_at); d[r.x + ',' + r.y] = {state: r.state, owner: r.owner || '', end: isNaN(e) ? null : e}; if(!isNaN(t) && t > mx) mx = t; });
+    SD = d; STAT = mx; STOK = true;
+  }
+  function upd(){
+    var p = $('fmUp'); if(!p) return;
+    if(!STOK){ p.className = 'fm-st'; p.textContent = 'The game status (protected / vulnerable) is not available yet.'; return; }
+    var age = Date.now() - STAT, old = age > 3 * 3600e3;
+    p.className = 'fm-st' + (old ? ' old' : '');
+    p.textContent = 'Game status updated ' + (age < 90e3 ? 'just now' : age < 3600e3 ? Math.round(age / 60e3) + ' min ago' : Math.floor(age / 3600e3) + 'h ' + ('0' + Math.round(age % 3600e3 / 60e3)).slice(-2) + 'm ago') + ' (refreshed about every hour)' + (old ? ' – older than 3 hours, times may be off' : '') + ' · timers marked ~ are estimates until the next update.';
+  }
   function show(g, x, y){
     var f = g._f || {}, pc = Math.round((f.v || 0) * 100);
     if(g._h) tip.innerHTML = chip(g._h.tag) + ' <b>' + (g._h.k === 't' ? 'Tundra' : 'Icefield') + ' HQ</b><br><span class="c">X ' + g._h.x + ' / Y ' + g._h.y + '</span>';
@@ -1040,31 +1087,32 @@
   mk.addEventListener('mouseleave', function(){ hi(STICKY); });
 
   /* ---------- table ---------- */
-  var COLS = [{k: 'l', l: 'Lvl', c: 'n'}, {k: 'ty', l: 'Type'}, {k: 'x', l: 'X', c: 'n'}, {k: 'y', l: 'Y', c: 'n'}, {k: 'al', l: 'Alliance'}, {k: 'cn', l: 'Connected'}];
-  function sv(f, k){ return k === 'ty' ? TYPES.indexOf(TY[f.t]) : k === 'al' ? (f.al || '￿').toLowerCase() : k === 'cn' ? f.cn.join(',').toLowerCase() || '￿' : f[k]; }
+  var COLS = [{k: 'l', l: 'Lvl', c: 'n'}, {k: 'ty', l: 'Type'}, {k: 'x', l: 'X', c: 'n'}, {k: 'y', l: 'Y', c: 'n'}, {k: 'st', l: 'Status'}, {k: 'tm', l: 'Next change'}, {k: 'al', l: 'Alliance'}, {k: 'cn', l: 'Connected'}];
+  function sv(f, k){ if(k === 'st'){ var e = eff(f); return e ? {vu: 0, pr: 1, un: 2, xx: 3}[e.k] : 4; } if(k === 'tm'){ var e2 = eff(f); return e2 && e2.next ? e2.next : 9e15; } return k === 'ty' ? TYPES.indexOf(TY[f.t]) : k === 'al' ? (f.al || '￿').toLowerCase() : k === 'cn' ? f.cn.join(',').toLowerCase() || '￿' : f[k]; }
   function visible(f){
     if(F.ty.length && F.ty.indexOf(f.t) < 0) return false; if(F.lv.length && F.lv.indexOf(String(f.l)) < 0) return false;
+    if(F.st.length){ var e = eff(f), ok = false; F.st.forEach(function(v){ if(e && e.k === SN[v]) ok = true; }); if(!ok) return false; }
     if(!F.al.length) return true;
     return F.al.some(function(a){ return a === '-' ? !f.al : (f.al === a || (F.cn && f.cn.indexOf(a) >= 0)); });
   }
   function tagList(){ var s = {}; TAGS.forEach(function(t){ s[t] = 1; }); ITEMS.forEach(function(f){ if(f.al) s[f.al] = 1; f.cn.forEach(function(t){ s[t] = 1; }); }); var a = TAGS.slice(); Object.keys(s).forEach(function(t){ if(a.indexOf(t) < 0) a.push(t); }); return a; }
-  var NM = {al: 'alliances', ty: 'types', lv: 'levels'};
-  function fvals(k){ return k === 'al' ? ['-'].concat(tagList()) : k === 'ty' ? TYPES.map(function(t){ return t.k; }) : ['1', '2', '3', '4']; }
+  var NM = {al: 'alliances', ty: 'types', lv: 'levels', st: 'states'};
+  function fvals(k){ return k === 'al' ? ['-'].concat(tagList()) : k === 'ty' ? TYPES.map(function(t){ return t.k; }) : k === 'st' ? ['Protected', 'Vulnerable', 'Unoccupied'] : ['1', '2', '3', '4']; }
   function flab(k, v){ return k === 'al' ? (v === '-' ? '– not assigned –' : v) : k === 'lv' ? 'Level ' + v : v; }
   function fsum(k){ var a = F[k]; return !a.length ? 'All ' + NM[k] : a.length === 1 ? flab(k, a[0]) : a.length + ' ' + NM[k]; }
-  function fact(){ return !!(F.al.length || F.ty.length || F.lv.length); }
+  function fact(){ return !!(F.al.length || F.ty.length || F.lv.length || F.st.length); }
   function fbtn(){
-    ['al', 'ty', 'lv'].forEach(function(k){ var b = document.querySelector('button[data-fp="' + k + '"]'); if(b){ b.textContent = fsum(k) + ' ▾'; b.classList.toggle('on', F[k].length > 0); } });
+    ['al', 'ty', 'lv', 'st'].forEach(function(k){ var b = document.querySelector('button[data-fp="' + k + '"]'); if(b){ b.textContent = fsum(k) + ' ▾'; b.classList.toggle('on', F[k].length > 0); } });
     var r = $('fmRs'); if(r) r.style.display = fact() ? '' : 'none';
     var c = $('fCnW'); if(c) c.style.display = F.al.some(function(a){ return a !== '-'; }) ? '' : 'none';
   }
   function drawFilters(){
-    $('fmFl').innerHTML = ['al', 'ty', 'lv'].map(function(k){ return '<button type="button" class="fm-fb" data-fp="' + k + '"></button>'; }).join('') +
+    $('fmFl').innerHTML = ['al', 'ty', 'lv', 'st'].map(function(k){ return '<button type="button" class="fm-fb" data-fp="' + k + '"></button>'; }).join('') +
       '<label class="chk" id="fCnW"><input type="checkbox" id="fCn"' + (F.cn ? ' checked' : '') + '> also where connected</label>' +
       '<button type="button" class="fm-fb" id="fmRs">Reset</button><span class="cnt" id="fmCnt"></span>' +
       '<span class="fm-ac"><button type="button" class="fm-fb" id="fmEx">Export ▾</button><button type="button" class="fm-fb" id="fmSh">Share pic</button></span>';
     $('fCn').addEventListener('change', function(){ F.cn = this.checked; drawRows(); });
-    $('fmRs').addEventListener('click', function(){ F.al = []; F.ty = []; F.lv = []; closeFp(); drawRows(); });
+    $('fmRs').addEventListener('click', function(){ F.al = []; F.ty = []; F.lv = []; F.st = []; closeFp(); drawRows(); });
     $('fmFl').querySelectorAll('button[data-fp]').forEach(function(b){ b.addEventListener('click', function(){ openFp(b.getAttribute('data-fp'), b); }); });
     $('fmEx').addEventListener('click', function(){ openFp('ex', this); });
     $('fmSh').addEventListener('click', function(){ sharePic(this, 'share'); });
@@ -1083,8 +1131,8 @@
       FP.innerHTML = '<h4>Export the ' + curRows().length + ' listed facilities</h4><button type="button" class="fp-i" data-ex="xlsx">Excel (.xlsx)</button><button type="button" class="fp-i" data-ex="csv">CSV (comma)</button><button type="button" class="fp-i" data-ex="csv2">CSV (semicolon, for German Excel)</button><button type="button" class="fp-i" data-ex="txt">Copy as text (Discord)</button><button type="button" class="fp-i" data-ex="png">Save picture (PNG)</button><h4 style="margin-top:12px">Big map picture (map and legend)</h4><div class="fp-seg">Facilities / HQs not in the filter:<label><input type="radio" name="bh" value="0"' + (BIGHIDE ? '' : ' checked') + '> dimmed</label><label><input type="radio" name="bh" value="1"' + (BIGHIDE ? ' checked' : '') + '> hidden</label></div><button type="button" class="fp-i" data-ex="big3000">Map, 3000 px wide</button><button type="button" class="fp-i" data-ex="big4000">Map, 4000 px wide</button>';
       placeFp(anchor); return;
     }
-    var h = '<h4>' + {al: 'Alliances', ty: 'Types', lv: 'Levels'}[k] + '</h4><div class="fp-a"><a href="#" data-all="1">Clear selection (= all)</a></div>' + fvals(k).map(function(v){
-      var t = TY[v], lab = k === 'al' ? (v === '-' ? esc(flab(k, v)) : chip(v)) : k === 'ty' ? '<svg viewBox="-34 -34 68 68" style="width:15px;height:15px"><path d="' + shape(t.s, 26) + '" fill="' + t.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg> ' + v : esc(flab(k, v));
+    var h = '<h4>' + {al: 'Alliances', ty: 'Types', lv: 'Levels', st: 'Status'}[k] + '</h4><div class="fp-a"><a href="#" data-all="1">Clear selection (= all)</a></div>' + fvals(k).map(function(v){
+      var t = TY[v], lab = k === 'al' ? (v === '-' ? esc(flab(k, v)) : chip(v)) : k === 'ty' ? '<svg viewBox="-34 -34 68 68" style="width:15px;height:15px"><path d="' + shape(t.s, 26) + '" fill="' + t.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg> ' + v : k === 'st' ? '<span class="fm-b ' + SN[v] + '">' + v.toUpperCase() + '</span>' : esc(flab(k, v));
       return '<label><input type="checkbox" value="' + esc(v) + '"' + (F[k].indexOf(v) >= 0 ? ' checked' : '') + '>' + lab + '</label>'; }).join('');
     FP.innerHTML = h; placeFp(anchor);
     FP.querySelectorAll('input').forEach(function(i){ i.addEventListener('change', function(){ var a = []; FP.querySelectorAll('input:checked').forEach(function(x){ a.push(x.value); }); F[k] = a; drawRows(); }); });
@@ -1106,10 +1154,11 @@
     var h = ''; rows.forEach(function(f){
       var t = TY[f.t];
       h += '<tr data-id="' + f.id + '"><td class="n"><span class="lv">' + f.l + '</span></td><td><span class="ty"><svg viewBox="-34 -34 68 68"><path d="' + shape(t.s, 26) + '" fill="' + t.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg>' + f.t + '</span></td><td class="n">' + f.x + '</td><td class="n">' + f.y + '</td>' +
+        '<td>' + stHtml(eff(f)) + '</td><td>' + tmHtml(eff(f)) + '</td>' +
         '<td>' + (CAN.edit ? selHtml(f) : (f.al ? chip(f.al) : '<span class="fm-ro">–</span>')) + '</td>' +
         '<td>' + (CAN.edit ? '<button type="button" class="fm-cb" data-cn="' + f.id + '">' + (f.cn.length ? f.cn.map(chip).join('') : '+ add') + '</button>' : (f.cn.length ? f.cn.map(chip).join('') : '<span class="fm-ro">–</span>')) + '</td></tr>';
     });
-    $('fmRows').innerHTML = h || '<tr><td colspan="6" style="padding:18px;text-align:center;color:var(--text-faint)">No facilities match.</td></tr>';
+    $('fmRows').innerHTML = h || '<tr><td colspan="8" style="padding:18px;text-align:center;color:var(--text-faint)">No facilities match.</td></tr>';
     $('fmCnt').textContent = rows.length + ' of ' + ITEMS.length + ' facilities';
     var on = {}; rows.forEach(function(f){ on[f.id] = 1; }); var filt = fact(); fbtn(); hqDim();
     ITEMS.forEach(function(f){ MG[f.id].classList.toggle('dim', filt && !on[f.id]); var g = MG[f.id], s = g.querySelector('.fm-al'); g.classList.toggle('al', !!f.al); if(f.al) s.setAttribute('stroke', tagCol(f.al)); });
@@ -1155,7 +1204,7 @@
   function descr(){
     var p = [];
     if(F.al.length) p.push('Alliance: ' + F.al.map(function(a){ return a === '-' ? 'not assigned' : a; }).join(', ') + (F.cn && F.al.some(function(a){ return a !== '-'; }) ? ' (incl. connected)' : ''));
-    if(F.ty.length) p.push('Type: ' + F.ty.join(', ')); if(F.lv.length) p.push('Level: ' + F.lv.join(', '));
+    if(F.ty.length) p.push('Type: ' + F.ty.join(', ')); if(F.lv.length) p.push('Level: ' + F.lv.join(', ')); if(F.st.length) p.push('Status: ' + F.st.join(', '));
     return p.length ? p.join(' · ') : 'All facilities';
   }
   var XH = ['Level', 'Type', 'Bonus', 'Bonus %', 'X', 'Y', 'Alliance', 'Connected'];
@@ -1339,14 +1388,22 @@
     var lst = api.list().then(function(l){ merge(l); DBOK = true; }).catch(function(e){ DBOK = false; toast(e.message); });
     var can = api.can(code).then(function(c){ CAN = {edit: !!(c && c.edit), name: (c && c.name) || ''}; }).catch(function(){ CAN = {edit: false, name: ''}; });
     var hq = api.hq().then(function(l){ HQL = l || []; }).catch(function(){ HQL = []; });
-    return Promise.all([feed, lst, can, hq]).then(function(){ drawFilters(); drawHead(); drawRows(); drawHq(HQL); status(); });
+    var stp = api.st().then(function(l){ mergeSt(l); }).catch(function(){ STOK = false; });      // status table missing / not reachable: the page works without it
+    return Promise.all([feed, lst, can, hq, stp]).then(function(){ drawFilters(); drawHead(); drawRows(); drawHq(HQL); status(); upd(); });
   }
   drawFilters(); drawHead(); drawRows(); status();
   load();
   var lastT = Date.now();
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - lastT > 120000){ lastT = Date.now(); api.list().then(function(l){ merge(l); drawRows(); }).catch(function(){}); } });
+  function reloadSt(){ return api.st().then(function(l){ mergeSt(l); drawRows(); upd(); }).catch(function(){}); }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - lastT > 120000){ lastT = Date.now(); api.list().then(function(l){ merge(l); drawRows(); }).catch(function(){}); reloadSt(); } });
+  setInterval(function(){ if(!document.hidden) reloadSt(); }, 300000);
+  setInterval(function(){                      // live countdown; a timer that reaches zero redraws the rows (state moves on as an estimate)
+    var now = Date.now(), redraw = false;
+    $('fmRows').querySelectorAll('.fm-tm[data-nx]').forEach(function(n){ var d = +n.getAttribute('data-nx') - now; if(d <= 0) redraw = true; else n.textContent = (n.getAttribute('data-est') === '1' ? '~' : '') + fmtT(d); });
+    if(redraw) drawRows(); upd();
+  }, 1000);
   window.epSettingsApply = function(){};
-  window.__fm = {ITEMS: ITEMS, pt: pt, shotEl: shotEl, curRows: curRows, HQS: function(){ return HQS; }};
+  window.__fm = {ITEMS: ITEMS, eff: eff, SD: function(){ return SD; }, pt: pt, shotEl: shotEl, curRows: curRows, HQS: function(){ return HQS; }};
 })();
 </script>
 
