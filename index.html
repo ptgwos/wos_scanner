@@ -1065,7 +1065,7 @@
     <button type="button" class="btn" id="ixLogin">Log in</button>
   </div>
   <div id="ixMain"></div>
-  <footer id="foot">State 646 · Alliance Hub — build 2026-11-12 · i11</footer>
+  <footer id="foot">State 646 · Alliance Hub — build 2026-12-08 · i12</footer>
 </div>
 <div class="modal-overlay" id="ixModal" role="dialog" aria-modal="true" aria-labelledby="ixTitle"><div class="modal-panel"><div class="modal-header"><h2 id="ixTitle">Log in</h2><button type="button" class="modal-close" id="ixClose" aria-label="Close">×</button></div><div id="ixBody"></div></div></div>
 <div id="ixToast" role="status"></div>
@@ -1081,6 +1081,7 @@
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/>',
     castle: '<path d="M3 21h18M5 21V8M19 21V8M5 8h14M9 8V4M15 8V4M10 21v-5h4v5"/>',
     grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -1103,6 +1104,7 @@
       {h: 'eventcal.html', i: 'cal', n: 'Event Calendar', d: 'Timeline of all events of State 646 (Gantt view) with a red now-line in UTC and zoom. Past events stay in the archive.'},
       {h: 'rallyplan.html', i: 'flag', n: 'Rally Planner', d: 'Rally slots, pets schedule, ministers and Battle Buddies. One shared plan per event. Access needed (read or edit).', r: 'rallyplan'},
       {h: 'pool.html', i: 'cal', n: 'Rally Pool', d: 'Sign up for an event: tick the hours you can join and enter your troop levels. Everybody can sign up; it is the pool the rally planners pick from.'},
+      {h: 'facilityplan.html', i: 'map', n: 'Facility Planning', d: 'Plan which alliance takes which facility for an event: steps, times, warnings and timelines. Everybody can look.', r: 'facplan'},
       {h: 'formations.html', i: 'shield', n: 'Formations', d: 'Hero formations for garrison and rally with ratios; share as text or picture.'},
       {h: 'appointments.html', i: 'cal', n: 'Appointments', d: 'Prep Week: sign up for the minister offices (Construction, Research, Troops) with your times and speedups. Everybody can sign up; screenshots fill in the values.'},
       {h: 'chests.html', i: 'gift', n: 'Presidential Chests', d: 'Choose who gets the big and the small presidential chests and copy the list for Discord.'},
@@ -1128,7 +1130,7 @@
         var r = it.r, can = true, chip = '<span class="ix-chip">Open to all</span>', off = false, hide = false, msg = '';
         if(it.x) chip = '<span class="ix-chip ext">External</span>';
         if(r === 'event'){ if(me && (me.role === 'super' || me.role === 'admin' || me.role === 'editor')) chip = '<span class="ix-chip edit">You can edit</span>'; else chip = '<span class="ix-chip">View · edit with rights</span>'; }
-        if(r === 'fsh'){ chip = me && me[r] ? '<span class="ix-chip edit">You can edit</span>' : '<span class="ix-chip">View · edit with rights</span>'; }
+        if(r === 'fsh' || r === 'facplan'){ chip = me && me[r] ? '<span class="ix-chip edit">You can edit</span>' : '<span class="ix-chip">View · edit with rights</span>'; }
         if(r === 'rallyplan'){ if(me && me.rallyplan) chip = '<span class="ix-chip edit">You can edit</span>'; else if(me && (me.rallyplan_view || (me.pages || []).indexOf('rallyplan_view') >= 0)) chip = '<span class="ix-chip">View only</span>'; else { off = true; chip = '<span class="ix-chip lock">Locked</span>'; msg = me ? 'No access! ' + CONTACT : 'No access! Please log in first. ' + CONTACT; } }
         if(r === 'lead'){ if(me && me.rallyleads) chip = '<span class="ix-chip edit">You have access</span>'; else { off = true; chip = '<span class="ix-chip lock">Locked</span>'; msg = me ? 'No access! ' + CONTACT : 'No access! Please log in first. ' + CONTACT; } }
         if(r === 'admin'){ if(me && me.role === 'super') chip = '<span class="ix-chip edit">Super admin</span>'; else hide = true; }
