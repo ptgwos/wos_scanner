@@ -1,18 +1,18 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-07",
- "count": 18,
+ "date": "2026-12-08",
+ "count": 19,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "State of Power",
+     "name": "Armament Competition",
      "category": "Events",
-     "when": "28 Nov 00:00 – 7 Dec 24:00",
-     "begin_ts": 1795824000,
-     "end_ts": 1796688000
+     "when": "7 Dec 00:00 – 8 Dec 24:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1796774400
     },
     {
      "name": "State Transfer",
@@ -34,13 +34,6 @@
      "when": "7 Dec 00:00 – 13 Dec 12:00",
      "begin_ts": 1796601600,
      "end_ts": 1797163200
-    },
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "7 Dec 00:00 – 8 Dec 24:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1796774400
     },
     {
      "name": "Foundry Battle",
@@ -142,6 +135,25 @@
      "when": "8 Dec 00:00 – 10 Dec 24:00",
      "begin_ts": 1796688000,
      "end_ts": 1796947200
+    }
+   ]
+  },
+  {
+   "name": "Treasure Hunter",
+   "events": [
+    {
+     "name": "Treasure Hunter",
+     "category": "Treasure Hunter",
+     "when": "9 Dec 00:00 – 13 Dec 24:00",
+     "begin_ts": 1796774400,
+     "end_ts": 1797206400
+    },
+    {
+     "name": "Treasure Warrant",
+     "category": "Treasure Hunter",
+     "when": "9 Dec 00:00 – 13 Dec 24:00",
+     "begin_ts": 1796774400,
+     "end_ts": 1797206400
     }
    ]
   }
