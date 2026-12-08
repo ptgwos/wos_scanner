@@ -1,0 +1,27 @@
+name: Update facilities
+
+on:
+  schedule:
+    - cron: '23 * * * *'       # every hour (UTC), minute 23 on purpose
+  workflow_dispatch:           # "Run workflow" button for an update on demand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-facilities
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the facility status and store it in Supabase
+        env:
+          WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+          FAC_SYNC_SECRET: ${{ secrets.FAC_SYNC_SECRET }}
+        run: python tools/update_facilities.py
