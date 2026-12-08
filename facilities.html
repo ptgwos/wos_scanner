@@ -798,9 +798,9 @@
   .fm-fl label.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);cursor:pointer;} .fm-fl label.chk input{accent-color:var(--ice);}
   .fm-fl .cnt{margin-left:auto;font-size:12px;color:var(--text-faint);}
   .fm-tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
-  table.fm-t{width:100%;border-collapse:collapse;font-size:13px;min-width:760px;}
+  table.fm-t{width:100%;border-collapse:collapse;font-size:13px;min-width:840px;}
   .fm-t th{position:sticky;top:0;background:var(--panel-2);color:var(--text-dim);font-size:11px;letter-spacing:.07em;text-transform:uppercase;text-align:left;padding:8px 10px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--border);user-select:none;}
-  .fm-t th.n,.fm-t td.n{width:1%;white-space:nowrap;} .fm-t td:nth-child(5),.fm-t td:nth-child(6),.fm-t td:nth-child(7),.fm-t td:nth-child(8){white-space:nowrap;}
+  .fm-t th.n,.fm-t td.n{width:1%;white-space:nowrap;} .fm-t td:nth-child(5),.fm-t td:nth-child(6),.fm-t td:nth-child(7),.fm-t td:nth-child(8),.fm-t td:nth-child(9){white-space:nowrap;}
   .fm-t th.on{color:var(--ice);} .fm-t th.n,.fm-t td.n{text-align:right;font-variant-numeric:tabular-nums;}
   .fm-t td{padding:5px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
   .fm-t tbody tr:last-child td{border-bottom:0;} .fm-t tbody tr:hover,.fm-t tbody tr.hi{background:rgba(255,180,0,.12);}
@@ -811,6 +811,7 @@
   .fm-cb{background:var(--panel-2);border:1px dashed var(--border);color:var(--text-dim);border-radius:6px;padding:3px 9px;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;min-width:90px;}
   .fm-cb:hover{border-color:var(--ice);color:var(--text);}
   .fm-ro{color:var(--text-faint);}
+  .fm-tag.dif{outline:2px dashed var(--gold);outline-offset:1px;}
   #fmPop{position:fixed;z-index:70;display:none;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px 12px;box-shadow:0 14px 40px rgba(0,0,0,.45);width:min(260px,92vw);max-height:70vh;overflow:auto;}
   #fmPop h4{margin:0 0 6px;font-size:13px;color:var(--strong);} #fmPop label{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;cursor:pointer;} #fmPop input{accent-color:var(--ice);}
   #fmPop .acts{display:flex;justify-content:space-between;gap:8px;margin-top:8px;} #fmPop .acts .btn{width:auto;padding:5px 14px;}
@@ -862,7 +863,7 @@
     <div class="fm-fl" id="fmFl"></div>
     <div class="fm-tw"><table class="fm-t"><thead><tr id="fmHd"></tr></thead><tbody id="fmRows"></tbody></table></div>
   </div>
-  <footer id="foot">State 646 · Facilities · build 2026-12-08 · fa11</footer>
+  <footer id="foot">State 646 · Facilities · build 2026-12-08 · fa12</footer>
 </div>
 <div id="fmTip"></div>
 <div id="fmPop"></div>
@@ -1047,6 +1048,12 @@
     if(!e || !e.next) return '<span class="fm-ro">–</span>';
     return '<span class="fm-tm" data-nx="' + e.next + '" data-est="' + (e.est ? 1 : 0) + '" title="' + utc(e.next) + (e.est ? ' (estimated)' : '') + '">' + (e.est ? '~' : '') + fmtT(e.next - Date.now()) + '</span><span class="fm-tu">' + (e.k === 'pr' ? 'until vulnerable' : 'until protected') + '</span>';
   }
+  function holdHtml(f){      // who holds the facility right now (game data); dashed gold outline = differs from the alliance assigned in the list
+    var s = SD[f.x + ',' + f.y]; if(!s) return '<span class="fm-ro">–</span>';
+    if(!s.owner) return '<span class="fm-ro">–</span>';
+    var dif = f.al && f.al !== s.owner;
+    return dif ? '<span class="fm-tag dif" title="Assigned in the list: ' + esc(f.al) + '" style="background:' + esc(tagCol(s.owner)) + '">' + esc(s.owner) + '</span>' : chip(s.owner);
+  }
   function mergeSt(l){
     var d = {}, mx = 0; (l || []).forEach(function(r){ var e = r.end_time ? Date.parse(r.end_time) : NaN, t = Date.parse(r.fetched_at); d[r.x + ',' + r.y] = {state: r.state, owner: r.owner || '', end: isNaN(e) ? null : e}; if(!isNaN(t) && t > mx) mx = t; });
     SD = d; STAT = mx; STOK = true;
@@ -1056,7 +1063,7 @@
     if(!STOK){ p.className = 'fm-st'; p.textContent = 'The game status (protected / vulnerable) is not available yet.'; return; }
     var age = Date.now() - STAT, old = age > 3 * 3600e3;
     p.className = 'fm-st' + (old ? ' old' : '');
-    p.textContent = 'Game status updated ' + (age < 90e3 ? 'just now' : age < 3600e3 ? Math.round(age / 60e3) + ' min ago' : Math.floor(age / 3600e3) + 'h ' + ('0' + Math.round(age % 3600e3 / 60e3)).slice(-2) + 'm ago') + ' (refreshed about every hour)' + (old ? ' – older than 3 hours, times may be off' : '') + ' · timers marked ~ are estimates until the next update.';
+    p.textContent = 'Game status updated ' + (age < 90e3 ? 'just now' : age < 3600e3 ? Math.round(age / 60e3) + ' min ago' : Math.floor(age / 3600e3) + 'h ' + ('0' + Math.round(age % 3600e3 / 60e3)).slice(-2) + 'm ago') + ' (refreshed about every hour)' + (old ? ' – older than 3 hours, times may be off' : '') + ' · timers marked ~ are estimates until the next update · “Held by” = current holder (game data), dashed outline = differs from the Alliance assigned in the list.';
   }
   function show(g, x, y){
     var f = g._f || {}, pc = Math.round((f.v || 0) * 100);
@@ -1087,8 +1094,8 @@
   mk.addEventListener('mouseleave', function(){ hi(STICKY); });
 
   /* ---------- table ---------- */
-  var COLS = [{k: 'l', l: 'Lvl', c: 'n'}, {k: 'ty', l: 'Type'}, {k: 'x', l: 'X', c: 'n'}, {k: 'y', l: 'Y', c: 'n'}, {k: 'st', l: 'Status'}, {k: 'tm', l: 'Next change'}, {k: 'al', l: 'Alliance'}, {k: 'cn', l: 'Connected'}];
-  function sv(f, k){ if(k === 'st'){ var e = eff(f); return e ? {vu: 0, pr: 1, un: 2, xx: 3}[e.k] : 4; } if(k === 'tm'){ var e2 = eff(f); return e2 && e2.next ? e2.next : 9e15; } return k === 'ty' ? TYPES.indexOf(TY[f.t]) : k === 'al' ? (f.al || '￿').toLowerCase() : k === 'cn' ? f.cn.join(',').toLowerCase() || '￿' : f[k]; }
+  var COLS = [{k: 'l', l: 'Lvl', c: 'n'}, {k: 'ty', l: 'Type'}, {k: 'x', l: 'X', c: 'n'}, {k: 'y', l: 'Y', c: 'n'}, {k: 'st', l: 'Status'}, {k: 'tm', l: 'Next change'}, {k: 'ho', l: 'Held by'}, {k: 'al', l: 'Alliance'}, {k: 'cn', l: 'Connected'}];
+  function sv(f, k){ if(k === 'ho'){ var s0 = SD[f.x + ',' + f.y]; return s0 && s0.owner ? s0.owner.toLowerCase() : '\uffff'; } if(k === 'st'){ var e = eff(f); return e ? {vu: 0, pr: 1, un: 2, xx: 3}[e.k] : 4; } if(k === 'tm'){ var e2 = eff(f); return e2 && e2.next ? e2.next : 9e15; } return k === 'ty' ? TYPES.indexOf(TY[f.t]) : k === 'al' ? (f.al || '￿').toLowerCase() : k === 'cn' ? f.cn.join(',').toLowerCase() || '￿' : f[k]; }
   function visible(f){
     if(F.ty.length && F.ty.indexOf(f.t) < 0) return false; if(F.lv.length && F.lv.indexOf(String(f.l)) < 0) return false;
     if(F.st.length){ var e = eff(f), ok = false; F.st.forEach(function(v){ if(e && e.k === SN[v]) ok = true; }); if(!ok) return false; }
@@ -1154,11 +1161,11 @@
     var h = ''; rows.forEach(function(f){
       var t = TY[f.t];
       h += '<tr data-id="' + f.id + '"><td class="n"><span class="lv">' + f.l + '</span></td><td><span class="ty"><svg viewBox="-34 -34 68 68"><path d="' + shape(t.s, 26) + '" fill="' + t.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg>' + f.t + '</span></td><td class="n">' + f.x + '</td><td class="n">' + f.y + '</td>' +
-        '<td>' + stHtml(eff(f)) + '</td><td>' + tmHtml(eff(f)) + '</td>' +
+        '<td>' + stHtml(eff(f)) + '</td><td>' + tmHtml(eff(f)) + '</td><td>' + holdHtml(f) + '</td>' +
         '<td>' + (CAN.edit ? selHtml(f) : (f.al ? chip(f.al) : '<span class="fm-ro">–</span>')) + '</td>' +
         '<td>' + (CAN.edit ? '<button type="button" class="fm-cb" data-cn="' + f.id + '">' + (f.cn.length ? f.cn.map(chip).join('') : '+ add') + '</button>' : (f.cn.length ? f.cn.map(chip).join('') : '<span class="fm-ro">–</span>')) + '</td></tr>';
     });
-    $('fmRows').innerHTML = h || '<tr><td colspan="8" style="padding:18px;text-align:center;color:var(--text-faint)">No facilities match.</td></tr>';
+    $('fmRows').innerHTML = h || '<tr><td colspan="9" style="padding:18px;text-align:center;color:var(--text-faint)">No facilities match.</td></tr>';
     $('fmCnt').textContent = rows.length + ' of ' + ITEMS.length + ' facilities';
     var on = {}; rows.forEach(function(f){ on[f.id] = 1; }); var filt = fact(); fbtn(); hqDim();
     ITEMS.forEach(function(f){ MG[f.id].classList.toggle('dim', filt && !on[f.id]); var g = MG[f.id], s = g.querySelector('.fm-al'); g.classList.toggle('al', !!f.al); if(f.al) s.setAttribute('stroke', tagCol(f.al)); });
