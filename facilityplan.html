@@ -919,7 +919,7 @@
   <div id="fpTiles" class="fp-grid"></div>
   <p class="fm-note" id="fpFoot" style="display:none">All checks assume that nobody else attacks or changes the facilities. A facility counts as captured after it was held without a break for 15 / 20 / 25 / 30 minutes (level 1 / 2 / 3 / 4); then the 72h protection starts, followed by 24h vulnerable. All times are UTC. The fight only has to start while the facility is vulnerable; the capture may finish after the window ends. The game status is updated hourly, so the checks are estimates. Everybody can look at the plans; only users with the Facility Planning right can change them.</p>
   </div>
-  <footer id="foot">State 646 · Facility Planning · build 2026-12-08 · fpl2</footer>
+  <footer id="foot">State 646 · Facility Planning · build 2026-12-08 · fpl3</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1040,7 +1040,29 @@
   function fname(f){ return f.t + ' L' + f.l; }
   function newData(){ var s = Math.ceil((Date.now() + 24 * 3600e3) / 3600e3) * 3600e3; return {ev: {start: s, hours: 2}, tiles: []}; }
   function D(){ return ST.plan && ST.plan.data; }
-  function dirty(){ ST.dirty = true; var b = $('fpSave'), m = $('fpDirty'); if(b) b.disabled = false; if(m) m.style.display = ''; }
+  var AS = {t: null, busy: false, again: false};
+  function asMsg(t, ok){ var m = $('fpDirty'); if(!m) return; m.style.display = ''; m.textContent = t; m.style.color = ok ? 'var(--good)' : ''; }
+  function dirty(){ ST.dirty = true; var b = $('fpSave'); if(b) b.disabled = false; asMsg('Unsaved changes'); clearTimeout(AS.t); if(ST.can.edit) AS.t = setTimeout(autoSave, 1200); }
+  /* saves quietly in the background (no redraw, so nobody loses the cursor); the Save button still works as before */
+  function autoSave(){
+    var pl = ST.plan; if(!pl || !ST.can.edit || !ST.dirty) return;
+    if(AS.busy){ AS.again = true; return; }
+    AS.busy = true; asMsg('Saving …');
+    var snap = JSON.stringify(pl.data) + '|' + pl.name, isNew = !pl.id;
+    papi.save(code, pl.id, pl.name, pl.data, pl.ver).then(function(r){
+      if(ST.plan !== pl) return;
+      pl.id = r.id; pl.ver = r.updated_at; pl.by = r.updated_by; pl.at = r.updated_at;
+      var row = ST.plans.filter(function(x){ return x.id === pl.id; })[0], cp = JSON.parse(JSON.stringify(pl.data));
+      if(row){ row.name = pl.name; row.data = cp; row.updated_at = r.updated_at; row.updated_by = r.updated_by; } else ST.plans.unshift({id: pl.id, name: pl.name, data: cp, updated_at: r.updated_at, updated_by: r.updated_by});
+      try { localStorage.setItem('fp_last', pl.id); } catch(e) {}
+      var changed = JSON.stringify(pl.data) + '|' + pl.name !== snap;
+      if(changed || AS.again){ AS.again = false; AS.busy = false; ST.dirty = true; autoSave(); return; }
+      ST.dirty = false; var b = $('fpSave'); if(b) b.disabled = true; asMsg('Saved ✓', true);
+      var mt = document.querySelector('#fpPlan .fp-meta'); if(mt) mt.textContent = 'Last saved by ' + pl.by + ' · ' + utc(Date.parse(pl.at));
+      var a = document.activeElement; if(isNew || !(a && a.id === 'fpName')) { if(isNew || ($('fpSel') && $('fpSel').selectedOptions[0] && $('fpSel').selectedOptions[0].textContent !== pl.name)) { if(!(a && a.id === 'fpName')) drawPlanBar(); } }
+    }).catch(function(e){ toast(e.message); asMsg('Not saved – ' + (/someone else/.test(e.message) ? 'please reload the page' : 'will retry with your next change')); if(/someone else/.test(e.message)) ST.can = {edit: false, name: ST.can.name}; })
+      .then(function(){ AS.busy = false; });
+  }
   function tileOf(k){ var d = D(); return d ? d.tiles.filter(function(t){ return t.k === k; })[0] : null; }
 
   /* ---------- the check: what happens to the facility if the steps are carried out ---------- */
@@ -1164,7 +1186,7 @@
     if(ed) h += '<button type="button" class="fp-b" id="fpNew">New plan</button>' + (pl ? '<button type="button" class="fp-b" id="fpCopy">Copy</button>' : '') + (pl && pl.id ? '<button type="button" class="fp-b dng" id="fpDel">Delete</button>' : '');
     h += '</div>';
     if(pl){
-      if(ed) h += '<div class="fp-row"><label>Name <input type="text" class="nm" id="fpName" maxlength="80" value="' + esc(pl.name) + '"></label><button type="button" class="fp-b pri" id="fpSave"' + (ST.dirty || !pl.id ? '' : ' disabled') + '>Save</button>' + '<span class="fp-dirty" id="fpDirty" style="' + (ST.dirty ? '' : 'display:none') + '">Unsaved changes</span>' + '</div>';
+      if(ed) h += '<div class="fp-row"><label>Name <input type="text" class="nm" id="fpName" maxlength="80" value="' + esc(pl.name) + '"></label><button type="button" class="fp-b pri" id="fpSave"' + (ST.dirty || !pl.id ? '' : ' disabled') + '>Save</button>' + '<span class="fp-dirty" id="fpDirty" style="' + (ST.dirty ? '' : pl.id ? 'color:var(--good)' : 'display:none') + '">' + (ST.dirty || !pl.id ? 'Unsaved changes' : 'Saved ✓') + '</span>' + '</div>';
       h += '<p class="fp-meta">' + (pl.id && pl.by ? 'Last saved by ' + esc(pl.by) + (pl.at ? ' · ' + utc(Date.parse(pl.at)) : '') : (ed ? 'Not saved yet.' : '')) + '</p>';
     } else h += '<p class="fp-ro">' + (ed ? 'Create a plan with “New plan”.' : 'There is no plan yet.') + '</p>';
     $('fpPlan').innerHTML = h;
@@ -1254,7 +1276,7 @@
     var p = ST.plans.filter(function(x){ return x.id === id; })[0];
     if(!p){ ST.plan = null; drawAll(); return; }
     ST.plan = {id: p.id, name: p.name, by: p.updated_by, at: p.updated_at, ver: p.updated_at, data: JSON.parse(JSON.stringify(p.data && p.data.tiles ? p.data : newData()))};
-    ST.dirty = false; try { localStorage.setItem('fp_last', p.id); } catch(e) {} drawAll();
+    clearTimeout(AS.t); ST.dirty = false; try { localStorage.setItem('fp_last', p.id); } catch(e) {} drawAll();
   }
   function leave(){ return !ST.dirty || confirm('There are unsaved changes in this plan. Discard them?'); }
   function loadPlans(keep){
@@ -1265,7 +1287,7 @@
     });
   }
   function save(){
-    var pl = ST.plan; if(!pl) return; var btn = $('fpSave'); if(btn) btn.disabled = true;
+    var pl = ST.plan; if(!pl) return; clearTimeout(AS.t); var btn = $('fpSave'); if(btn) btn.disabled = true;
     papi.save(code, pl.id, pl.name, pl.data, pl.ver).then(function(r){
       var nid = r.id; ST.dirty = false; toast('Saved ✓', true);
       return papi.list().then(function(l){ ST.plans = l || []; var p = ST.plans.filter(function(x){ return x.id === nid; })[0]; if(p){ ST.plan.id = nid; ST.plan.ver = p.updated_at; ST.plan.by = p.updated_by; ST.plan.at = p.updated_at; try { localStorage.setItem('fp_last', nid); } catch(e) {} } drawAll(); });
