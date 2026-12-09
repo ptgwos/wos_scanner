@@ -1105,7 +1105,7 @@
 
   <div class="ep-grid" id="board" hidden>
     <section class="ep-sec ep-pool" id="pool" data-drop="">
-      <div class="ep-h"><b>Pool</b><button type="button" class="btn" id="addP" hidden>Add players</button><span class="sx-id" id="poolN"></span></div>
+      <div class="ep-h"><b>Pool</b><button type="button" class="btn" id="addP" hidden>Add players</button><button type="button" class="btn" id="syncP" hidden title="Fetch the sign-ups of the linked Rally Pool event">Sync pool</button><span class="sx-id" id="poolN"></span></div>
       <div class="ep-pf"><input type="text" id="pq" placeholder="Search …" autocomplete="off"><select id="pa" aria-label="Alliance"></select><select id="ps" aria-label="Sort the pool by"><option value="power">Sort: Power</option><option value="name">Sort: Name</option><option value="avail">Sort: Availability</option></select></div>
       <div class="ep-list" id="poolList"></div>
     </section>
@@ -1116,7 +1116,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-11-16 · p36</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-09 · p37</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
@@ -1174,7 +1174,8 @@
     };
   }
   function mockApi(){
-    const db = {events: [{id: 'e1', name: 'FDT', kind: 'FDT', starts_on: '2026-10-25', start_hour: 11, slots: 6, created_at: '', locked: false, locked_at: null, home_snap: null, home_snap_at: null}], teams: [], entries: []};
+    window.__pool = window.__pool || [];
+    const db = {events: [{id: 'e1', name: 'FDT', kind: 'FDT', starts_on: '2026-10-25', start_hour: 11, slots: 6, pool_event: null, created_at: '', locked: false, locked_at: null, home_snap: null, home_snap_at: null}], teams: [], entries: []};
     const users = [{id: 'u1', name: 'Peter', role: 'super', alliances: [], active: true, token: 'super.mock', created_at: '2026-10-01T10:00:00Z', last_login: null, last_active: null},
       {id: 'u2', name: 'Anna', role: 'editor', alliances: ['PKB', 'GYN'], active: true, token: 'anna.mock', created_at: '2026-10-02T10:00:00Z', last_login: null, last_active: null}];
     const logs = [];
@@ -1204,6 +1205,16 @@
       ev_event_save: a => { need(a.p_code, true); let o = a.p_id && db.events.find(x => x.id === a.p_id);
         if(!o){ o = {id: nid(), created_at: ''}; db.events.push(o); }
         Object.assign(o, {name: a.p_name, kind: a.p_kind, starts_on: a.p_starts_on, start_hour: a.p_start_hour, slots: a.p_slots}); return o.id; },
+      pool_event_list: a => [{id: 'pe1', title: 'FDT 12-12', starts_on: '2026-12-12', open: true, kind: 'fdt', entries: window.__pool.length}, {id: 'pe2', title: 'Castle 12-19', starts_on: '2026-12-19', open: true, kind: 'castle', entries: 0}],
+      pool_list: a => { need(a.p_code, true); return a.p_event === 'pe1' ? window.__pool : []; },
+      ev_event_pool: a => { need(a.p_code, true); const e = db.events.find(x => x.id === a.p_id); e.pool_event = a.p_pool; e.pool_seen = {}; },
+      ev_pool_sync: a => { need(a.p_code, true); const e = db.events.find(x => x.id === a.p_event); if(!e.pool_event) return {linked: false}; if(e.locked) return {linked: true, locked: true};
+        const seen = e.pool_seen || (e.pool_seen = {}); const off = 11 - e.start_hour, mask = (1 << e.slots) - 1; let add = 0, upd = 0, rem = 0; const now = {};
+        window.__pool.forEach(p => { const h = p.pb ? 0 : ((off >= 0 ? p.hours << off : p.hours >> -off) & mask); now[p.pid] = 1; const o = find(e.id, p.pid); const pl = (a.p_players || {})[p.pid] || {};
+          if(!o){ db.entries.push({event_id: e.id, pid: p.pid, team_id: null, joined: false, alliance: pl.a || '', snap_alliance: '', name: pl.n || p.pid, power: pl.p || 0, hours: h, pb: !!p.pb, b20: !!p.boost, gather: false, rl: false, heal: !!p.heal}); seen[p.pid] = p.updated_at; add++; }
+          else if(p.pid in seen && seen[p.pid] !== p.updated_at){ Object.assign(o, {hours: h, pb: !!p.pb, b20: !!p.boost, heal: !!p.heal}); seen[p.pid] = p.updated_at; upd++; } else if(!(p.pid in seen)) seen[p.pid] = p.updated_at; });
+        Object.keys(seen).forEach(k => { if(!now[k]){ const o = find(e.id, k); if(o && !o.team_id){ db.entries = db.entries.filter(x => x !== o); rem++; } delete seen[k]; } });
+        return {linked: true, added: add, updated: upd, removed: rem}; },
       ev_event_homesnap: a => { const w = need(a.p_code, true); open(a.p_id); const e = db.events.find(x => x.id === a.p_id); e.home_snap = a.p_snap; e.home_snap_at = iso(); db.entries.forEach(x => { if(x.event_id === a.p_id && a.p_snap[String(x.pid)]) x.alliance = a.p_snap[String(x.pid)]; }); lg(w, e.name, 'home_snap', 'saved the home alliances'); },
       ev_event_delete: a => { needSuper(a.p_code); db.events = db.events.filter(x => x.id !== a.p_id); db.teams = db.teams.filter(x => x.event_id !== a.p_id); db.entries = db.entries.filter(x => x.event_id !== a.p_id); },
       ev_event_lock: a => { need(a.p_code, true); const e = db.events.find(x => x.id === a.p_id); if(a.p_locked){ (a.p_snap || []).forEach(s => { const o = find(a.p_id, s.pid); if(o){ o.name = s.name; o.power = s.power; o.snap_alliance = s.alliance; } }); e.locked = true; e.locked_at = '2026-10-20T12:00:00Z'; } else { e.locked = false; e.locked_at = null; } },
@@ -1235,6 +1246,7 @@
   // ---- state ----
   const S = {events: [], evId: null, teams: [], entries: [], role: null, alliances: [], uname: '', code: '', view: 'board', cmp: PREFS.epc === true, q: '', pa: '', ps: ['power', 'name', 'avail'].includes(PREFS.eps) ? PREFS.eps : 'power', ap: {q: '', tag: ''}};
   let D = null;           // players.json
+  let poolEvents = [], syncing = false, syncAt = 0;   // Rally Pool events (for linking) and auto sync state
   let last = '';
   let dragPid = null;
   const ev = () => S.events.find(e => e.id === S.evId) || null;
@@ -1256,6 +1268,7 @@
     return {p, name: p ? p.n : (e.name || String(e.pid)), power: p ? (p.p || 0) : Number(e.power || 0), tag: p ? p.a : (e.alliance || ''), known: !!p};
   }
 
+  const poolTitle = e => { if(!e || !e.pool_event) return ''; const p = poolEvents.find(x => x.id === e.pool_event); return p ? p.title : 'linked'; };
   function toast(msg, ok){ const t = $('toast'); t.textContent = msg; t.className = ok ? 'ok' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 4200); }
   function avHtml(e, p){
     if(!avOn || !p) return '';
@@ -1299,9 +1312,9 @@
     const e = ev();
     $('board').hidden = !e;
     $('sync').textContent = locked() ? 'This event is locked: names, power and alliances are frozen at the time of locking.' : (D && D.updated ? 'Player data: last change ' + D.updated + ' (the game data itself can be up to 60 minutes older)' : '');
-    $('sub').textContent = e ? `${e.kind || 'Event'} · ${slotsOf()} hours from ${e.start_hour}:00 · ${S.entries.length} players registered` : (S.events.length ? '' : (isAdmin() ? 'Create the first event with "New event".' : 'No event has been created yet.'));
+    $('sub').textContent = e ? `${e.kind || 'Event'} · ${slotsOf()} hours from ${e.start_hour}:00 · ${S.entries.length} players registered${poolTitle(e) ? ' · Pool: ' + escapeHtml(poolTitle(e)) : ''}` : (S.events.length ? '' : (isAdmin() ? 'Create the first event with "New event".' : 'No event has been created yet.'));
     if(!e) return;
-    $('addP').hidden = !canW();
+    $('addP').hidden = !canW(); $('syncP').hidden = !(adm() && e.pool_event && !locked());
     $('tNew').hidden = !adm(); $('tStd').hidden = !(adm() && !S.teams.length);
     $('evSnap').hidden = !adm(); { const sa = e.home_snap_at ? new Date(e.home_snap_at) : null; $('snapB').hidden = !sa; if(sa) $('snapB').textContent = 'Home alliances fixed · ' + sa.toLocaleString('de-AT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); }
     $('evLock').hidden = !isAdmin(); $('evLock').textContent = locked() ? 'Unlock' : 'Lock'; $('lockB').hidden = !locked();
@@ -1443,8 +1456,26 @@
       let teams = [], entries = [];
       if(S.evId){ [teams, entries] = await Promise.all([api.teams(S.evId), api.entries(S.evId)]); }
       const changed = setData(events, teams, entries); if((changed || force) && !(dragPid && !force)) render();
+      if(isAdmin() && refresh.pl !== S.code){ refresh.pl = S.code; loadPoolEvents().then(() => { last = ''; render(); }); }
+      if(Date.now() - syncAt > 60000) poolSync(false);
       if(!$('modal').hidden && modalRefresh) modalRefresh();
     } catch(err){ $('sub').textContent = 'Could not load the data: ' + err.message; }
+  }
+  // Rally Pool -> Pool of this event: admins only (the server checks too); the page adds the game data (name, alliance, power) of new players
+  async function loadPoolEvents(){ if(!api || !S.code) { poolEvents = []; return; } try { poolEvents = (await api.rpc('pool_event_list', {p_code: S.code})) || []; } catch(e) { poolEvents = []; } }
+  async function poolSync(manual){
+    const e = ev(); if(!api || !adm() || !e || !e.pool_event || e.locked || syncing) return;
+    syncing = true;
+    try {
+      const rows = (await api.rpc('pool_list', {p_code: S.code, p_event: e.pool_event})) || [];
+      const have = new Set(S.entries.map(x => String(x.pid))); const pl = {};
+      rows.forEach(r => { const k = String(r.pid); if(have.has(k)) return; const p = D && D.players && D.players[k]; pl[k] = p ? {n: p.n || '', a: p.a || '', p: p.p || 0} : {n: '', a: '', p: 0}; });
+      const r = await api.rpc('ev_pool_sync', {p_code: S.code, p_event: e.id, p_players: pl}); syncAt = Date.now();
+      const ch = r && ((r.added || 0) + (r.updated || 0) + (r.removed || 0));
+      if(ch){ await refresh(true); if(manual) toast('Pool synced: ' + (r.added || 0) + ' new, ' + (r.updated || 0) + ' changed, ' + (r.removed || 0) + ' removed.', true); }
+      else if(manual) toast('Pool is up to date.', true);
+    } catch(err){ if(manual) toast(err.message); }
+    syncing = false;
   }
   async function call(fn, args, okMsg){
     try { await api.rpc(fn, Object.assign({p_code: S.code}, args)); if(okMsg) toast(okMsg, true); }
@@ -1491,10 +1522,12 @@
       <div class="field"><label for="ed">Date</label><input type="date" id="ed" value="${escapeHtml(e && e.starts_on ? e.starts_on : '')}"></div></div>
       <div class="row"><div class="field"><label for="eh">First hour (0-23)</label><input type="number" id="eh" min="0" max="23" value="${e ? e.start_hour : 11}"></div>
       <div class="field"><label for="es">Number of hours</label><input type="number" id="es" min="1" max="24" value="${e ? e.slots : 6}"></div></div>
+      <div class="field"><label for="epo">Rally Pool event</label><select id="epo"><option value="">(none)</option>${poolEvents.map(p => `<option value="${escapeHtml(p.id)}"${e && e.pool_event === p.id ? ' selected' : ''}>${escapeHtml(p.title)}${p.starts_on ? ' · ' + escapeHtml(p.starts_on) : ''} (${p.kind === 'fdt' ? 'FDT' : p.kind === 'castle' ? 'Castle' : escapeHtml(String(p.kind || ''))}, ${+p.entries || 0})</option>`).join('')}</select>
+        <div class="sx-id">Players who sign up in this pool event appear automatically in the Pool below.</div></div>
       <div class="acts">${(isNew || !isSuper()) ? '' : '<button type="button" class="btn danger" id="edel">Delete event</button>'}<button type="button" class="btn" id="esv">Save</button></div></div></div>`, () => {
       $('esv').addEventListener('click', async () => {
         const a = {p_id: e ? e.id : null, p_name: $('en').value.trim() || 'Event', p_kind: $('ek').value.trim() || 'FDT', p_starts_on: $('ed').value || null, p_start_hour: Math.max(0, Math.min(23, +$('eh').value || 11)), p_slots: Math.max(1, Math.min(24, +$('es').value || 6))};
-        try { const id = await api.rpc('ev_event_save', Object.assign({p_code: S.code}, a)); if(isNew) S.evId = id; closeModal(); await refresh(true); setHash(); } catch(err){ toast(err.message); }
+        try { const id = await api.rpc('ev_event_save', Object.assign({p_code: S.code}, a)); if(isNew) S.evId = id; const np = $('epo').value || null; if(np !== ((e && e.pool_event) || null)) await api.rpc('ev_event_pool', {p_code: S.code, p_id: id, p_pool: np}); closeModal(); await refresh(true); setHash(); if(np) poolSync(true); } catch(err){ toast(err.message); }
       });
       if(!isNew && isSuper()) $('edel').addEventListener('click', async () => { if(!confirm('Delete this event with all its teams and registrations?')) return; try { await api.rpc('ev_event_delete', {p_code: S.code, p_id: e.id}); S.evId = null; closeModal(); await refresh(true); setHash(); } catch(err){ toast(err.message); } });
     });
@@ -1676,6 +1709,7 @@
     }
   }
   $('addP').addEventListener('click', addDialog);
+  $('syncP').addEventListener('click', () => poolSync(true));
 
   // ---- theme ----
   (function(){

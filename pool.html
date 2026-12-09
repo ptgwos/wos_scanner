@@ -1081,6 +1081,7 @@
   .pl-who.have{border-color:var(--good);}
   .pl-hours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
   .pl-chip{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .pl-chip[hidden]{display:none;}
   .pl-chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;}
   .pl-chip span{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--text-dim);font-weight:600;font-size:14px;text-align:center;transition:background .12s,border-color .12s,color .12s;user-select:none;}
   .pl-chip input:checked + span{background:rgba(111,227,255,.16);border-color:var(--ice);color:var(--ice);}
@@ -1173,7 +1174,7 @@
     <div class="pl-stack" id="plMain">
     <div class="rl-empty">Loading …</div>
   </div>
-  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-02 · pl13</footer>
+  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-09 · pl14</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1228,7 +1229,7 @@
     j.heroes.forEach(function(h){ if(h && typeof h.n === 'string' && h.n.trim() && names.indexOf(h.n.trim()) < 0) names.push(h.n.trim()); });
     if(names.length >= 10){ HEROES.length = 0; names.forEach(function(n){ HEROES.push(n); }); }
   }).catch(function(){});
-  var S = {troops: {}, players: {}, alliances: {}, tags: [], events: [], evId: null, pid: '', code: '', me: null, hours: 0, fc: [null, null, null], tier: [null, null, null], skill: [null, null, null], heal: false, boost: false, bb: false,
+  var S = {troops: {}, players: {}, alliances: {}, tags: [], events: [], evId: null, pid: '', code: '', me: null, hours: 0, fc: [null, null, null], tier: [null, null, null], skill: [null, null, null], heal: false, boost: false, bb: false, pb: false,
            have: false, stars: {}, pool: null, poolHour: -1, loadTok: 0};
 
   /* ---------- server (or the mock in this browser) ---------- */
@@ -1251,20 +1252,21 @@
     }
     if(fn === 'pool_event_heroes'){ if(!u || !(u.rallyplan || isAdm)) throw new Error('Not allowed (no Rally Planner permission).'); var hv = (a.p_heroes || []).filter(function(x, i, ar){ return x && ar.indexOf(x) === i; }); if(hv.length > 8) throw new Error('Please choose up to 8 heroes.'); var he = d.events.filter(function(x){ return x.id === a.p_id; })[0]; if(!he) throw new Error('This event does not exist (any more).'); he.heroes = hv; msave(d); return null; }
     if(fn === 'pool_event_delete'){ if(!u || u.role !== 'super') throw new Error('Not allowed (super admin only).'); d.events = d.events.filter(function(x){ return x.id !== a.p_id; }); delete d.entries[a.p_id]; msave(d); return null; }
-    if(fn === 'pool_get'){ chk(); var en = ent(a.p_event)[a.p_pid]; var pr = d.profiles[a.p_pid]; if(en) return Object.assign({profile: false}, en, pr ? {stars: pr.stars || en.stars || {}, fc: pr.fc, tier: pr.tier, skill: pr.skill} : {});  return pr ? Object.assign({hours: 0, profile: true}, pr, {heal: false, boost: false, bb: false}) : null; }
+    if(fn === 'pool_get'){ chk(); var en = ent(a.p_event)[a.p_pid]; var pr = d.profiles[a.p_pid]; if(en) return Object.assign({profile: false}, en, pr ? {stars: pr.stars || en.stars || {}, fc: pr.fc, tier: pr.tier, skill: pr.skill} : {});  return pr ? Object.assign({hours: 0, profile: true}, pr, {heal: false, boost: false, bb: false, pb: false}) : null; }
     if(fn === 'pool_save'){
       var ev = chk(); if(!ev.open) throw new Error('Sign-up for this event is closed.');
       if(!/^[0-9]{3,12}$/.test(a.p_pid || '')) throw new Error('Please choose a player.');
-      if(!(a.p_hours >= 1 && a.p_hours <= (ev.kind === 'fdt' ? 63 : 31))) throw new Error('Please tick at least one hour.');
+      var pbm = !!a.p_pb && ev.kind === 'fdt';
+      if(!(pbm && !a.p_hours) && !(a.p_hours >= 1 && a.p_hours <= (ev.kind === 'fdt' ? 63 : 31))) throw new Error('Please tick at least one hour.');
       for(var i = 0; i < 3; i++){ if(a.p_skill[i] != null && a.p_tier[i] !== 12) throw new Error('A T12 skill level needs T12.'); }
       var op = d.profiles[a.p_pid] || {}, ps = Object.assign({}, op.stars || {}); if(a.p_stars){ (ev.heroes || []).forEach(function(h){ delete ps[h]; }); Object.keys(a.p_stars).forEach(function(k){ if((ev.heroes || []).indexOf(k) >= 0 && a.p_stars[k] >= 1 && a.p_stars[k] <= 5) ps[k] = a.p_stars[k]; }); }
       d.profiles[a.p_pid] = {stars: ps, fc: a.p_fc, tier: a.p_tier, skill: a.p_skill, heal: !!a.p_heal, boost: !!a.p_boost, bb: !!a.p_bb};
-      var old = ent(a.p_event)[a.p_pid], st = {}; Object.keys(a.p_stars || {}).forEach(function(k){ if((ev.heroes || []).indexOf(k) >= 0 && a.p_stars[k] >= 1 && a.p_stars[k] <= 5) st[k] = a.p_stars[k]; }); ent(a.p_event)[a.p_pid] = {stars: a.p_stars ? st : (old ? old.stars : {}), created_at: old ? old.created_at : new Date().toISOString(), hours: a.p_hours, fc: a.p_fc, tier: a.p_tier, skill: a.p_skill, heal: !!a.p_heal, boost: !!a.p_boost, bb: !!a.p_bb, updated_at: new Date().toISOString()}; msave(d); return null;
+      var old = ent(a.p_event)[a.p_pid], st = {}; Object.keys(a.p_stars || {}).forEach(function(k){ if((ev.heroes || []).indexOf(k) >= 0 && a.p_stars[k] >= 1 && a.p_stars[k] <= 5) st[k] = a.p_stars[k]; }); ent(a.p_event)[a.p_pid] = {stars: a.p_stars ? st : (old ? old.stars : {}), created_at: old ? old.created_at : new Date().toISOString(), hours: a.p_hours, fc: a.p_fc, tier: a.p_tier, skill: a.p_skill, heal: !!a.p_heal, boost: !!a.p_boost, bb: !!a.p_bb, pb: pbm, updated_at: new Date().toISOString()}; msave(d); return null;
     }
     if(fn === 'pool_remove'){ var ev2 = chk(); if(!ev2.open) throw new Error('Sign-up for this event is closed.'); delete ent(a.p_event)[a.p_pid]; msave(d); return null; }
     if(fn === 'pool_list'){
       if(!u || !(u.rallyplan || isAdm)) throw new Error('Not allowed (no Rally Planner permission).');
-      var m = ent(a.p_event); return Object.keys(m).map(function(k){ var x = m[k]; var pf = d.profiles[k] || {}; return {pid: k, hours: x.hours, fc: pf.fc || x.fc, tier: pf.tier || x.tier, skill: pf.skill || x.skill, heal: x.heal, boost: x.boost, bb: !!x.bb, stars: pf.stars || x.stars || {}, created_at: x.created_at || x.updated_at, updated_at: x.updated_at}; });
+      var m = ent(a.p_event); return Object.keys(m).map(function(k){ var x = m[k]; var pf = d.profiles[k] || {}; return {pid: k, hours: x.hours, fc: pf.fc || x.fc, tier: pf.tier || x.tier, skill: pf.skill || x.skill, heal: x.heal, boost: x.boost, bb: !!x.bb, pb: !!x.pb, stars: pf.stars || x.stars || {}, created_at: x.created_at || x.updated_at, updated_at: x.updated_at}; });
     }
     throw new Error('unknown rpc');
   }
@@ -1352,7 +1354,7 @@
           '<div class="f full"><label class="l" for="plSk' + i + '">T12 skill level</label><select id="plSk' + i + '" data-sk="' + i + '" disabled><option value="">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>' +
           '</div></div>';
       }).join('') +
-      '<div class="pl-extras"><label class="pl-chip"><input type="checkbox" id="plHeal"><span>Auto-Heal (VIP)</span></label><label class="pl-chip"><input type="checkbox" id="plBoost"><span>20% Deployment Boost</span></label><label class="pl-chip"><input type="checkbox" id="plBb"><span>Battle Buddy <span aria-hidden="true">🤠</span></span></label></div>' +
+      '<div class="pl-extras"><label class="pl-chip"><input type="checkbox" id="plHeal"><span>Auto-Heal (VIP)</span></label><label class="pl-chip"><input type="checkbox" id="plBoost"><span>20% Deployment Boost</span></label><label class="pl-chip"><input type="checkbox" id="plBb"><span>Battle Buddy <span aria-hidden="true">🤠</span></span></label><label class="pl-chip" id="plPbWrap" hidden><input type="checkbox" id="plPb"><span>Power Booster <span aria-hidden="true">⚡</span></span></label></div>' +
       '<div class="pl-actions" style="margin-top:20px"><button type="button" class="btn grow" id="plSave">Save</button><button type="button" class="btn btn-secondary" id="plRem" hidden>Remove my entry</button></div>' +
       '<div class="pl-stat" id="plStat" role="status"></div>' +
       '</div></fieldset>';
@@ -1402,10 +1404,11 @@
       var sk = $('plSk' + i); if(sk){ sk.disabled = S.tier[i] !== 12 || !curEv() || !curEv().open; if(S.tier[i] !== 12) S.skill[i] = null; sk.value = S.skill[i] == null ? '' : S.skill[i]; }
     }
     var hl = $('plHeal'); if(hl) hl.checked = !!S.heal; var bo = $('plBoost'); if(bo) bo.checked = !!S.boost; var bb = $('plBb'); if(bb) bb.checked = !!S.bb;
+    var pw = $('plPbWrap'), fdt = kindOf(curEv()) === 'fdt'; if(!fdt) S.pb = false; if(pw) pw.hidden = !fdt; var pbx = $('plPb'); if(pbx) pbx.checked = !!S.pb;
     [].forEach.call(fs.querySelectorAll('button.pl-star'), function(b){ b.classList.toggle('on', +b.getAttribute('data-n') <= ((S.stars || {})[b.getAttribute('data-hs')] || 0)); });
     var rem = $('plRem'); if(rem) rem.hidden = !S.have || !(curEv() && curEv().open);
   }
-  function resetFields(){ S.hours = 0; S.fc = [null, null, null]; S.tier = [null, null, null]; S.skill = [null, null, null]; S.heal = false; S.boost = false; S.bb = false; S.stars = {}; }
+  function resetFields(){ S.hours = 0; S.fc = [null, null, null]; S.tier = [null, null, null]; S.skill = [null, null, null]; S.heal = false; S.boost = false; S.bb = false; S.pb = false; S.stars = {}; }
   function bindForm(){
     var f = $('plForm');
     $('plId').addEventListener('input', function(){ setPid(this.value); });
@@ -1421,6 +1424,7 @@
       if(t.id === 'plHeal'){ S.heal = t.checked; return; }
       if(t.id === 'plBoost'){ S.boost = t.checked; return; }
       if(t.id === 'plBb'){ S.bb = t.checked; return; }
+      if(t.id === 'plPb'){ S.pb = t.checked; return; }
       if(t.id === 'plAll'){ S.hours = t.checked ? FULL() : 0; syncFields(); return; }
       var h = t.getAttribute && t.getAttribute('data-h');
       if(h != null){
@@ -1459,20 +1463,21 @@
     rpc('pool_get', {p_event: e.id, p_pid: S.pid}).then(function(r){
       if(tok !== S.loadTok) return;
       resetFields(); S.have = !!r && !r.profile;
-      if(r){ S.hours = r.profile ? 0 : r.hours | 0; S.fc = (r.fc || []).concat([null, null, null]).slice(0, 3); S.tier = (r.tier || []).concat([null, null, null]).slice(0, 3); S.skill = (r.skill || []).concat([null, null, null]).slice(0, 3); S.stars = r.stars && typeof r.stars === 'object' ? JSON.parse(JSON.stringify(r.stars)) : {}; S.heal = !!r.heal; S.boost = !!r.boost; S.bb = !!r.bb; }
+      if(r){ S.hours = r.profile ? 0 : r.hours | 0; S.fc = (r.fc || []).concat([null, null, null]).slice(0, 3); S.tier = (r.tier || []).concat([null, null, null]).slice(0, 3); S.skill = (r.skill || []).concat([null, null, null]).slice(0, 3); S.stars = r.stars && typeof r.stars === 'object' ? JSON.parse(JSON.stringify(r.stars)) : {}; S.heal = !!r.heal; S.boost = !!r.boost; S.bb = !!r.bb; S.pb = !!r.pb && kindOf(curEv()) === 'fdt'; }
       var gt = (!S.have) ? gameTroops(S.pid) : null, filled = false;   // a saved entry of this event is never overwritten
       if(gt && gt.any){ for(var i = 0; i < 3; i++){ if(gt.fc[i] != null) S.fc[i] = gt.fc[i]; if(gt.tier[i] != null){ if(S.tier[i] !== gt.tier[i]) S.skill[i] = null; S.tier[i] = gt.tier[i]; } } filled = true; }
       syncFields(); syncPlayerUi();
       if(filled){ stat('FC level and tier were pre-filled from the game data (checked ' + new Date(gt.at * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '). Please check them' + (S.tier.indexOf(12) >= 0 ? ' and add your T12 skill levels.' : '.') + ' Then tick your hours for this event.'); return; }
-      stat(!r ? '' : r.profile ? 'Welcome back! Your current troop data and hero levels were loaded. Please check them and update what changed. Then tick your hours for this event and Auto-Heal / 20% Boost / Battle Buddy if they apply – these are not carried over.' : 'Your saved entry was loaded. Change what you like and save again.');
+      stat(!r ? '' : r.profile ? 'Welcome back! Your current troop data and hero levels were loaded. Please check them and update what changed. Then tick your hours for this event and Auto-Heal / 20% Boost / Battle Buddy'+(kindOf(curEv()) === 'fdt' ? ' / Power Booster' : '')+' if they apply – these are not carried over.' : 'Your saved entry was loaded. Change what you like and save again.');
     }).catch(function(err){ if(tok === S.loadTok) stat('Could not load your entry: ' + err.message, 'err'); });
   }
   function save(){
     var e = curEv(); if(!e) return;
     if(!pInfo(S.pid)){ stat('Please enter your player ID or choose your name first.', 'err'); toast('Please choose a player first.'); return; }
-    if(!S.hours){ stat('Please tick at least one hour.', 'err'); toast('Please tick at least one hour.'); return; }
+    var pbOn = !!S.pb && kindOf(e) === 'fdt';
+    if(!S.hours && !pbOn){ stat('Please tick at least one hour (or choose Power Booster).', 'err'); toast('Please tick at least one hour.'); return; }
     var b = $('plSave'); b.disabled = true; stat('Saving …');
-    rpc('pool_save', {p_event: e.id, p_pid: S.pid, p_hours: S.hours, p_fc: S.fc, p_tier: S.tier, p_skill: S.skill, p_heal: S.heal, p_boost: S.boost, p_bb: S.bb, p_stars: S.stars}).then(function(){
+    rpc('pool_save', {p_event: e.id, p_pid: S.pid, p_hours: S.hours, p_fc: S.fc, p_tier: S.tier, p_skill: S.skill, p_heal: S.heal, p_boost: S.boost, p_bb: S.bb, p_pb: pbOn, p_stars: S.stars}).then(function(){
       var nm = (pInfo(S.pid) || {}).n || S.pid, d = new Date(); b.disabled = false;
       clearForm();
       stat('Saved for ' + nm + ' at ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '. Thank you! To change it, enter your ID again until sign-up closes.', 'ok'); toast('Saved. Thank you!', true);
@@ -1576,7 +1581,7 @@
         h += '<td class="pl-tt">' + (fc == null && t == null ? '–' : '<b>' + (fc != null ? 'FC' + fc : '–') + '</b> · ' + (t == null ? '–' : '<span' + (t === 12 && s === 3 ? ' class="top"' : '') + '>T' + t + (s != null ? ' S' + s : '') + '</span>')) + '</td>';
       }
       hs.forEach(function(n){ var v = (r.stars || {})[n] || 0; h += '<td class="pl-tt pl-hs' + (v >= 5 ? ' top' : '') + '">' + (v ? '<b>' + v + '</b>★' : '–') + '</td>'; });
-      h += '<td class="pl-tt">' + ((r.heal || r.boost || r.bb) ? [r.heal ? '<span class="pl-ic" title="Auto-Heal (VIP)" aria-label="Auto-Heal (VIP)"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#e5384f" d="M9 2.5h6V9h6.5v6H15v6.5H9V15H2.5V9H9z"/></svg></span>' : '', r.boost ? '<span class="pl-ic pl-em" title="20% Deployment Boost" aria-label="20% Deployment Boost">💪</span>' : '', r.bb ? '<span class="pl-bb" title="Battle Buddy" aria-label="Battle Buddy">🤠</span>' : ''].filter(Boolean).join(' ') : '–') + '</td>';
+      h += '<td class="pl-tt">' + ((r.heal || r.boost || r.bb || r.pb) ? [r.heal ? '<span class="pl-ic" title="Auto-Heal (VIP)" aria-label="Auto-Heal (VIP)"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#e5384f" d="M9 2.5h6V9h6.5v6H15v6.5H9V15H2.5V9H9z"/></svg></span>' : '', r.boost ? '<span class="pl-ic pl-em" title="20% Deployment Boost" aria-label="20% Deployment Boost">💪</span>' : '', r.bb ? '<span class="pl-bb" title="Battle Buddy" aria-label="Battle Buddy">🤠</span>' : '', r.pb ? '<span class="pl-ic pl-em" title="Power Booster" aria-label="Power Booster">⚡</span>' : ''].filter(Boolean).join(' ') : '–') + '</td>';
       if(!shot) h += '<td class="pl-tt pl-ts" title="Added: ' + esc(tsTxt(r.created_at)) + ' · Updated: ' + esc(tsTxt(r.updated_at)) + '">' + esc(tsTxt(r.updated_at)) + (r.created_at && r.updated_at && Math.abs(new Date(r.updated_at) - new Date(r.created_at)) > 60000 ? ' <small>(added ' + esc(tsTxt(r.created_at)) + ')</small>' : '') + '</td>';
       h += '</tr>';
     });
@@ -1648,13 +1653,13 @@
     var head = ['Name', 'Player ID', 'Alliance', 'Hours (UTC)'];
     UNITS.forEach(function(u){ head.push(u + ' FC', u + ' tier', u + ' T12 skill'); });
     hs.forEach(function(n){ head.push(n + ' (stars)'); });
-    head.push('Auto-Heal', '20% Deployment Boost', 'Battle Buddy', 'Signed up (UTC)', 'Updated (UTC)');
+    head.push('Auto-Heal', '20% Deployment Boost', 'Battle Buddy', 'Power Booster', 'Signed up (UTC)', 'Updated (UTC)');
     var lines = [head.map(csvCell).join(';')];
     shown.forEach(function(r){
       var p = pInfo(r.pid), row = [p ? p.n : '', r.pid, p ? p.a || '' : '', H().filter(function(_, i){ return r.hours & (1 << i); }).join(', ')];
       for(var i = 0; i < 3; i++){ row.push((r.fc || [])[i] == null ? '' : (r.fc || [])[i], (r.tier || [])[i] == null ? '' : 'T' + (r.tier || [])[i], (r.skill || [])[i] == null ? '' : (r.skill || [])[i]); }
       hs.forEach(function(n){ row.push((r.stars || {})[n] || ''); });
-      row.push(r.heal ? 'yes' : '', r.boost ? 'yes' : '', r.bb ? 'yes' : '', utc(r.created_at), utc(r.updated_at));
+      row.push(r.heal ? 'yes' : '', r.boost ? 'yes' : '', r.bb ? 'yes' : '', r.pb ? 'yes' : '', utc(r.created_at), utc(r.updated_at));
       lines.push(row.map(csvCell).join(';'));
     });
     download(new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'}), fileBase() + '.csv'); toast('CSV exported', true);
