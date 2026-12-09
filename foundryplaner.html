@@ -1173,6 +1173,7 @@
   <div class="fp-top">
     <button type="button" class="btn" id="fpShare"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Share pic</button>
     <button type="button" class="btn" id="fpShareMap" title="Large picture with the teams at their buildings">Share map pic</button>
+    <button type="button" class="btn" id="fpText" title="Copy the whole plan as text">Copy text</button>
     <button type="button" class="btn" id="fpClear">Clear all</button>
     <label class="fp-chk"><input type="checkbox" id="fpAv"> Avatars in picture</label>
     <label class="fp-chk"><input type="checkbox" id="fpMap"> Mini map in standard picture</label>
@@ -1184,8 +1185,8 @@
   <div class="fp-prevc"><div class="fp-vt"><button type="button" id="fpVStd" class="on">Standard</button><button type="button" id="fpVMap">Map</button></div><div id="fpEmpty" hidden>Place players and keep “Show in picture” ticked – the picture appears here.</div><div id="fpPrev"><div id="fpPrevIn"></div></div></div>
   <div class="fp-cards" id="fpCards"></div>
   </div>
-  <div class="fp-hint">Tap + to pick a player (the same player may be placed at several objects, but only once per object), tap a name to change it, × removes it. The chain button links objects: they then always carry the same team. “Substitute” is a placeholder without a name (whoever is online steps in), you can add several. The picture uses a fixed layout (Prototype Sites, Repair Facilities, then Boiler Room, Transit Station, Mercenary Camp, Munition Warehouse; Imperial Foundry is not included); untick “Show in picture” to leave an object out. A note under a block appears in the picture when it is filled. The small map (top right of the picture) marks the objects that have a block. “Share map pic” makes a large picture with every team placed at its building (Imperial Foundry only appears there). Each object has a frame colour (linked objects share it); the same colour marks it on the maps. The title field puts a centred headline on top of both pictures. The plan is stored in this browser only.</div>
-  <footer id="foot">State 646 · Foundry Planner — data: Whiteout Stats API · build 2026-11-13 · fp14</footer>
+  <div class="fp-hint">Tap + to pick a player (the same player may be placed at several objects, but only once per object), tap a name to change it, × removes it. The chain button links objects: they then always carry the same team. “Substitute” is a placeholder without a name (whoever is online steps in), you can add several. The picture uses a fixed layout (Prototype Sites, Repair Facilities, then Boiler Room, Transit Station, Mercenary Camp, Munition Warehouse and Imperial Foundry at the bottom); untick “Show in picture” to leave an object out. A note under a block appears in the picture when it is filled. The small map (top right of the picture) marks the objects that have a block. “Share map pic” makes a large picture with every team placed at its building (Imperial Foundry included). “Copy text” copies the whole plan as text. Each object has a frame colour (linked objects share it); the same colour marks it on the maps. The title field puts a centred headline on top of both pictures. The plan is stored in this browser only.</div>
+  <footer id="foot">State 646 · Foundry Planner — data: Whiteout Stats API · build 2026-12-09 · fp15</footer>
 </div>
 <script>
 (function(){
@@ -1204,8 +1205,8 @@
     {k:'mw',      n:'Munition Warehouse', x:69, y:69, c:'MW'},
     {k:'foundry', n:'Imperial Foundry', x:117, y:117, c:'IF'}
   ];
-  // picture layout: one array per row, centred; Imperial Foundry is not part of the picture (yet)
-  var ROWS = [['ps1','ps2'], ['rf1','rf2','rf3','rf4'], ['boiler','transit','merc','mw']];
+  // picture layout: one array per row, centred (Imperial Foundry has its own row at the bottom)
+  var ROWS = [['ps1','ps2'], ['rf1','rf2','rf3','rf4'], ['boiler','transit','merc','mw'], ['foundry']];
   var D = null, S = {o: {}, links: [], av: false, map: true, title: ''}, view = 'std', cur = null, lastLoad = 0, tt = 0, lkFor = null;
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1600,6 +1601,26 @@
     if(role === 'sub'){ s.sub = Math.max(0, Math.min(MAXS, s.sub + (+t.dataset.d || 0))); changed(k); return; }
     if(t.classList.contains('fp-x')){ if(role === 'lead') s.lead = null; else if(role === 'co') s.co = null; else s.p.splice(i, 1); changed(k); return; }
     openPick(k, role, i);
+  });
+  // ---- text export of the whole plan ----
+  function planText(){
+    var L = [], t = S.title.trim(); if(t){ L.push(t); L.push(''); }
+    OBJ.forEach(function(ob){
+      if(!visible(ob.k)) return;
+      var s = S.o[ob.k], g = grp(ob.k); L.push(ob.n.toUpperCase());
+      if(s.lead) L.push('Rally lead: ' + nameOf(s.lead));
+      if(s.co) L.push('Co-lead: ' + nameOf(s.co));
+      s.p.forEach(function(id){ L.push('- ' + nameOf(id)); });
+      if(s.sub) L.push('- Substitute' + (s.sub > 1 ? ' x' + s.sub : ''));
+      if(s.note.trim()) L.push('Note: ' + s.note.trim().replace(/\s*\n\s*/g, ' '));
+      L.push('');
+    });
+    return L.join('\n').replace(/\s+$/, '');
+  }
+  $('fpText').addEventListener('click', function(){
+    var txt = planText(); if(!txt){ toast('Nothing to copy – place players first'); return; }
+    var fb = function(){ try { var a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove(); toast(ok ? 'Text copied' : 'Copy not possible here'); } catch(e) { toast('Copy not possible here'); } };
+    try { navigator.clipboard.writeText(txt).then(function(){ toast('Text copied'); }, fb); } catch(e) { fb(); }
   });
   var clr = $('fpClear'), clrT = 0;
   clr.addEventListener('click', function(){
