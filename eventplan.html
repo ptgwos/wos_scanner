@@ -957,6 +957,8 @@
   .fl{font-size:9.5px;font-weight:700;letter-spacing:.03em;padding:1px 5px;border-radius:3px;border:1px solid var(--border);color:var(--text-dim);}
   .fl.pb{color:var(--gold);border-color:var(--gold);}
   /* T12 skill levels (Rally Pool data): one small circle per troop type (infantry, lancer, marksman) */
+  .tr{font-size:10px;font-weight:700;letter-spacing:.2px;padding:0 4px;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);line-height:15px;white-space:nowrap;}
+  .tr.t12c{color:#e11d2e;border-color:#e11d2e;}
   .t12{display:inline-flex;gap:2px;align-items:center;}
   .t12 b{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#e11d2e;color:#fff;font-size:9.5px;font-weight:700;line-height:1;}
   .t12 b.n{background:none;border:1px solid var(--border);color:var(--text-faint);font-weight:400;}
@@ -1106,7 +1108,7 @@
   <div class="ep-grid" id="board" hidden>
     <section class="ep-sec ep-pool" id="pool" data-drop="">
       <div class="ep-h"><b>Pool</b><button type="button" class="btn" id="addP" hidden>Add players</button><button type="button" class="btn" id="syncP" hidden title="Fetch the sign-ups of the linked Rally Pool event">Sync pool</button><span class="sx-id" id="poolN"></span></div>
-      <div class="ep-pf"><input type="text" id="pq" placeholder="Search …" autocomplete="off"><select id="pa" aria-label="Alliance"></select><select id="ps" aria-label="Sort the pool by"><option value="power">Sort: Power</option><option value="name">Sort: Name</option><option value="avail">Sort: Availability</option></select></div>
+      <div class="ep-pf"><input type="text" id="pq" placeholder="Search …" autocomplete="off"><select id="pa" aria-label="Alliance"></select><select id="ps" aria-label="Sort the pool by"><option value="power">Sort: Power</option><option value="name">Sort: Name</option><option value="avail">Sort: Availability</option></select><select id="pt" aria-label="Filter the pool"><option value="">Filter: all players</option><option value="t12">T12 (any troop type)</option><option value="t12a">T12 (all 3 types)</option><option value="pb">Power Booster</option></select></div>
       <div class="ep-list" id="poolList"></div>
     </section>
     <section class="ep-teams">
@@ -1116,7 +1118,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-09 · p37</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-09 · p38</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
@@ -1192,6 +1194,7 @@
     const find = (e, p) => db.entries.find(x => x.event_id === e && String(x.pid) === String(p));
     const F = {
       pool_skills: a => { need(a.p_code); const m = {}; const V = [[2, 2, 3], [1, null, 3], [3, 3, 3], [null, null, null]]; db.entries.forEach((e, i) => { const v = V[i % 4]; if(v.some(x => x != null)) m[String(e.pid)] = v; }); return m; },
+      pool_troops: a => { need(a.p_code); const m = {}; const V = [[12, 12, 12], [12, null, 11], [11, 11, 11], [null, null, null]]; Array.from(new Set(db.entries.map(e => String(e.pid)).concat(window.__pool.map(p => String(p.pid))))).forEach((pid, i) => { const v = V[i % 4]; if(v.some(x => x != null)) m[pid] = v; }); return m; },
       ev_login: a => { const w = who(a.p_code); if(!w) return null; const u = users.find(x => x.id === w.uid); if(u) u.last_login = iso(); return {role: w.role, name: w.name, alliances: w.alliances, alliance: w.alliances[0] || ''}; },
       ev_user_list: a => { needSuper(a.p_code); return users.map(u => ({id: u.id, name: u.name, role: u.role, alliances: u.alliances.slice(), active: u.active, created_at: u.created_at, last_login: u.last_login, last_active: u.last_active})); },
       ev_user_save: a => { const w = needSuper(a.p_code); if(!String(a.p_name || '').trim()) throw new Error('Please enter a name');
@@ -1244,7 +1247,7 @@
   const api = MOCK ? mockApi() : (CFG.url && CFG.key ? restApi() : null);
 
   // ---- state ----
-  const S = {events: [], evId: null, teams: [], entries: [], role: null, alliances: [], uname: '', code: '', view: 'board', cmp: PREFS.epc === true, q: '', pa: '', ps: ['power', 'name', 'avail'].includes(PREFS.eps) ? PREFS.eps : 'power', ap: {q: '', tag: ''}};
+  const S = {events: [], evId: null, teams: [], entries: [], role: null, alliances: [], uname: '', code: '', view: 'board', cmp: PREFS.epc === true, q: '', pa: '', ps: ['power', 'name', 'avail'].includes(PREFS.eps) ? PREFS.eps : 'power', ap: {q: '', tag: ''}, pt: '', tr: {}};
   let D = null;           // players.json
   let poolEvents = [], syncing = false, syncAt = 0;   // Rally Pool events (for linking) and auto sync state
   let last = '';
@@ -1283,6 +1286,13 @@
     const a = S.sk && S.sk[String(pid)]; if(!Array.isArray(a) || !a.some(v => v != null)) return '';
     return `<span class="t12" title="T12 skill level: ${SKN.map((n, i) => n + ' ' + (a[i] == null ? '-' : a[i])).join(', ')}">${[0, 1, 2].map(i => a[i] == null ? '<b class="n">-</b>' : `<b>${a[i]}</b>`).join('')}</span>`;
   }
+  // troop tiers (Infantry/Lancer/Marksman) from the Rally Pool profile; an unspecified type in a partly filled profile counts as T10
+  function trHtml(pid){
+    const a = S.tr && S.tr[String(pid)]; if(!Array.isArray(a) || !a.some(v => v != null)) return '';
+    const v = [0, 1, 2].map(i => a[i] == null ? 10 : a[i]);
+    return `<span class="tr${v.includes(12) ? ' t12c' : ''}" title="Troop tier: ${SKN.map((n, i) => n + ' T' + v[i]).join(', ')}">${v.every(x => x === v[0]) ? 'T' + v[0] : 'T' + v.join('/')}</span>`;
+  }
+  const hasT12 = (pid, all) => { const a = S.tr && S.tr[String(pid)]; if(!Array.isArray(a)) return false; return all ? [0, 1, 2].every(i => a[i] === 12) : a.includes(12); };
   function flags(e){ const h = (e.rl ? '<span class="fl rl" title="Rally leader">RL</span>' : '') + (e.pb ? '<span class="fl pb" title="Powerbooster">PB</span>' : '') + (e.b20 ? '<span class="fl b20" title="Has the 20% buff and will use it">20%</span>' : '') + (e.gather ? `<span class="fl g" title="Gatherer (helps with loot)">${BASKET}</span>` : '') + (e.heal ? '<span class="fl heal" title="Auto heal"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M9 2.5h6v6.5h6.5v6H15v6.5H9V15H2.5V9H9z" fill="#e11d2e"/></svg></span>' : '') + skHtml(e.pid); return h ? `<span class="fls">${h}</span>` : ''; }
   function status(e, team){
     if(!team || !team.target) return '';
@@ -1296,7 +1306,7 @@
     const i = pinfo(e);
     return `<div class="tile${adm() ? ' drag' : ''}${(adm() || (canW() && mayEd(e.alliance))) ? ' clickable' : ''}${e.rl ? ' rl' : ''}" data-pid="${escapeHtml(e.pid)}"${adm() ? ' draggable="true"' : ''}>
       <div class="t1"><span class="nm">${avHtml(e, i.p)}<span class="nt" title="${escapeHtml(i.name)}">${escapeHtml(i.name)}</span></span>${tagChip(i.tag)}${status(e, team)}</div>
-      <div class="t2"><span class="pw" title="${fmt(i.power)}">${fmtM(i.power)}</span>${strip(e.hours)}${flags(e)}</div></div>`;
+      <div class="t2"><span class="pw" title="${fmt(i.power)}">${fmtM(i.power)}</span>${trHtml(e.pid)}${strip(e.hours)}${flags(e)}</div></div>`;
   }
 
   // ---- rendering ----
@@ -1324,9 +1334,9 @@
     const pa = $('pa'); const tags = Array.from(new Set(S.entries.map(x => pinfo(x).tag))).filter(Boolean).sort();
     pa.innerHTML = '<option value="">All alliances</option>' + tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join(''); pa.value = tags.includes(S.pa) ? S.pa : (S.pa = '');
     const q = S.q.toLowerCase();
-    const pool = S.entries.filter(x => !x.team_id).filter(x => { const i = pinfo(x); return (!S.pa || i.tag === S.pa) && (!q || i.name.toLowerCase().includes(q) || String(x.pid).includes(q)); })
+    const pool = S.entries.filter(x => !x.team_id).filter(x => { const i = pinfo(x); return (!S.pa || i.tag === S.pa) && (!S.pt || (S.pt === 'pb' ? x.pb : hasT12(x.pid, S.pt === 't12a'))) && (!q || i.name.toLowerCase().includes(q) || String(x.pid).includes(q)); })
       .sort(poolSort);
-    $('ps').value = S.ps;
+    $('ps').value = S.ps; $('pt').value = S.pt || '';
     const poolAll = S.entries.filter(x => !x.team_id).length;
     $('poolN').textContent = poolAll + ' unassigned · ' + fmtM(S.entries.filter(x => !x.team_id).reduce((s, x) => s + pinfo(x).power, 0));
     $('poolList').innerHTML = pool.map(x => tile(x, null)).join('') || `<div class="ep-empty">${S.entries.length ? 'Nobody left in the pool.' : (canEdit() ? 'The pool is empty. Use "Add players".' : 'The pool is empty.')}</div>`;
@@ -1499,11 +1509,13 @@
   async function loadSkills(){
     let m = {};
     if(S.code && api){ try { m = (await api.rpc('pool_skills', {p_code: S.code})) || {}; } catch(e) { m = {}; } }
-    if(JSON.stringify(m) !== JSON.stringify(S.sk || {})){ S.sk = m; try { last = ''; render(); } catch(e) {} }
+    let t = {};
+    if(S.code && api){ try { t = (await api.rpc('pool_troops', {p_code: S.code})) || {}; } catch(e) { t = {}; } }
+    if(JSON.stringify(m) !== JSON.stringify(S.sk || {}) || JSON.stringify(t) !== JSON.stringify(S.tr || {})){ S.sk = m; S.tr = t; try { last = ''; render(); } catch(e) {} }
   }
   function setLogin(res, code){
     if(res){ S.role = res.role; S.alliances = res.alliances || (res.alliance ? [res.alliance] : []); S.uname = res.name || ''; S.code = code; try { localStorage.setItem('ep_code', code); } catch(e) {} }
-    else { S.role = null; S.alliances = []; S.uname = ''; S.code = ''; S.sk = {}; S.view = 'board'; try { localStorage.removeItem('ep_code'); } catch(e) {} }
+    else { S.role = null; S.alliances = []; S.uname = ''; S.code = ''; S.sk = {}; S.tr = {}; S.view = 'board'; try { localStorage.removeItem('ep_code'); } catch(e) {} }
   }
   $('login').addEventListener('click', () => {
     if(canEdit()){ setLogin(null); render(); return; }
@@ -1583,6 +1595,7 @@
   }
   $('tCopy').addEventListener('click', copyDialog);
   $('ps').addEventListener('change', () => { S.ps = $('ps').value; prefSet('eps', S.ps); render(); });
+  $('pt').addEventListener('change', () => { S.pt = $('pt').value; render(); });
   $('evSel').addEventListener('change', async () => { S.evId = $('evSel').value || null; last = ''; setHash(); await refresh(true); });
   function setHash(){ try { history.replaceState(null, '', S.evId ? '#ev=' + S.evId : location.pathname + location.search); } catch(e) {} }
 
