@@ -954,26 +954,28 @@
       <div class="wh-row" style="margin-top:14px;border-top:1px solid var(--border-soft);padding-top:12px">
         <label class="wh-chk"><input type="checkbox" id="oAuto"> Remove the winner from the wheel automatically</label>
         <label class="wh-chk"><input type="checkbox" id="oSnd"> Sound</label>
+        <label class="wh-chk" id="oVidW"><input type="checkbox" id="oVid"> Record a video of the next draw</label>
       </div>
       <div id="outBox" hidden><h3 style="margin-top:12px">Removed from the wheel</h3><div class="wh-sel" id="outList"></div><div class="wh-row"><button type="button" class="wh-btn" id="outAll">Put everyone back</button></div></div>
     </div>
     <div class="wh-stage">
-      <div class="wh-card">
+      <div class="wh-card" id="whShot">
         <div class="wh-wrap" id="whW"><div class="wh-ptr"></div><canvas id="whC" width="1120" height="1120"></canvas><button type="button" class="wh-go" id="whGo">SPIN</button></div>
         <div class="wh-empty" id="whE" hidden>Select at least one entry on the left.</div>
         <div class="wh-res" id="whR" hidden></div>
-        <div class="wh-hist" id="whH" hidden><h3>Draws</h3><ol id="whHL"></ol><div class="wh-row"><button type="button" class="wh-btn" id="hCopy">Copy as text</button><button type="button" class="wh-btn" id="hClr">Clear draws</button></div></div>
+        <div class="wh-acts no-shot" id="whPic"><button type="button" class="wh-btn" id="picCopy">Copy picture</button></div>
+        <div class="wh-hist" id="whH" hidden><h3>Draws</h3><ol id="whHL"></ol><div class="wh-row no-shot"><button type="button" class="wh-btn" id="hCopy">Copy as text</button><button type="button" class="wh-btn" id="hClr">Clear draws</button></div></div>
       </div>
     </div>
   </div>
-  <footer id="foot">State 646 · Wheel of Fortune — data: Whiteout Stats API · build 2026-12-09 · wh1</footer>
+  <footer id="foot">State 646 · Wheel of Fortune — data: Whiteout Stats API · build 2026-12-09 · wh2</footer>
 </div>
 <div id="whToast" role="status" aria-live="polite"></div>
 <script>
 (function(){
   'use strict';
   var KEY = 'svs646_wheel', D = null, tt = 0, spinning = false, rot = 0, lastWin = null;
-  var S = {mode: 'a', selA: [], selP: [], out: {a: [], p: []}, hist: [], auto: false, snd: false};
+  var S = {mode: 'a', selA: [], selP: [], out: {a: [], p: []}, hist: [], auto: false, snd: false, vid: false};
   var COL = ['#4c8dff','#34d399','#fb923c','#f87171','#a78bfa','#f472b6','#22d3ee','#facc15','#84cc16','#e879f9'];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -982,7 +984,7 @@
   function prefsAv(){ try { var o = JSON.parse(localStorage.getItem('svs646_prefs') || 'null'); return !(o && o.av === false); } catch(e) { return true; } }
   function fmtM(n){ n = +n || 0; return n >= 1e9 ? (n / 1e9).toFixed(2).replace('.', ',') + ' B' : (n / 1e6).toFixed(1).replace('.', ',') + ' M'; }
   function load(){ var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
-    if(o && typeof o === 'object'){ S.mode = o.mode === 'p' ? 'p' : 'a'; ['selA', 'selP', 'hist'].forEach(function(k){ if(Array.isArray(o[k])) S[k] = o[k].slice(0, 2000); }); if(o.out){ S.out.a = (o.out.a || []).map(String); S.out.p = (o.out.p || []).map(String); } S.auto = !!o.auto; S.snd = !!o.snd; } }
+    if(o && typeof o === 'object'){ S.mode = o.mode === 'p' ? 'p' : 'a'; ['selA', 'selP', 'hist'].forEach(function(k){ if(Array.isArray(o[k])) S[k] = o[k].slice(0, 2000); }); if(o.out){ S.out.a = (o.out.a || []).map(String); S.out.p = (o.out.p || []).map(String); } S.auto = !!o.auto; S.snd = !!o.snd; S.vid = !!o.vid; } }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
   function pl(id){ return D && D.players && D.players[id]; }
   function pname(id){ var p = pl(id); return p ? (p.n || String(id)) : 'ID ' + id; }
@@ -999,7 +1001,7 @@
   function renderSide(){
     $('mA').classList.toggle('on', S.mode === 'a'); $('mP').classList.toggle('on', S.mode === 'p');
     $('paneA').hidden = S.mode !== 'a'; $('paneP').hidden = S.mode !== 'p';
-    $('oAuto').checked = S.auto; $('oSnd').checked = S.snd;
+    $('oAuto').checked = S.auto; $('oSnd').checked = S.snd; $('oVid').checked = S.vid; $('oVidW').hidden = !canRec();
     if(!D) return;
     var al = (D.alliances || {});
     $('aList').innerHTML = alliances().map(function(t){ return '<label class="wh-it' + (S.out.a.indexOf(t) >= 0 ? ' out' : '') + '"><input type="checkbox" data-a="' + esc(t) + '"' + (S.selA.indexOf(t) >= 0 ? ' checked' : '') + '><span class="nm">' + esc(t) + (al[t].name ? ' · ' + esc(al[t].name) : '') + '</span><small>' + (al[t].count || (al[t].m || []).length) + ' members</small></label>'; }).join('');
@@ -1041,6 +1043,7 @@
   $('outAll').addEventListener('click', function(){ S.out[S.mode] = []; changed(); });
   $('oAuto').addEventListener('change', function(e){ S.auto = e.target.checked; save(); });
   $('oSnd').addEventListener('change', function(e){ S.snd = e.target.checked; save(); });
+  $('oVid').addEventListener('change', function(e){ S.vid = e.target.checked; save(); });
 
   // ---- wheel ----
   var cv = $('whC'), cx = cv.getContext('2d'), TAU = Math.PI * 2;
@@ -1058,7 +1061,7 @@
       if(N > 1){ cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = N > 80 ? 1 : 2; cx.stroke(); }
       var arc = seg * R * 0.6;
       if(arc >= 9){
-        var fs = Math.max(10, Math.min(34, Math.floor(arc * 0.62))), txt = list[i].label;
+        var fs = Math.max(10, Math.min(60, Math.floor(arc * 0.62))), txt = list[i].label;
         cx.save(); cx.rotate(a0 + seg / 2); cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.font = '700 ' + fs + 'px Inter, sans-serif';
         var maxw = R - 90; while(cx.measureText(txt).width > maxw && txt.length > 3) txt = txt.slice(0, -2);
         if(txt !== list[i].label) txt += '…';
@@ -1068,18 +1071,49 @@
     cx.beginPath(); cx.arc(0, 0, R, 0, TAU); cx.lineWidth = 8; cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.stroke();
     cx.restore();
   }
+  // ---- video of the draw (MediaRecorder on a composed canvas) ----
+  var vidBlob = null, vidExt = 'webm';
+  function canRec(){ return !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream); }
+  function recType(){ var t = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']; for(var i = 0; i < t.length; i++){ try { if(MediaRecorder.isTypeSupported(t[i])) return t[i]; } catch(e) {} } return ''; }
+  function recStart(){
+    if(!S.vid || !canRec()) return null;
+    try {
+      var oc = document.createElement('canvas'); oc.width = 720; oc.height = 860; var mt = recType();
+      var mr = new MediaRecorder(oc.captureStream(30), mt ? {mimeType: mt, videoBitsPerSecond: 3000000} : undefined), r = {oc: oc, mr: mr, ch: [], mt: mt || 'video/webm', win: null, snap: null, title: (S.mode === 'a' ? 'Alliance draw' : 'Player draw')};
+      mr.ondataavailable = function(e){ if(e.data && e.data.size) r.ch.push(e.data); };
+      mr.onstop = function(){ vidBlob = new Blob(r.ch, {type: r.mt}); vidExt = /mp4/.test(r.mt) ? 'mp4' : 'webm'; showRes(); toast('Video ready – tap “Save video”'); };
+      mr.start(250); return r;
+    } catch(e) { return null; }
+  }
+  function recFrame(r){
+    var c = r.oc.getContext('2d'), W = r.oc.width, st = getComputedStyle(document.body);
+    c.fillStyle = '#0d1426'; c.fillRect(0, 0, W, r.oc.height);
+    c.fillStyle = '#ffffff'; c.font = '800 34px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('State 646 · Wheel of Fortune', W / 2, 48);
+    c.fillStyle = '#8fb7ff'; c.font = '600 20px Inter, sans-serif'; c.fillText(r.title, W / 2, 78);
+    c.drawImage(r.snap || cv, 40, 110, 640, 640);
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(W / 2 - 17, 98); c.lineTo(W / 2 + 17, 98); c.lineTo(W / 2, 140); c.closePath(); c.fill();
+    c.fillStyle = '#6fe3ff'; c.beginPath(); c.arc(W / 2, 430, 62, 0, TAU); c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke();
+    c.fillStyle = '#00151c'; c.font = '800 22px Inter, sans-serif'; c.fillText('SPIN', W / 2, 438);
+    if(r.win){
+      c.fillStyle = 'rgba(255,180,0,.16)'; c.strokeStyle = '#ffb400'; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(60, 770, W - 120, 70, 14) : c.rect(60, 770, W - 120, 70); c.fill(); c.stroke();
+      c.fillStyle = '#ffffff'; c.font = '800 32px Inter, sans-serif'; var t = r.win; while(c.measureText(t).width > W - 160 && t.length > 3) t = t.slice(0, -2); c.fillText(t, W / 2, 815);
+    }
+  }
+  function recFinish(r, label){
+    r.win = label; var n = 0, iv = setInterval(function(){ recFrame(r); if(++n > 75){ clearInterval(iv); try { r.mr.stop(); } catch(e) {} } }, 33);
+  }
   var AC = null;
   function tick(){ if(!S.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 900; g.gain.value = .05; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .03); } catch(e) {} }
   function rnd(){ var a = new Uint32Array(2); (window.crypto || window.msCrypto).getRandomValues(a); return (a[0] * 4294967296 + a[1]) / 18446744073709551616; }
   function spin(){
     var list = entries(), N = list.length; if(!N || spinning) return;
-    spinning = true; lastWin = null; showRes(); $('whGo').disabled = true;
+    spinning = true; lastWin = null; vidBlob = null; showRes(); $('whGo').disabled = true; var rc = recStart();
     var w = Math.floor(rnd() * N), f = 0.12 + rnd() * 0.76, seg = TAU / N;
     var fin = -Math.PI / 2 - (w + f) * seg, delta = (((fin - rot) % TAU) + TAU) % TAU + TAU * (5 + Math.floor(rnd() * 3)), start = rot, dur = 5200 + rnd() * 1200, t0 = performance.now(), lastI = -1;
     (function step(now){
-      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3.4); rot = start + delta * e; draw();
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3.4); rot = start + delta * e; draw(); if(rc) recFrame(rc);
       var idx = Math.floor(((((-Math.PI / 2 - rot) % TAU) + TAU) % TAU) / seg); if(idx !== lastI){ if(lastI >= 0) tick(); lastI = idx; }
-      if(k < 1) requestAnimationFrame(step); else { rot = ((rot % TAU) + TAU) % TAU; spinning = false; done(list[w]); }
+      if(k < 1) requestAnimationFrame(step); else { rot = ((rot % TAU) + TAU) % TAU; spinning = false; if(rc){ var sn = document.createElement('canvas'); sn.width = cv.width; sn.height = cv.height; sn.getContext('2d').drawImage(cv, 0, 0); rc.snap = sn; recFrame(rc); recFinish(rc, list[w].label); } done(list[w]); }
     })(t0);
   }
   $('whGo').addEventListener('click', spin);
@@ -1094,10 +1128,11 @@
     var w = lastWin, removed = S.out[w.mode].indexOf(w.id) >= 0;
     b.hidden = false;
     b.innerHTML = '<div class="wh-win">' + (w.mode === 'p' ? avatar(w.id, 44) : '') + '<div><small>' + (w.mode === 'a' ? 'Drawn alliance' : 'Drawn player') + '</small><b>' + esc(w.label) + '</b>' + (w.sub ? '<small>' + esc(w.sub) + '</small>' : '') + '</div></div>' +
-      '<div class="wh-acts">' + (removed ? '<button type="button" class="wh-btn" id="rBack">Put back on the wheel</button>' : '<button type="button" class="wh-btn" id="rOut">Remove from the wheel</button>') + '<button type="button" class="wh-btn" id="rAgain">Spin again</button></div>';
+      '<div class="wh-acts no-shot">' + (removed ? '<button type="button" class="wh-btn" id="rBack">Put back on the wheel</button>' : '<button type="button" class="wh-btn" id="rOut">Remove from the wheel</button>') + '<button type="button" class="wh-btn" id="rAgain">Spin again</button>' + (vidBlob ? '<button type="button" class="wh-btn" id="rVid">Save video</button>' : '') + '</div>';
     var o = $('rOut'); if(o) o.addEventListener('click', function(){ S.out[w.mode].push(w.id); save(); renderSide(); draw(); showRes(); });
     var bk = $('rBack'); if(bk) bk.addEventListener('click', function(){ S.out[w.mode] = S.out[w.mode].filter(function(x){ return x !== w.id; }); save(); renderSide(); draw(); showRes(); });
     $('rAgain').addEventListener('click', spin);
+    var v = $('rVid'); if(v) v.addEventListener('click', function(){ var a = document.createElement('a'); a.href = URL.createObjectURL(vidBlob); a.download = 'state646-wheel-draw.' + vidExt; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); });
   }
   function renderHist(){
     var h = S.hist.filter(function(x){ return x.m === S.mode; });
@@ -1112,6 +1147,22 @@
   });
   $('hClr').addEventListener('click', function(){ S.hist = S.hist.filter(function(x){ return x.m !== S.mode; }); save(); renderHist(); });
 
+  // ---- picture of the wheel with the draws below (library html-to-image is loaded on the first click) ----
+  var h2iP = null;
+  function loadH2I(){ return h2iP || (h2iP = new Promise(function(res, rej){ if(window.htmlToImage) return res(window.htmlToImage); var sc = document.createElement('script'); sc.src = window.__whLib || 'https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js'; sc.onload = function(){ window.htmlToImage ? res(window.htmlToImage) : rej(new Error('lib')); }; sc.onerror = function(){ h2iP = null; rej(new Error('lib')); }; document.head.appendChild(sc); })); }
+  function shotBlob(){
+    var el = $('whShot'), bg = getComputedStyle(document.body).backgroundColor, opt = {pixelRatio: 2, backgroundColor: bg, filter: function(n){ return !(n.classList && n.classList.contains('no-shot')); }};
+    return loadH2I().then(function(h){
+      var safari = /iP(hone|ad|od)|^((?!chrome|android|crios|edg).)*safari/i.test(navigator.userAgent);
+      return (safari ? h.toBlob(el, opt).catch(function(){}) : Promise.resolve()).then(function(){ return h.toBlob(el, opt); });
+    }).then(function(b){ if(!b) throw new Error('empty'); return b; });
+  }
+  $('picCopy').addEventListener('click', function(){
+    if(!entries().length){ toast('Nothing to show yet'); return; }
+    var png = shotBlob();
+    var save = function(){ png.then(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'state646-wheel.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Clipboard not available – picture downloaded'); }).catch(function(){ toast('Could not create the picture'); }); };
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){ try { navigator.clipboard.write([new ClipboardItem({'image/png': png})]).then(function(){ toast('Picture copied'); }, save); } catch(e) { save(); } } else save();
+  });
   // ---- data ----
   var lastLoad = 0;
   function loadData(b){

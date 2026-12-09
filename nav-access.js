@@ -72,6 +72,7 @@
     buff: '<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5V8M8.5 11.5L12 8l3.5 3.5"/>',
     manage: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
     map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/>',
+    wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3.5v7M12 13.5v7M3.5 12h7M13.5 12h7M6 6l4.9 4.9M13.1 13.1L18 18M18 6l-4.9 4.9M10.9 13.1L6 18"/>',
     gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/>'
   };
   // items: [page, label, icon, short description, badge]  badge f = open to everyone (you may need a login to edit), m = members of state 646 with access only
@@ -98,7 +99,8 @@
       ['foundryplaner.html', 'Foundry/TAL Planner', 'grid', 'Team plan for the Foundry and TAL', 'f']]},
     {k: 'tool', l: 'Tools', s: 'Tools', items: [
       ['formations.html', 'Formations', 'shield', 'Hero formations for garrison and rally', 'f'],
-      ['chests.html', 'Presidential Chests', 'gift', 'Chest distribution calculator', 'f']]},
+      ['chests.html', 'Presidential Chests', 'gift', 'Chest distribution calculator', 'f'],
+      ['wheel.html', 'Wheel of Fortune', 'wheel', 'Draw an alliance or a player at random', 'f']]},
     {k: 'admin', f: 'access.html', l: 'Admin', s: 'Admin'}
   ];
   var CHEV = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5"/></svg>';
