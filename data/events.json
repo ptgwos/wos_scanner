@@ -1,18 +1,9 @@
 {
  "kid": 646,
- "api_date": "2026-12-08",
- "fetched_at": "2026-12-08T11:00:28Z",
+ "api_date": "2026-12-09",
+ "fetched_at": "2026-12-09T11:41:07Z",
  "count": 19,
  "events": [
-  {
-   "name": "Hall of Heroes",
-   "category": "Deals",
-   "when": "6 Dec 00:00 – 8 Dec 24:00",
-   "begin": "2026-12-06T00:00:00Z",
-   "end": "2026-12-09T00:00:00Z",
-   "begin_ts": 1796515200,
-   "end_ts": 1796774400
-  },
   {
    "name": "State Transfer",
    "category": "Events",
@@ -39,15 +30,6 @@
    "end": "2026-12-13T12:00:00Z",
    "begin_ts": 1796601600,
    "end_ts": 1797163200
-  },
-  {
-   "name": "Armament Competition",
-   "category": "Events",
-   "when": "7 Dec 00:00 – 8 Dec 24:00",
-   "begin": "2026-12-07T00:00:00Z",
-   "end": "2026-12-09T00:00:00Z",
-   "begin_ts": 1796601600,
-   "end_ts": 1796774400
   },
   {
    "name": "Foundry Battle",
@@ -174,6 +156,24 @@
    "end": "2026-12-13T00:00:00Z",
    "begin_ts": 1796947200,
    "end_ts": 1797120000
+  },
+  {
+   "name": "Hall of Heroes",
+   "category": "Deals",
+   "when": "13 Dec 00:00 – 15 Dec 24:00",
+   "begin": "2026-12-13T00:00:00Z",
+   "end": "2026-12-16T00:00:00Z",
+   "begin_ts": 1797120000,
+   "end_ts": 1797379200
+  },
+  {
+   "name": "Officer Project",
+   "category": "Events",
+   "when": "13 Dec 00:00 – 14 Dec 24:00",
+   "begin": "2026-12-13T00:00:00Z",
+   "end": "2026-12-15T00:00:00Z",
+   "begin_ts": 1797120000,
+   "end_ts": 1797292800
   }
  ]
 }
