@@ -838,6 +838,22 @@
   .fm-tm{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text);font-weight:600;} .fm-tu{color:var(--text-faint);font-size:11.5px;margin-left:4px;}
   #fmUp.old{color:var(--gold);}
   /* ---------- Facility Planning ---------- */
+  .fp-ct .x{display:inline-flex;gap:6px;align-items:center;}
+  .fp-sl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;padding:5px 0;border-top:1px solid var(--border-soft);color:var(--text);}
+  .fp-sl .n,.fp-st .n{width:20px;height:20px;border-radius:50%;background:var(--panel-2);border:1px solid var(--border);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:var(--text-dim);flex:none;}
+  .fp-sl .fp-meta{margin:0;}
+  .fp-st label.sl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-dim);}
+  .fp-st .nud{display:inline-flex;gap:4px;}
+  .fp-loc{font-size:11.5px;color:var(--text-faint);} .fp-loc.night{color:var(--gold);font-weight:600;}
+  .fpm{position:fixed;inset:0;z-index:80;background:rgba(5,10,20,.68);display:none;align-items:flex-start;justify-content:center;padding:3vh 12px;}
+  .fpm-p{background:var(--panel);border:1px solid var(--border);border-radius:14px;width:min(1020px,100%);max-height:94vh;overflow:auto;padding:16px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+  .fpm-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;} .fpm-h b{color:var(--strong);font-size:17px;} .fpm-h .xy{color:var(--text-faint);font-size:12.5px;} .fpm-h .x{margin-left:auto;white-space:nowrap;flex:none;}
+  .fpm-h .fp-ic{width:30px;height:30px;}
+  .fpm-tl{margin:6px 0 12px;} .fpm .tl-bar{height:32px;} .fpm .tl-lab .m{font-size:12px;} .fpm .tl-ax .t{font-size:11.5px;}
+  .fpm-sg{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--panel-2);margin:0 0 6px;}
+  .fpm-sg .fp-row{margin-bottom:6px;} .fpm-sg select{background:var(--panel);}
+  .fpm .fp-st{padding:8px 0;} .fpm .fp-w{padding-left:28px;}
+  @media (max-width:640px){ .fpm{padding:0;} .fpm-p{border-radius:0;max-height:100vh;height:100%;} .fp-st .nud{order:9;} }
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;display:none;background:var(--panel);color:var(--text);border:1px solid var(--danger);border-radius:8px;padding:9px 14px;font-size:13px;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4);}
   #toast.ok{border-color:var(--good);}
   .fp-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px;}
@@ -917,9 +933,10 @@
   <div class="fm-card" id="fpAdd" style="display:none"></div>
   <div class="fm-card" id="fpOv" style="display:none"></div>
   <div id="fpTiles" class="fp-grid"></div>
+  <div class="fpm" id="fpModal"></div>
   <p class="fm-note" id="fpFoot" style="display:none">All checks assume that nobody else attacks or changes the facilities. A facility counts as captured after it was held without a break for 15 / 20 / 25 / 30 minutes (level 1 / 2 / 3 / 4); then the 72h protection starts, followed by 24h vulnerable. All times are UTC. The fight only has to start while the facility is vulnerable; the capture may finish after the window ends. The game status is updated hourly, so the checks are estimates. Everybody can look at the plans; only users with the Facility Planning right can change them.</p>
   </div>
-  <footer id="foot">State 646 · Facility Planning · build 2026-12-08 · fpl3</footer>
+  <footer id="foot">State 646 · Facility Planning · build 2026-12-10 · fpl4</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1042,7 +1059,7 @@
   function D(){ return ST.plan && ST.plan.data; }
   var AS = {t: null, busy: false, again: false};
   function asMsg(t, ok){ var m = $('fpDirty'); if(!m) return; m.style.display = ''; m.textContent = t; m.style.color = ok ? 'var(--good)' : ''; }
-  function dirty(){ ST.dirty = true; var b = $('fpSave'); if(b) b.disabled = false; asMsg('Unsaved changes'); clearTimeout(AS.t); if(ST.can.edit) AS.t = setTimeout(autoSave, 1200); }
+  function dirty(){ SM = {}; ST.dirty = true; var b = $('fpSave'); if(b) b.disabled = false; asMsg('Unsaved changes'); clearTimeout(AS.t); if(ST.can.edit) AS.t = setTimeout(autoSave, 1200); }
   /* saves quietly in the background (no redraw, so nobody loses the cursor); the Save button still works as before */
   function autoSave(){
     var pl = ST.plan; if(!pl || !ST.can.edit || !ST.dirty) return;
@@ -1112,9 +1129,9 @@
     var wrn = !bad && (res.some(function(r){ return r.w.length; }) || msg.some(function(m){ return m.l === 'wrn'; }));
     return {res: res, segs: segs, msg: msg, bad: bad, wrn: wrn, holder: holder};
   }
-  function range(){
+  function range(only){
     var d = D(), now = Date.now(), a = Math.min(now, d.ev.start), b = d.ev.start + d.ev.hours * 3600e3;
-    d.tiles.forEach(function(t){ var f = KEYF[t.k]; if(!f) return; (t.steps || []).forEach(function(s){ if(s.t != null){ a = Math.min(a, s.t); b = Math.max(b, s.t + holdMs(f)); } }); });
+    d.tiles.forEach(function(t){ var f = KEYF[t.k]; if(!f || (only && t !== only)) return; (t.steps || []).forEach(function(s){ if(s.t != null){ a = Math.min(a, s.t); b = Math.max(b, s.t + holdMs(f)); } }); });
     a = Math.floor((a - 1800e3) / 3600e3) * 3600e3; b = Math.ceil((b + 3600e3) / 3600e3) * 3600e3;
     if(b - a < 6 * 3600e3) b = a + 6 * 3600e3;
     return [a, b];
@@ -1227,31 +1244,152 @@
   }
 
   /* ---------- tiles ---------- */
+  function infoHtml(f, e, s){
+    return '<div class="fp-info"><span>' + stHtml(e) + '</span><span>' + tmHtml(e) + '</span><span><span class="k">Held by</span>' + (s.owner ? chip(s.owner) : '–') + '</span><span><span class="k">Buff</span>' + esc(f.b) + ' +' + Math.round(f.v * 100) + '%</span>' + (f.al ? '<span><span class="k">Assigned</span>' + chip(f.al) + '</span>' : '') + (f.cn.length ? '<span><span class="k">Connected</span>' + f.cn.map(chip).join('') + '</span>' : '') + '</div>';
+  }
+  function tgtHtml(t, ed){
+    return '<div class="fp-tgt"><span>Alliance at the event:</span>' + (ed ? '<select data-tg="' + t.k + '"><option value="">– choose –</option>' + TAGS.map(function(a){ return '<option' + (t.al === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + (t.al && TAGS.indexOf(t.al) < 0 ? '<option selected>' + esc(t.al) + '</option>' : '') + '</select>' : (t.al ? chip(t.al) : '<span class="fm-ro">not chosen</span>')) + '</div>';
+  }
+  function warnHtml(w){ return '<div class="fp-w ' + w.l + '">' + (w.l === 'err' ? '⛔ ' : '⚠ ') + esc(w.m) + '</div>'; }
+  function sumHtml(S){ return S.msg.map(function(m){ return '<div class="fp-w sum ' + m.l + '">' + (m.l === 'err' ? '⛔ ' : m.l === 'ok' ? '✓ ' : '⚠ ') + esc(m.m) + '</div>'; }).join(''); }
+  /* the small tile: overview only, everything is changed in the popup (Edit) */
   function tileHtml(t, R){
     var f = KEYF[t.k]; if(!f) return '';
     var ed = ST.can.edit, ty = TY[f.t], S = sim(f, t, R[0], R[1]), e = eff(f), s = SD[t.k] || {};
-    var dis = ed ? '' : ' disabled', cls = 'fp-c' + (S.bad ? ' bad' : S.wrn ? ' wrn' : '');
-    var h = '<div class="' + cls + '" data-k="' + t.k + '"><div class="fp-ct"><svg viewBox="-34 -34 68 68" class="fp-ic"><path d="' + shape(ty.s, 26) + '" fill="' + ty.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg><b>' + esc(f.t) + ' · Level ' + f.l + '</b><span class="xy">X ' + f.x + ' / Y ' + f.y + '</span>' + (ed ? '<button type="button" class="fp-b sm x dng" data-rm="' + t.k + '" title="Remove this facility from the plan">✕</button>' : '') + '</div>';
-    h += '<div class="fp-info"><span>' + stHtml(e) + '</span><span>' + tmHtml(e) + '</span><span><span class="k">Held by</span>' + (s.owner ? chip(s.owner) : '–') + '</span><span><span class="k">Buff</span>' + esc(f.b) + ' +' + Math.round(f.v * 100) + '%</span>' + (f.al ? '<span><span class="k">Assigned</span>' + chip(f.al) + '</span>' : '') + (f.cn.length ? '<span><span class="k">Connected</span>' + f.cn.map(chip).join('') + '</span>' : '') + '</div>';
-    h += '<div class="fp-tgt"><span>Alliance at the event:</span>' + (ed ? '<select data-tg="' + t.k + '"><option value="">– choose –</option>' + TAGS.map(function(a){ return '<option' + (t.al === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + (t.al && TAGS.indexOf(t.al) < 0 ? '<option selected>' + esc(t.al) + '</option>' : '') + '</select>' : (t.al ? chip(t.al) : '<span class="fm-ro">not chosen</span>')) + '</div>';
-    h += tlHtml(f, t, S, R, true);
+    var cls = 'fp-c' + (S.bad ? ' bad' : S.wrn ? ' wrn' : '');
+    var h = '<div class="' + cls + '" data-k="' + t.k + '"><div class="fp-ct"><svg viewBox="-34 -34 68 68" class="fp-ic"><path d="' + shape(ty.s, 26) + '" fill="' + ty.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg><b>' + esc(f.t) + ' · Level ' + f.l + '</b><span class="xy">X ' + f.x + ' / Y ' + f.y + '</span><span class="x"><button type="button" class="fp-b sm pri" data-open="' + t.k + '">' + (ed ? 'Edit' : 'Open') + '</button>' + (ed ? ' <button type="button" class="fp-b sm x dng" data-rm="' + t.k + '" title="Remove this facility from the plan">✕</button>' : '') + '</span></div>';
+    h += infoHtml(f, e, s) + tgtHtml(t, ed) + tlHtml(f, t, S, R, true);
     h += '<div class="fp-steps">';
-    var order = (t.steps || []).slice().sort(function(a, b){ return (a.t || 0) - (b.t || 0); });
-    S.res.forEach(function(r, i){
-      var st = r.s, idx = t.steps.indexOf(st);
-      h += '<div class="fp-st"><span class="n">' + (i + 1) + '</span>';
-      if(ed) h += '<select data-sa="' + t.k + '|' + idx + '"><option value="">alliance …</option>' + TAGS.map(function(a){ return '<option' + (st.a === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + (st.a && TAGS.indexOf(st.a) < 0 ? '<option selected>' + esc(st.a) + '</option>' : '') + '</select><input type="date" data-sd="' + t.k + '|' + idx + '" value="' + dOf(st.t) + '"><input type="time" data-stm="' + t.k + '|' + idx + '" value="' + tOf(st.t) + '"><span class="fm-ro">UTC</span><button type="button" class="fp-b sm dng" data-rs="' + t.k + '|' + idx + '" title="Remove this step">✕</button>';
-      else h += (st.a ? chip(st.a) : '?') + ' <span>' + utc(st.t) + '</span>';
-      h += '<span class="fp-meta">captured ' + hh(r.done) + ' (' + (holdMs(f) / 60e3) + ' min)</span>';
-      r.w.forEach(function(w){ h += '<div class="fp-w ' + w.l + '">' + (w.l === 'err' ? '⛔ ' : '⚠ ') + esc(w.m) + '</div>'; });
-      h += '</div>';
-    });
-    h += '</div>';
-    if(ed) h += '<div class="fp-row" style="margin:6px 0 0"><button type="button" class="fp-b sm" data-ad="' + t.k + '">+ Step</button></div>';
-    S.msg.forEach(function(m){ h += '<div class="fp-w sum ' + m.l + '">' + (m.l === 'err' ? '⛔ ' : m.l === 'ok' ? '✓ ' : '⚠ ') + esc(m.m) + '</div>'; });
+    S.res.forEach(function(r, i){ var st = r.s; h += '<div class="fp-sl"><span class="n">' + (i + 1) + '</span>' + stepText(st) + ' · <span>' + utc(st.t) + '</span><span class="fp-meta">captured ' + hh(r.done) + '</span></div>' + r.w.map(warnHtml).join(''); });
+    if(!S.res.length) h += '<p class="fp-meta" style="margin:0">' + (ed ? 'No steps yet – click Edit and “Suggest a plan”.' : 'No steps.') + '</p>';
+    h += '</div>' + sumHtml(S);
     return h + '</div>';
   }
-  function drawTiles(){
+  function stepText(st){ return (st.r ? 'Reset by ' + chip(st.r) + ' → ' : '') + (st.a ? chip(st.a) : '?') + ' takes it'; }
+  /* ---------- the edit popup: one facility, big, with suggestion and editable steps ---------- */
+  var EDK = null, SM = {}, SUG = {mode: 'late', from: 0, to: 24};
+  try { var sv0 = JSON.parse(localStorage.getItem('fp_sug') || 'null'); if(sv0){ if(sv0.mode === 'early') SUG.mode = 'early'; if(sv0.from >= 0 && sv0.from <= 23) SUG.from = +sv0.from; if(sv0.to >= 1 && sv0.to <= 24) SUG.to = +sv0.to; } } catch(e) {}
+  function saveSug(){ try { localStorage.setItem('fp_sug', JSON.stringify(SUG)); } catch(e) {} }
+  function locTxt(ms){ if(!new Date(ms).getTimezoneOffset()) return ''; var d = new Date(ms); return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '. ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function locHtml(ms){ var s = locTxt(ms); if(!s) return ''; var hr = new Date(ms).getHours(); return '<span class="fp-loc' + (hr < 6 ? ' night' : '') + '" title="The same moment in the time zone of this device">' + (hr < 6 ? '🌙 ' : '') + 'your time ' + s + '</span>'; }
+  function openEdit(k){ EDK = k; SM = {}; var m = $('fpModal'); m.style.display = 'flex'; document.body.style.overflow = 'hidden'; drawEdit(); var c = m.querySelector('.fpm-p'); if(c) c.scrollTop = 0; }
+  function closeEdit(){ EDK = null; var m = $('fpModal'); if(!m) return; m.style.display = 'none'; m.innerHTML = ''; document.body.style.overflow = ''; }
+  function hrOpts(sel, from){ var h = ''; for(var i = from; i <= (from ? 24 : 23); i++) h += '<option value="' + i + '"' + (i === sel ? ' selected' : '') + '>' + p2(i) + ':00</option>'; return h; }
+  function editHtml(t, f){
+    var ed = ST.can.edit, ty = TY[f.t], R = range(t), S = sim(f, t, R[0], R[1]), e = eff(f), s = SD[t.k] || {}, h = '';
+    h += '<div class="fpm-p" role="dialog" aria-modal="true" aria-label="Facility"><div class="fpm-h"><svg viewBox="-34 -34 68 68" class="fp-ic"><path d="' + shape(ty.s, 26) + '" fill="' + ty.c + '" stroke="rgba(0,0,0,.5)" stroke-width="3"/></svg><b>' + esc(f.t) + ' · Level ' + f.l + '</b><span class="xy">X ' + f.x + ' / Y ' + f.y + '</span><button type="button" class="fp-b sm x" id="fpmX">✕ Close</button></div>';
+    h += infoHtml(f, e, s) + tgtHtml(t, ed);
+    h += '<div class="fpm-tl">' + tlHtml(f, t, S, R, true) + legend() + '</div>';
+    if(ed){
+      var sm = SM[t.k] || [];
+      h += '<div class="fpm-sg"><div class="fp-h">Suggestion</div><div class="fp-row">' +
+        '<label>Take it <select id="sgM"><option value="late"' + (SUG.mode === 'late' ? ' selected' : '') + '>as late as possible</option><option value="early"' + (SUG.mode === 'early' ? ' selected' : '') + '>as early as possible</option></select></label>' +
+        '<label>Only between <select id="sgF">' + hrOpts(SUG.from, 0) + '</select> and <select id="sgT">' + hrOpts(SUG.to, 1) + '</select> UTC</label>' +
+        '<button type="button" class="fp-b pri" id="fpSug">Suggest a plan</button></div>' +
+        '<p class="fp-meta">Calculates the steps (resets and the final take) so that ' + (t.al ? '<b>' + esc(t.al) + '</b>' : 'the chosen alliance') + ' holds the facility during the whole event. It replaces the steps below – you can change every time afterwards.</p>' +
+        sm.map(function(m){ return '<div class="fp-w sum ' + m.l + '">' + (m.l === 'err' ? '⛔ ' : m.l === 'ok' ? '✓ ' : '⚠ ') + esc(m.m) + '</div>'; }).join('') + '</div>';
+    }
+    h += '<div class="fp-h" style="margin-top:12px">Steps</div><div class="fp-steps">';
+    S.res.forEach(function(r, i){
+      var st = r.s, idx = t.steps.indexOf(st), key = t.k + '|' + idx;
+      h += '<div class="fp-st"><span class="n">' + (i + 1) + '</span>';
+      if(ed){
+        var opt = function(cur, none){ return '<option value="">' + none + '</option>' + TAGS.map(function(a){ return '<option' + (cur === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + (cur && TAGS.indexOf(cur) < 0 ? '<option selected>' + esc(cur) + '</option>' : ''); };
+        h += '<label class="sl">Reset by <select data-sr="' + key + '">' + opt(st.r || '', '– direct attack') + '</select></label><label class="sl">Takes it <select data-sa="' + key + '">' + opt(st.a || '', 'alliance …') + '</select></label>' +
+          '<input type="date" data-sd="' + key + '" value="' + dOf(st.t) + '"><input type="time" data-stm="' + key + '" value="' + tOf(st.t) + '"><span class="fm-ro">UTC</span>' +
+          '<span class="nud"><button type="button" class="fp-b sm" data-sn="' + key + '|-60" title="One hour earlier">−1h</button><button type="button" class="fp-b sm" data-sn="' + key + '|60" title="One hour later">+1h</button></span>' +
+          '<button type="button" class="fp-b sm dng" data-rs="' + key + '" title="Remove this step">✕</button>';
+      } else h += '<span>' + stepText(st) + ' · ' + utc(st.t) + '</span>';
+      h += locHtml(st.t) + '<span class="fp-meta">captured ' + hh(r.done) + ' (' + (holdMs(f) / 60e3) + ' min hold)</span>';
+      h += r.w.map(warnHtml).join('') + '</div>';
+    });
+    if(!S.res.length) h += '<p class="fp-meta">' + (ed ? 'No steps yet.' : 'No steps.') + '</p>';
+    h += '</div>';
+    if(ed) h += '<div class="fp-row" style="margin:8px 0 0"><button type="button" class="fp-b sm" data-ad="' + t.k + '">+ Step</button></div>';
+    h += sumHtml(S) + '<div class="fp-row" style="margin:12px 0 0;justify-content:flex-end"><button type="button" class="fp-b pri" id="fpmD">Done</button></div></div>';
+    return h;
+  }
+  function drawEdit(){
+    if(!EDK) return;
+    var t = tileOf(EDK), f = KEYF[EDK]; if(!t || !f){ closeEdit(); return; }
+    var m = $('fpModal'), old = m.querySelector('.fpm-p'), sc = old ? old.scrollTop : 0;
+    m.innerHTML = editHtml(t, f); var p = m.querySelector('.fpm-p'); if(p) p.scrollTop = sc;
+  }
+
+  /* ---------- suggestion: the steps that make the chosen alliance hold the facility during the whole event ---------- */
+  /* Model (same as the check): a capture that is started while the facility is vulnerable is finished after the hold time, then the facility is protected for 72h
+     and vulnerable for 24h. Without any action the owner takes it again at the end of the window (96h rhythm). Every step moves the next window; the last step
+     is the take by the target alliance, finished before the event starts and covering the event with its 72h. Times are on a 5-minute grid. */
+  function suggest(f, tile){
+    var d = D(), ev = d.ev, evS = ev.start, evE = evS + ev.hours * 3600e3, H = holdMs(f), g = 300e3, now = Date.now();
+    var G = tile.al || '', own = (SD[tile.k] || {}).owner || '', e = eff(f), SAFE = 15 * 60e3;
+    if(!G) return {err: 'Choose the alliance for the event first.'};
+    if(!e || e.k === 'xx') return {err: 'There is no game status for this facility yet, so nothing can be calculated.'};
+    if(evS <= now) return {err: 'The event has already started.'};
+    var msgs = [], T0 = Math.ceil((now + g) / g) * g, A = Math.ceil((evE - HP - H) / g) * g, B = Math.floor((evS - H - SAFE) / g) * g;
+    if(B < T0) return {err: 'The event starts too soon: a capture takes ' + (H / 60e3) + ' minutes and has to be finished before the event.'};
+    if(A > B) return {err: 'The event is longer than the 72h protection, so one capture cannot cover it.'};
+    var s0 = sim(f, {k: tile.k, al: G, steps: []}, T0, evE + 3600e3);
+    if(!s0.bad && s0.holder === G) return {steps: [], msgs: [{l: 'ok', m: G + ' already holds it and the facility stays protected during the event – no step needed.'}]};
+    var N = Math.floor((B - T0) / g) + 1, W = HV / g, NAT = (HV + HP) / g, HPH = (H + HP) / g;
+    function ti(i){ return T0 + i * g; }
+    function clock(t){ if(SUG.from === SUG.to || (SUG.from === 0 && SUG.to === 24)) return true; var dt = new Date(t), h = dt.getUTCHours() + dt.getUTCMinutes() / 60; return SUG.from < SUG.to ? (h >= SUG.from && h < SUG.to) : (h >= SUG.from || h < SUG.to); }
+    function mark(a, st){ for(var i = Math.max(0, st); i < N && i < st + W; i++) a[i] = 1; }
+    function slide(rs){ var na = new Uint8Array(N), last = -1e9; for(var j = 0; j < N; j++){ if(rs[j]) last = j; if(j - last < W) na[j] = 1; } return na; }
+    function solve(useClock){
+      var a0 = new Uint8Array(N), i, j, st, m;
+      if(e.k === 'un') a0.fill(1);
+      else if(e.k === 'pr'){ st = Math.ceil((e.next - T0) / g); for(m = 0; st + m * NAT < N; m++) mark(a0, st + m * NAT); }
+      else { for(i = 0; i < N && ti(i) < e.next; i++) a0[i] = 1; st = Math.ceil((e.next + HP - T0) / g); for(m = 0; st + m * NAT < N; m++) mark(a0, st + m * NAT); }
+      var lev = [], act = a0, k;
+      for(k = 0; k <= 6; k++){
+        var ok = new Uint8Array(N); for(i = 0; i < N; i++) ok[i] = act[i] && (!useClock || clock(ti(i))) ? 1 : 0;
+        lev.push({ok: ok, rd: lev.length ? lev[lev.length - 1].nrd : null, rs: lev.length ? lev[lev.length - 1].nrs : null});
+        var fin = -1;
+        for(i = 0; i < N; i++){ if(ok[i] && ti(i) >= A){ fin = i; if(SUG.mode === 'early') break; } }
+        if(fin >= 0){
+          var times = [ti(fin)], jf = fin;
+          for(var L = k; L > 0; L--){
+            var rs = lev[L].rs, rd = lev[L].rd, lo = Math.max(0, jf - W + 1), c = -1;
+            if(SUG.mode === 'early'){ for(i = lo; i <= jf; i++) if(rs[i]){ c = i; break; } } else { for(i = jf; i >= lo; i--) if(rs[i]){ c = i; break; } }
+            while(c >= 0 && !rd[c]) c -= NAT;
+            jf = c - HPH; times.unshift(ti(jf));
+          }
+          return times;
+        }
+        var nrd = new Uint8Array(N), nrs, any = false;
+        for(i = 0; i < N; i++) if(ok[i] && i + HPH < N){ nrd[i + HPH] = 1; any = true; }
+        if(!any) return null;
+        nrs = nrd.slice(); for(j = 0; j + NAT < N; j++) if(nrs[j]) nrs[j + NAT] = 1;
+        lev[lev.length - 1].nrd = nrd; lev[lev.length - 1].nrs = nrs; act = slide(nrs);
+      }
+      return null;
+    }
+    var outside = false, times = solve(true);
+    if(!times && !(SUG.from === SUG.to || (SUG.from === 0 && SUG.to === 24))){ times = solve(false); outside = !!times; }
+    if(!times) return {err: 'No plan found: with the current game status (' + (e.k === 'pr' ? 'protected until ' + utc(e.next) : e.k === 'vu' ? 'vulnerable until ' + utc(e.next) : 'unoccupied') + ') the facility cannot be brought into the protected time of ' + G + ' before this event.'};
+    var steps = [], hold = own, n = times.length, needR = false, rpick = function(ex){ var c = (f.cn || []).filter(function(a){ return a !== ex; }); return (G !== ex && c.indexOf(G) >= 0) ? G : (c[0] || ''); };
+    times.forEach(function(t, i){
+      var a = (SUG.mode === 'late' && own && i < n - 1) ? own : G, r = (a === hold && hold) ? rpick(a) : '';
+      if(a === hold && hold && !r) needR = true;
+      steps.push({a: a, r: r, t: t}); hold = a;
+    });
+    var last = steps[n - 1];
+    msgs.push({l: 'ok', m: n + (n === 1 ? ' step' : ' steps') + ': ' + G + ' holds the facility from ' + utc(last.t + H) + ' and it stays protected until ' + utc(last.t + H + HP) + ' (event ends ' + utc(evE) + ').'});
+    if(outside) msgs.push({l: 'wrn', m: 'There is no plan inside the chosen hours (' + p2(SUG.from) + ':00–' + p2(SUG.to) + ':00 UTC). The suggestion uses other times – please check them.'});
+    if(f.cn.length){ var bad = {}; steps.forEach(function(s){ [s.a, s.r].forEach(function(x){ if(x && x !== own && f.cn.indexOf(x) < 0) bad[x] = 1; }); }); var bl = Object.keys(bad); if(bl.length) msgs.push({l: 'wrn', m: bl.join(', ') + (bl.length > 1 ? ' are' : ' is') + ' not in the connected alliances of this facility.'}); }
+    if(needR) msgs.push({l: 'wrn', m: 'Please choose who starts the reset (“Reset by”): this facility has no other connected alliance to pick from.'});
+    return {steps: steps, msgs: msgs};
+  }
+  function runSuggest(){
+    var t = tileOf(EDK), f = KEYF[EDK]; if(!t || !f) return;
+    var r = suggest(f, t);
+    if(r.err){ SM[EDK] = [{l: 'err', m: r.err}]; drawEdit(); return; }
+    if(t.steps && t.steps.length && !confirm('Replace the ' + t.steps.length + ' existing step(s) with the suggestion?')) return;
+    t.steps = r.steps; dirty(); SM[EDK] = r.msgs; drawTiles();
+  }
+  function drawTiles(){ drawTiles0(); drawEdit(); }
+  function drawTiles0(){
     var d = D(), box = $('fpTiles'), ov = $('fpOv');
     if(!d){ box.innerHTML = ''; ov.style.display = 'none'; return; }
     var R = range(), sims = [], h = '', oh = '';
@@ -1273,6 +1411,7 @@
 
   /* ---------- actions ---------- */
   function selectPlan(id){
+    closeEdit();
     var p = ST.plans.filter(function(x){ return x.id === id; })[0];
     if(!p){ ST.plan = null; drawAll(); return; }
     ST.plan = {id: p.id, name: p.name, by: p.updated_by, at: p.updated_at, ver: p.updated_at, data: JSON.parse(JSON.stringify(p.data && p.data.tiles ? p.data : newData()))};
@@ -1301,7 +1440,11 @@
     if(id === 'fpCopy'){ if(!ST.plan) return; ST.plan = {id: null, name: (ST.plan.name + ' (copy)').slice(0, 80), by: '', at: '', ver: null, data: JSON.parse(JSON.stringify(ST.plan.data))}; ST.dirty = true; drawAll(); return; }
     if(id === 'fpDel'){ if(!ST.plan || !ST.plan.id || !confirm('Delete the plan “' + ST.plan.name + '” for good?')) return; papi.del(code, ST.plan.id).then(function(){ ST.dirty = false; toast('Plan deleted', true); try { localStorage.removeItem('fp_last'); } catch(e) {} return loadPlans(''); }).catch(function(er){ toast(er.message); }); return; }
     if(id === 'fpSave'){ save(); return; }
+    if((v = b.getAttribute('data-open'))){ openEdit(v); return; }
+    if(id === 'fpmX' || id === 'fpmD'){ closeEdit(); return; }
     if(!d || !ST.can.edit) return;
+    if(id === 'fpSug'){ runSuggest(); return; }
+    if((v = b.getAttribute('data-sn'))){ var nn = v.split('|'), tn = tileOf(nn[0]); if(tn && tn.steps[+nn[1]]){ tn.steps[+nn[1]].t += (+nn[2]) * 60e3; dirty(); drawTiles(); } return; }
     if(id === 'afMore'){ AF.n += 30; $('fpAdd').setAttribute('data-open', '1'); drawAdd(); return; }
     if(id === 'afAll'){
       var ks = filteredKeys(); if(ks.length > 30 && !confirm('Add ' + ks.length + ' facilities to the plan?')) return;
@@ -1312,7 +1455,7 @@
     if((v = b.getAttribute('data-ad'))){
       var t = tileOf(v), f = KEYF[v], last = (t.steps || []).slice().sort(function(a, b){ return a.t - b.t; }).pop(), tm = last ? last.t + holdMs(f) + 3600e3 : Math.ceil((Date.now() + 3600e3) / 900e3) * 900e3;
       var ef = eff(f); if(!last && ef){ if(ef.k === 'pr' && ef.next) tm = ef.next; else if(ef.k === 'vu') tm = Math.ceil((Date.now() + 60e3) / 300e3) * 300e3; }
-      t.steps.push({a: t.al || '', t: tm}); dirty(); drawTiles(); return;
+      t.steps.push({a: t.al || '', r: '', t: tm}); dirty(); drawTiles(); return;
     }
     if((v = b.getAttribute('data-rs'))){ var pr = v.split('|'), t2 = tileOf(pr[0]); t2.steps.splice(+pr[1], 1); dirty(); drawTiles(); return; }
   }
@@ -1335,6 +1478,9 @@
     if(id === 'fpEH'){ var hv = parseFloat(el.value); if(hv > 0 && hv <= 168){ d.ev.hours = hv; dirty(); drawEv(); drawTiles(); } return; }
     if((v = el.getAttribute('data-tg')) != null && el.hasAttribute('data-tg')){ tileOf(el.getAttribute('data-tg')).al = el.value; dirty(); drawTiles(); return; }
     var q2;
+    if(id === 'sgM'){ SUG.mode = el.value === 'early' ? 'early' : 'late'; saveSug(); return; }
+    if(id === 'sgF' || id === 'sgT'){ SUG[id === 'sgF' ? 'from' : 'to'] = +el.value; saveSug(); return; }
+    if((q2 = el.getAttribute('data-sr'))){ var ar = q2.split('|'); tileOf(ar[0]).steps[+ar[1]].r = el.value; dirty(); drawTiles(); return; }
     if((q2 = el.getAttribute('data-sa'))){ var a = q2.split('|'), s = tileOf(a[0]).steps[+a[1]]; s.a = el.value; dirty(); drawTiles(); return; }
     if((q2 = el.getAttribute('data-sd') || el.getAttribute('data-stm'))){
       var a2 = q2.split('|'), tl = tileOf(a2[0]), s2 = tl.steps[+a2[1]], row = el.closest('.fp-st'), dd = row.querySelector('[data-sd]').value, tt = row.querySelector('[data-stm]').value, m2 = msOf(dd, tt);
@@ -1342,6 +1488,8 @@
     }
   }
   $('fpMain').addEventListener('input', function(e){ if(e.target.id === 'fpName' && ST.plan && ST.can.edit){ ST.plan.name = e.target.value; dirty(); } });
+  $('fpModal').addEventListener('click', function(e){ if(e.target === this) closeEdit(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && EDK) closeEdit(); });
   $('fpMain').addEventListener('click', onClick); $('fpMain').addEventListener('change', onChange);
   window.addEventListener('beforeunload', function(e){ if(ST.dirty){ e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && !ST.dirty) reloadSt().then(function(){ drawAdd(); drawTiles(); }); });
@@ -1361,7 +1509,7 @@
     if(redraw && !ST.dirty && !document.activeElement.closest('#fpMain')) drawTiles(); }, 1000);
   setInterval(function(){ if(!document.hidden && !ST.dirty && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#fpMain'))) reloadSt().then(function(){ drawAdd(); drawTiles(); }); }, 300000);
   window.epSettingsApply = function(){};
-  window.__fp = {ST: ST, sim: sim, D: D, KEYF: KEYF, eff: eff, SD: function(){ return SD; }};
+  window.__fp = {ST: ST, suggest: suggest, SUG: SUG, openEdit: openEdit, sim: sim, D: D, KEYF: KEYF, eff: eff, SD: function(){ return SD; }};
   drawAll(); loadAll();
 })();
 </script>
