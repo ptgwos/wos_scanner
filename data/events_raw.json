@@ -1,12 +1,26 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-09",
- "count": 19,
+ "date": "2026-12-10",
+ "count": 26,
  "categories": [
   {
    "name": "Events",
    "events": [
+    {
+     "name": "Vision of Dawn",
+     "category": "Events",
+     "when": "8 Dec 00:00 – 10 Dec 24:00",
+     "begin_ts": 1796688000,
+     "end_ts": 1796947200
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "9 Dec 00:00 – 10 Dec 24:00",
+     "begin_ts": 1796774400,
+     "end_ts": 1796947200
+    },
     {
      "name": "State Transfer",
      "category": "Events",
@@ -57,25 +71,11 @@
      "end_ts": 1797033600
     },
     {
-     "name": "Vision of Dawn",
-     "category": "Events",
-     "when": "8 Dec 00:00 – 10 Dec 24:00",
-     "begin_ts": 1796688000,
-     "end_ts": 1796947200
-    },
-    {
      "name": "Hero's Mission",
      "category": "Events",
      "when": "9 Dec 00:00 – 11 Dec 24:00",
      "begin_ts": 1796774400,
      "end_ts": 1797033600
-    },
-    {
-     "name": "Officer Project",
-     "category": "Events",
-     "when": "9 Dec 00:00 – 10 Dec 24:00",
-     "begin_ts": 1796774400,
-     "end_ts": 1796947200
     },
     {
      "name": "Armament Competition",
@@ -90,6 +90,27 @@
      "when": "13 Dec 00:00 – 14 Dec 24:00",
      "begin_ts": 1797120000,
      "end_ts": 1797292800
+    },
+    {
+     "name": "Alliance Championship",
+     "category": "Events",
+     "when": "14 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797811200
+    },
+    {
+     "name": "Flame and Fangs",
+     "category": "Events",
+     "when": "14 Dec 00:00 – 15 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797379200
+    },
+    {
+     "name": "King of Icefield",
+     "category": "Events",
+     "when": "14 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797811200
     }
    ]
   },
@@ -154,6 +175,39 @@
      "when": "9 Dec 00:00 – 13 Dec 24:00",
      "begin_ts": 1796774400,
      "end_ts": 1797206400
+    }
+   ]
+  },
+  {
+   "name": "Frostdragon Tyrant",
+   "events": [
+    {
+     "name": "Championship Prediction",
+     "category": "Frostdragon Tyrant",
+     "when": "14 Dec 00:00 – 22 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797984000
+    },
+    {
+     "name": "Dragonborn's Truck",
+     "category": "Frostdragon Tyrant",
+     "when": "14 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797811200
+    },
+    {
+     "name": "Frostdragon Tyrant",
+     "category": "Frostdragon Tyrant",
+     "when": "14 Dec 00:00 – 22 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797984000
+    },
+    {
+     "name": "Frostwind Journey",
+     "category": "Frostdragon Tyrant",
+     "when": "14 Dec 00:00 – 19 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797724800
     }
    ]
   }

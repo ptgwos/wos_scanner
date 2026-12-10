@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-09",
- "fetched_at": "2026-12-09T11:41:07Z",
- "count": 19,
+ "api_date": "2026-12-10",
+ "fetched_at": "2026-12-10T14:35:40Z",
+ "count": 26,
  "events": [
   {
    "name": "State Transfer",
@@ -174,6 +174,69 @@
    "end": "2026-12-15T00:00:00Z",
    "begin_ts": 1797120000,
    "end_ts": 1797292800
+  },
+  {
+   "name": "Alliance Championship",
+   "category": "Events",
+   "when": "14 Dec 00:00 – 20 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-21T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797811200
+  },
+  {
+   "name": "Championship Prediction",
+   "category": "Frostdragon Tyrant",
+   "when": "14 Dec 00:00 – 22 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-23T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797984000
+  },
+  {
+   "name": "Dragonborn's Truck",
+   "category": "Frostdragon Tyrant",
+   "when": "14 Dec 00:00 – 20 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-21T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797811200
+  },
+  {
+   "name": "Flame and Fangs",
+   "category": "Events",
+   "when": "14 Dec 00:00 – 15 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-16T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797379200
+  },
+  {
+   "name": "Frostdragon Tyrant",
+   "category": "Frostdragon Tyrant",
+   "when": "14 Dec 00:00 – 22 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-23T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797984000
+  },
+  {
+   "name": "Frostwind Journey",
+   "category": "Frostdragon Tyrant",
+   "when": "14 Dec 00:00 – 19 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-20T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797724800
+  },
+  {
+   "name": "King of Icefield",
+   "category": "Events",
+   "when": "14 Dec 00:00 – 20 Dec 24:00",
+   "begin": "2026-12-14T00:00:00Z",
+   "end": "2026-12-21T00:00:00Z",
+   "begin_ts": 1797206400,
+   "end_ts": 1797811200
   }
  ]
 }
