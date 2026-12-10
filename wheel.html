@@ -954,6 +954,7 @@
       <div class="wh-row" style="margin-top:14px;border-top:1px solid var(--border-soft);padding-top:12px">
         <label class="wh-chk"><input type="checkbox" id="oAuto"> Remove the winner from the wheel automatically</label>
         <label class="wh-chk"><input type="checkbox" id="oSnd"> Sound</label>
+        <label class="wh-chk">Spin time <input type="range" id="oDur" min="2" max="30" step="1" style="width:150px;accent-color:var(--ice)"> <b id="oDurV" style="min-width:34px"></b></label>
         <label class="wh-chk" id="oVidW"><input type="checkbox" id="oVid"> Record a video of the next draw</label>
       </div>
       <div id="outBox" hidden><h3 style="margin-top:12px">Removed from the wheel</h3><div class="wh-sel" id="outList"></div><div class="wh-row"><button type="button" class="wh-btn" id="outAll">Put everyone back</button></div></div>
@@ -968,14 +969,14 @@
       </div>
     </div>
   </div>
-  <footer id="foot">State 646 · Wheel of Fortune — data: Whiteout Stats API · build 2026-12-10 · wh3</footer>
+  <footer id="foot">State 646 · Wheel of Fortune — data: Whiteout Stats API · build 2026-12-10 · wh4</footer>
 </div>
 <div id="whToast" role="status" aria-live="polite"></div>
 <script>
 (function(){
   'use strict';
   var KEY = 'svs646_wheel', D = null, tt = 0, spinning = false, rot = 0, lastWin = null;
-  var S = {mode: 'a', selA: [], selP: [], out: {a: [], p: []}, hist: [], auto: false, snd: false, vid: false};
+  var S = {mode: 'a', selA: [], selP: [], out: {a: [], p: []}, hist: [], auto: false, snd: false, vid: false, dur: 6};
   var COL = ['#4c8dff','#34d399','#fb923c','#f87171','#a78bfa','#f472b6','#22d3ee','#facc15','#84cc16','#e879f9'];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -984,7 +985,7 @@
   function prefsAv(){ try { var o = JSON.parse(localStorage.getItem('svs646_prefs') || 'null'); return !(o && o.av === false); } catch(e) { return true; } }
   function fmtM(n){ n = +n || 0; return n >= 1e9 ? (n / 1e9).toFixed(2).replace('.', ',') + ' B' : (n / 1e6).toFixed(1).replace('.', ',') + ' M'; }
   function load(){ var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
-    if(o && typeof o === 'object'){ S.mode = o.mode === 'p' ? 'p' : 'a'; ['selA', 'selP', 'hist'].forEach(function(k){ if(Array.isArray(o[k])) S[k] = o[k].slice(0, 2000); }); if(o.out){ S.out.a = (o.out.a || []).map(String); S.out.p = (o.out.p || []).map(String); } S.auto = !!o.auto; S.snd = !!o.snd; S.vid = !!o.vid; } }
+    if(o && typeof o === 'object'){ S.mode = o.mode === 'p' ? 'p' : 'a'; if(o.dur >= 2 && o.dur <= 30) S.dur = +o.dur; ['selA', 'selP', 'hist'].forEach(function(k){ if(Array.isArray(o[k])) S[k] = o[k].slice(0, 2000); }); if(o.out){ S.out.a = (o.out.a || []).map(String); S.out.p = (o.out.p || []).map(String); } S.auto = !!o.auto; S.snd = !!o.snd; S.vid = !!o.vid; } }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
   function pl(id){ return D && D.players && D.players[id]; }
   function pname(id){ var p = pl(id); return p ? (p.n || String(id)) : 'ID ' + id; }
@@ -1004,7 +1005,7 @@
   function renderSide(){
     $('mA').classList.toggle('on', S.mode === 'a'); $('mP').classList.toggle('on', S.mode === 'p');
     $('paneA').hidden = S.mode !== 'a'; $('paneP').hidden = S.mode !== 'p';
-    $('oAuto').checked = S.auto; $('oSnd').checked = S.snd; $('oVid').checked = S.vid; $('oVidW').hidden = !canRec();
+    $('oAuto').checked = S.auto; $('oSnd').checked = S.snd; $('oVid').checked = S.vid; $('oDur').value = S.dur; $('oDurV').textContent = S.dur + ' s'; $('oVidW').hidden = !canRec();
     if(!D) return;
     var al = (D.alliances || {});
     $('aList').innerHTML = alliances().map(function(t){ return '<label class="wh-it' + (S.out.a.indexOf(t) >= 0 ? ' out' : '') + '"><input type="checkbox" data-a="' + esc(t) + '"' + (S.selA.indexOf(t) >= 0 ? ' checked' : '') + '><span class="nm">' + esc(t) + (al[t].name ? ' · ' + esc(al[t].name) : '') + '</span><small>' + (al[t].count || (al[t].m || []).length) + ' members</small></label>'; }).join('');
@@ -1046,6 +1047,7 @@
   $('outAll').addEventListener('click', function(){ S.out[S.mode] = []; changed(); });
   $('oAuto').addEventListener('change', function(e){ S.auto = e.target.checked; save(); });
   $('oSnd').addEventListener('change', function(e){ S.snd = e.target.checked; save(); });
+  $('oDur').addEventListener('input', function(e){ S.dur = +e.target.value; $('oDurV').textContent = S.dur + ' s'; save(); });
   $('oVid').addEventListener('change', function(e){ S.vid = e.target.checked; save(); });
 
   // ---- wheel ----
@@ -1112,7 +1114,7 @@
     var list = entries(), N = list.length; if(!N || spinning) return;
     spinning = true; lastWin = null; vidBlob = null; showRes(); $('whGo').disabled = true; var rc = recStart();
     var w = Math.floor(rnd() * N), f = 0.12 + rnd() * 0.76, seg = TAU / N;
-    var fin = -Math.PI / 2 - (w + f) * seg, delta = (((fin - rot) % TAU) + TAU) % TAU + TAU * (5 + Math.floor(rnd() * 3)), start = rot, dur = 5200 + rnd() * 1200, t0 = performance.now(), lastI = -1;
+    var fin = -Math.PI / 2 - (w + f) * seg, delta = (((fin - rot) % TAU) + TAU) % TAU + TAU * (Math.max(2, Math.round(S.dur * 0.9)) + Math.floor(rnd() * 3)), start = rot, dur = S.dur * 1000 * (0.92 + rnd() * 0.16), t0 = performance.now(), lastI = -1;
     (function step(now){
       var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3.4); rot = start + delta * e; draw(); if(rc) recFrame(rc);
       var idx = Math.floor(((((-Math.PI / 2 - rot) % TAU) + TAU) % TAU) / seg); if(idx !== lastI){ if(lastI >= 0) tick(); lastI = idx; }
