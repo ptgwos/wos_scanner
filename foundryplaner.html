@@ -1186,7 +1186,7 @@
   <div class="fp-cards" id="fpCards"></div>
   </div>
   <div class="fp-hint">Tap + to pick a player (the same player may be placed at several objects, but only once per object), tap a name to change it, × removes it. The chain button links objects: they then always carry the same team. “Substitute” is a placeholder without a name (whoever is online steps in), you can add several. The picture uses a fixed layout (Prototype Sites, Repair Facilities, then Boiler Room, Transit Station, Mercenary Camp, Munition Warehouse and Imperial Foundry at the bottom); untick “Show in picture” to leave an object out. A note under a block appears in the picture when it is filled. The small map (top right of the picture) marks the objects that have a block. “Share map pic” makes a large picture with every team placed at its building (Imperial Foundry included). “Copy text” copies the whole plan as text. Each object has a frame colour (linked objects share it); the same colour marks it on the maps. The title field puts a centred headline on top of both pictures. The plan is stored in this browser only.</div>
-  <footer id="foot">State 646 · Foundry Planner — data: Whiteout Stats API · build 2026-12-09 · fp15</footer>
+  <footer id="foot">State 646 · Foundry Planner — data: Whiteout Stats API · build 2026-12-10 · fp16</footer>
 </div>
 <script>
 (function(){
@@ -1515,10 +1515,13 @@
 
   // ---- picker ----
   var ov = $('pkModal'), pkQ = $('pkQ'), pkList = $('pkList'), pkAl = $('pkAl'), AL_KEY = 'svs646_foundry_al';
+  // current alliances = data/alliances.json (same list as the Event Planner); players.json also keeps people who left and renamed alliances
+  var TAGOK = null, CURS = null;
+  function curSet(){ if(CURS) return CURS; var s = {}, al = (D && D.alliances) || {}; Object.keys(al).forEach(function(t){ if(TAGOK && TAGOK.indexOf(t) < 0) return; (al[t].m || []).forEach(function(id){ s[String(id)] = 1; }); }); return (CURS = s); }
   function allianceList(){
-    var al = (D && D.alliances) || {}, tags = Object.keys(al);
+    var al = (D && D.alliances) || {}, tags = Object.keys(al).filter(function(t){ return !TAGOK || TAGOK.indexOf(t) >= 0; });
     if(tags.length) return tags.sort(function(a, b){ return (al[b].power || 0) - (al[a].power || 0); }).map(function(t){ return [t, (al[t].m || []).map(String)]; });
-    var g = {}; Object.keys((D && D.players) || {}).forEach(function(id){ var p = D.players[id]; if(p.a){ (g[p.a] = g[p.a] || []).push(id); } });
+    var g = {}; Object.keys((D && D.players) || {}).forEach(function(id){ var p = D.players[id]; if(p.a && (!TAGOK || TAGOK.indexOf(p.a) >= 0)){ (g[p.a] = g[p.a] || []).push(id); } });
     return Object.keys(g).sort().map(function(t){ return [t, g[t]]; });
   }
   function fillAlliances(){
@@ -1532,7 +1535,7 @@
     var q = norm(pkQ.value).trim();
     if(!D){ pkList.innerHTML = '<div class="fp-empty">No player data yet …</div>'; return; }
     var arr;
-    if(pkAl.value === '*') arr = Object.keys(D.players).map(function(id){ return {id: id, p: D.players[id]}; });
+    if(pkAl.value === '*') arr = (D.alliances && Object.keys(D.alliances).length ? Object.keys(curSet()).filter(function(id){ return D.players[id]; }) : Object.keys(D.players)).map(function(id){ return {id: id, p: D.players[id]}; });
     else { var ent = allianceList().filter(function(x){ return x[0] === pkAl.value; })[0]; arr = (ent ? ent[1] : []).filter(function(id){ return D.players[id]; }).map(function(id){ return {id: id, p: D.players[id]}; }); }
     if(q) arr = arr.filter(function(o){ return norm(o.p.n).indexOf(q) >= 0 || o.id.indexOf(q) >= 0; });
     arr.sort(function(a, b){ return (b.p.p || 0) - (a.p.p || 0); });
@@ -1630,8 +1633,9 @@
 
   // ---- data ----
   function loadData(b){
-    return fetch('data/players.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(j){
-      D = j; D.players = D.players || {}; lastLoad = Date.now(); render(); if(cur) fillList();
+    var feed = fetch('data/alliances.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){ TAGOK = (x && Array.isArray(x.tags) && x.tags.length) ? x.tags.slice() : null; if(TAGOK) ['PKB', 'GYN'].forEach(function(t){ if(TAGOK.indexOf(t) < 0) TAGOK.push(t); }); }).catch(function(){ TAGOK = null; });
+    return feed.then(function(){ return fetch('data/players.json', {cache: 'no-cache'}); }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(j){
+      D = j; D.players = D.players || {}; CURS = null; lastLoad = Date.now(); render(); if(cur) fillList();
       subTxt();
       if(b){ b.classList.add('ok'); setTimeout(function(){ b.classList.remove('ok'); }, 1500); }
     }).catch(function(){ $('sub').textContent = 'No player data available (data/players.json not found).'; });

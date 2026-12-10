@@ -968,7 +968,7 @@
       </div>
     </div>
   </div>
-  <footer id="foot">State 646 · Wheel of Fortune — data: Whiteout Stats API · build 2026-12-09 · wh2</footer>
+  <footer id="foot">State 646 · Wheel of Fortune — data: Whiteout Stats API · build 2026-12-10 · wh3</footer>
 </div>
 <div id="whToast" role="status" aria-live="polite"></div>
 <script>
@@ -990,12 +990,15 @@
   function pname(id){ var p = pl(id); return p ? (p.n || String(id)) : 'ID ' + id; }
   function avatar(id, sz){ var p = pl(id) || {}, ph = '<span class="av ph" style="width:' + sz + 'px;height:' + sz + 'px">' + esc((Array.from(p.n || '?')[0] || '?').toUpperCase()) + '</span>';
     if(!prefsAv()) return ''; if(p.au) return '<img class="av" style="width:' + sz + 'px;height:' + sz + 'px" src="avatars/' + esc(id) + '.webp" alt="" onerror="this.outerHTML=this.getAttribute(\'data-ph\')" data-ph="' + esc(ph) + '">'; return ph; }
-  function alliances(){ var al = (D && D.alliances) || {}; return Object.keys(al).sort(function(a, b){ return (al[b].power || 0) - (al[a].power || 0); }); }
+  // current alliances = data/alliances.json (same list the Event Planner uses); players = members of those alliances only (players.json keeps people who left or whose alliance was renamed)
+  var TAGOK = null, CUR = null;
+  function curSet(){ if(CUR) return CUR; var s = {}; if(D) alliances().forEach(function(t){ ((D.alliances[t] || {}).m || []).forEach(function(id){ s[String(id)] = 1; }); }); return (CUR = s); }
+  function alliances(){ var al = (D && D.alliances) || {}; return Object.keys(al).filter(function(t){ return !TAGOK || TAGOK.indexOf(t) >= 0; }).sort(function(a, b){ return (al[b].power || 0) - (al[a].power || 0); }); }
 
   // ---- entries of the wheel ----
   function entries(){
-    if(S.mode === 'a'){ var al = (D && D.alliances) || {}; return S.selA.filter(function(t){ return al[t] && S.out.a.indexOf(t) < 0; }).map(function(t){ return {id: t, label: t, sub: al[t].name || ''}; }); }
-    return S.selP.filter(function(id){ return pl(id) && S.out.p.indexOf(id) < 0; }).map(function(id){ var p = pl(id); return {id: id, label: p.n || id, sub: p.a || ''}; });
+    if(S.mode === 'a'){ var al = (D && D.alliances) || {}, ok = alliances(); return S.selA.filter(function(t){ return al[t] && ok.indexOf(t) >= 0 && S.out.a.indexOf(t) < 0; }).map(function(t){ return {id: t, label: t, sub: al[t].name || ''}; }); }
+    return S.selP.filter(function(id){ return pl(id) && curSet()[id] && S.out.p.indexOf(id) < 0; }).map(function(id){ var p = pl(id); return {id: id, label: p.n || id, sub: p.a || ''}; });
   }
   // ---- left side ----
   function renderSide(){
@@ -1015,7 +1018,7 @@
   }
   function shownP(){
     var q = norm($('pQ').value).trim(), a = $('pAl').value, ids;
-    if(a === '*') ids = Object.keys(D.players); else ids = ((D.alliances[a] || {}).m || []).map(String).filter(function(id){ return D.players[id]; });
+    if(a === '*') ids = Object.keys(curSet()).filter(function(id){ return D.players[id]; }); else ids = ((D.alliances[a] || {}).m || []).map(String).filter(function(id){ return D.players[id]; });
     if(q) ids = ids.filter(function(id){ var p = D.players[id]; return norm(p.n).indexOf(q) >= 0 || id.indexOf(q) >= 0; });
     ids.sort(function(x, y){ return (D.players[y].p || 0) - (D.players[x].p || 0); });
     return ids;
@@ -1034,7 +1037,7 @@
   $('aNone').addEventListener('click', function(){ S.selA = []; changed(); });
   $('pList').addEventListener('change', function(e){ var t = e.target.dataset.p; if(!t) return; var i = S.selP.indexOf(t); if(e.target.checked && i < 0) S.selP.push(t); else if(!e.target.checked && i >= 0) S.selP.splice(i, 1); save(); fillP(); draw(); });
   function addIds(ids){ var have = {}; S.selP.forEach(function(x){ have[x] = 1; }); ids.forEach(function(id){ if(!have[id]) S.selP.push(id); }); changed(); }
-  $('pAddAl').addEventListener('click', function(){ var a = $('pAl').value; var ids = a === '*' ? Object.keys(D.players) : ((D.alliances[a] || {}).m || []).map(String).filter(function(id){ return D.players[id]; }); addIds(ids); toast(ids.length + ' players added'); });
+  $('pAddAl').addEventListener('click', function(){ var a = $('pAl').value; var ids = a === '*' ? Object.keys(curSet()).filter(function(id){ return D.players[id]; }) : ((D.alliances[a] || {}).m || []).map(String).filter(function(id){ return D.players[id]; }); addIds(ids); toast(ids.length + ' players added'); });
   $('pAddShown').addEventListener('click', function(){ addIds(shownP()); });
   $('pClr').addEventListener('click', function(){ S.selP = []; changed(); });
   $('pAl').addEventListener('change', fillP); $('pQ').addEventListener('input', fillP);
@@ -1166,8 +1169,10 @@
   // ---- data ----
   var lastLoad = 0;
   function loadData(b){
-    return fetch('data/players.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(j){
-      D = j; D.players = D.players || {}; D.alliances = D.alliances || {}; lastLoad = Date.now(); renderSide(); draw(); renderHist();
+    var feed = fetch('data/alliances.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(f){ TAGOK = (f && Array.isArray(f.tags) && f.tags.length) ? f.tags.slice() : null; if(TAGOK) ['PKB', 'GYN'].forEach(function(t){ if(TAGOK.indexOf(t) < 0) TAGOK.push(t); }); }).catch(function(){ TAGOK = null; });
+    return feed.then(function(){ return fetch('data/players.json', {cache: 'no-cache'}); }).then(function(r){ return r.ok ? r.json() : Promise.reject(); }).then(function(j){
+      D = j; D.players = D.players || {}; D.alliances = D.alliances || {}; CUR = null; lastLoad = Date.now();
+      var okA = alliances(), cs = curSet(); S.selA = S.selA.filter(function(t){ return okA.indexOf(t) >= 0; }); S.selP = S.selP.filter(function(id){ return cs[id]; }); save(); renderSide(); draw(); renderHist();
       if(b){ b.classList.add('ok'); setTimeout(function(){ b.classList.remove('ok'); }, 1500); }
     }).catch(function(){ $('sub').textContent = 'No player data available (data/players.json not found).'; });
   }
