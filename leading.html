@@ -1134,7 +1134,8 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
 .ld-sim-t table.sp{font-size:13px;} .ld-sim-t table.sp th{position:static;cursor:default;padding:7px 10px;} .ld-sim-t table.sp td{padding:6px 10px;}
 .ld-sim-t table.sp th.sp-n,.ld-sim-t table.sp td.sp-n,.ld-sim-t table.sp th.sp-p,.ld-sim-t table.sp td.sp-p{position:static;}
 .ld-sim-t table.sp td.sp-n{width:78px;white-space:nowrap;}
-.ld-sim-t .sp-wrap{max-height:none;}
+.ld-sim-t .sp-wrap{max-height:none;overflow:hidden;}
+.ld-sim-t table.sp{table-layout:fixed;min-width:0;} .ld-sim-t table.sp th:nth-child(1){width:84px;} .ld-sim-t table.sp th:nth-child(3){width:44%;} .ld-sim-t table.sp td{overflow:hidden;text-overflow:ellipsis;}
 .ld-sim-err{color:var(--danger);font-size:12.5px;margin:10px 0 0;}
 .ld-sim-msg{font-size:12px;color:var(--text-faint);margin:6px 0 0;line-height:1.5;}
 @media (max-width:640px){ .ld-sim-b{padding:6px 14px 16px;} .ld-sim-in{grid-template-columns:1fr 1fr;} }
