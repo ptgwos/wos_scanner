@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-10",
- "fetched_at": "2026-12-10T14:35:40Z",
- "count": 26,
+ "api_date": "2026-12-11",
+ "fetched_at": "2026-12-11T15:23:27Z",
+ "count": 28,
  "events": [
   {
    "name": "State Transfer",
@@ -86,24 +86,6 @@
    "end_ts": 1797033600
   },
   {
-   "name": "Snowbusters",
-   "category": "Snowbusters",
-   "when": "8 Dec 00:00 – 10 Dec 24:00",
-   "begin": "2026-12-08T00:00:00Z",
-   "end": "2026-12-11T00:00:00Z",
-   "begin_ts": 1796688000,
-   "end_ts": 1796947200
-  },
-  {
-   "name": "Vision of Dawn",
-   "category": "Events",
-   "when": "8 Dec 00:00 – 10 Dec 24:00",
-   "begin": "2026-12-08T00:00:00Z",
-   "end": "2026-12-11T00:00:00Z",
-   "begin_ts": 1796688000,
-   "end_ts": 1796947200
-  },
-  {
    "name": "Hero's Mission",
    "category": "Events",
    "when": "9 Dec 00:00 – 11 Dec 24:00",
@@ -111,15 +93,6 @@
    "end": "2026-12-12T00:00:00Z",
    "begin_ts": 1796774400,
    "end_ts": 1797033600
-  },
-  {
-   "name": "Officer Project",
-   "category": "Events",
-   "when": "9 Dec 00:00 – 10 Dec 24:00",
-   "begin": "2026-12-09T00:00:00Z",
-   "end": "2026-12-11T00:00:00Z",
-   "begin_ts": 1796774400,
-   "end_ts": 1796947200
   },
   {
    "name": "Treasure Hunter",
@@ -237,6 +210,51 @@
    "end": "2026-12-21T00:00:00Z",
    "begin_ts": 1797206400,
    "end_ts": 1797811200
+  },
+  {
+   "name": "Crazy Joe",
+   "category": "Events",
+   "when": "15 Dec 00:00 – 17 Dec 24:00",
+   "begin": "2026-12-15T00:00:00Z",
+   "end": "2026-12-18T00:00:00Z",
+   "begin_ts": 1797292800,
+   "end_ts": 1797552000
+  },
+  {
+   "name": "Defeat nearby beasts",
+   "category": "Events",
+   "when": "15 Dec 00:00 – 16 Dec 24:00",
+   "begin": "2026-12-15T00:00:00Z",
+   "end": "2026-12-17T00:00:00Z",
+   "begin_ts": 1797292800,
+   "end_ts": 1797465600
+  },
+  {
+   "name": "Fortress Battles",
+   "category": "Events",
+   "when": "15 Dec 00:00 – 18 Dec 24:00",
+   "begin": "2026-12-15T00:00:00Z",
+   "end": "2026-12-19T00:00:00Z",
+   "begin_ts": 1797292800,
+   "end_ts": 1797638400
+  },
+  {
+   "name": "Frostfire Mine",
+   "category": "Events",
+   "when": "15 Dec 2026 00:00 – 24:00",
+   "begin": "2026-12-15T00:00:00Z",
+   "end": "2026-12-16T00:00:00Z",
+   "begin_ts": 1797292800,
+   "end_ts": 1797379200
+  },
+  {
+   "name": "Lucky Wheel",
+   "category": "Events",
+   "when": "15 Dec 00:00 – 17 Dec 24:00",
+   "begin": "2026-12-15T00:00:00Z",
+   "end": "2026-12-18T00:00:00Z",
+   "begin_ts": 1797292800,
+   "end_ts": 1797552000
   }
  ]
 }

@@ -1,25 +1,25 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-10",
- "count": 26,
+ "date": "2026-12-11",
+ "count": 28,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Vision of Dawn",
+     "name": "Fortress Battles",
      "category": "Events",
-     "when": "8 Dec 00:00 – 10 Dec 24:00",
+     "when": "8 Dec 00:00 – 11 Dec 24:00",
      "begin_ts": 1796688000,
-     "end_ts": 1796947200
+     "end_ts": 1797033600
     },
     {
-     "name": "Officer Project",
+     "name": "Hero's Mission",
      "category": "Events",
-     "when": "9 Dec 00:00 – 10 Dec 24:00",
+     "when": "9 Dec 00:00 – 11 Dec 24:00",
      "begin_ts": 1796774400,
-     "end_ts": 1796947200
+     "end_ts": 1797033600
     },
     {
      "name": "State Transfer",
@@ -64,20 +64,6 @@
      "end_ts": 1797206400
     },
     {
-     "name": "Fortress Battles",
-     "category": "Events",
-     "when": "8 Dec 00:00 – 11 Dec 24:00",
-     "begin_ts": 1796688000,
-     "end_ts": 1797033600
-    },
-    {
-     "name": "Hero's Mission",
-     "category": "Events",
-     "when": "9 Dec 00:00 – 11 Dec 24:00",
-     "begin_ts": 1796774400,
-     "end_ts": 1797033600
-    },
-    {
      "name": "Armament Competition",
      "category": "Events",
      "when": "11 Dec 00:00 – 12 Dec 24:00",
@@ -111,6 +97,41 @@
      "when": "14 Dec 00:00 – 20 Dec 24:00",
      "begin_ts": 1797206400,
      "end_ts": 1797811200
+    },
+    {
+     "name": "Crazy Joe",
+     "category": "Events",
+     "when": "15 Dec 00:00 – 17 Dec 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797552000
+    },
+    {
+     "name": "Defeat nearby beasts",
+     "category": "Events",
+     "when": "15 Dec 00:00 – 16 Dec 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797465600
+    },
+    {
+     "name": "Fortress Battles",
+     "category": "Events",
+     "when": "15 Dec 00:00 – 18 Dec 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797638400
+    },
+    {
+     "name": "Frostfire Mine",
+     "category": "Events",
+     "when": "15 Dec 2026 00:00 – 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797379200
+    },
+    {
+     "name": "Lucky Wheel",
+     "category": "Events",
+     "when": "15 Dec 00:00 – 17 Dec 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797552000
     }
    ]
   },
@@ -144,18 +165,6 @@
      "when": "13 Dec 00:00 – 15 Dec 24:00",
      "begin_ts": 1797120000,
      "end_ts": 1797379200
-    }
-   ]
-  },
-  {
-   "name": "Snowbusters",
-   "events": [
-    {
-     "name": "Snowbusters",
-     "category": "Snowbusters",
-     "when": "8 Dec 00:00 – 10 Dec 24:00",
-     "begin_ts": 1796688000,
-     "end_ts": 1796947200
     }
    ]
   },
