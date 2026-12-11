@@ -1182,7 +1182,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     <div class="ld-shbar"><span class="seg" id="ldDtCm" style="display:inline-flex;gap:4px"><button type="button" class="btn sp-act" data-m="pts">Score</button><button type="button" class="btn" data-m="rank">Rank</button><button type="button" class="btn" data-m="gap">Gap to #1</button></span><label class="ld-ck" id="ldDtCmpL"><input type="checkbox" id="ldDtCmp" checked> Compare with our state</label><span class="sp"></span><button type="button" class="btn" id="ldDtCopy">Copy as picture</button><button type="button" class="btn" id="ldDtSave">Save picture</button></div>
     <div style="overflow:auto;padding:6px 0 4px"><div id="ldDtShot"></div></div></div></div>
   <div class="modal-overlay" id="ldSim" role="dialog" aria-modal="true" aria-labelledby="ldSimTitle"><div class="modal-panel" style="max-width:940px"><div class="modal-header"><h2 id="ldSimTitle">Transfer simulation</h2><button type="button" class="modal-close" id="ldSimClose" aria-label="Close">×</button></div>
-    <div class="ld-sim-b"><p class="ld-sim-n">Enter the transfer score of each player who would join State 646 (for example <b>250m</b>, <b>1.2b</b> or <b>250000000</b>). The ranking counts the 100 best players of a state, so new players only add something if they are among our top 100.</p>
+    <div class="ld-sim-b"><p class="ld-sim-n">Enter the transfer score of each player who would join State 646 (for example <b>250m</b>, <b>1.2b</b> or <b>250000000</b>), the same kind of value as in the ranking data. The ranking counts the 100 best players of a state, so new players only add something if they are among our top 100.</p>
     <div id="ldSimIn" class="ld-sim-in"></div>
     <div class="ld-shbar" style="padding:8px 0 0"><button type="button" class="btn btn-secondary" id="ldSimAdd" title="Add a player">+ Player</button><button type="button" class="btn btn-secondary" id="ldSimReset">Clear</button><span class="sp"></span><button type="button" class="btn" id="ldSimGo">Calculate</button></div>
     <div id="ldSimOut"></div></div></div></div>
@@ -1560,9 +1560,12 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
       var all = sc.map(function(v){ return [v, 0]; }).concat(add.map(function(v){ return [v, 1]; })).sort(function(x, y){ return y[0] - x[0]; }).slice(0, 100);
       var sumOld = sc.slice().sort(function(x, y){ return y - x; }).slice(0, 100).reduce(function(a, v){ return a + v; }, 0);
       var sumNew = all.reduce(function(a, x){ return a + x[0]; }, 0);
+      var full = sc.map(function(v){ return [v, 0]; }).concat(add.map(function(v){ return [v, 1]; })).sort(function(x, y){ return y[0] - x[0]; });
+      out.inV = all.filter(function(x){ return x[1]; }).map(function(x){ return x[0]; }); out.outV = full.slice(100).filter(function(x){ return !x[1]; }).map(function(x){ return x[0]; });
       out.newS = o.s + sumNew - sumOld; out.entered = all.filter(function(x){ return x[1]; }).length; out.cut = all.length >= 100 ? all[all.length - 1][0] : null; out.oldCut = o.c;
     } else {
       var c = o.c || 0, adds = add.filter(function(v){ return v > c; });
+      out.inV = adds; out.outV = adds.map(function(){ return c; });
       out.newS = o.s + adds.reduce(function(a, v){ return a + (v - c); }, 0); out.entered = adds.length; out.cut = null; out.oldCut = o.c; out.exact = false;
     }
     out.oldS = o.s;
@@ -1599,11 +1602,13 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
       var res = bs.map(function(b){ return simBracket(b, vals); }), me = res.filter(function(r){ return r.own; })[0], h = '';
       if(me){
         var dr = me.me.old - me.me.rank, n = vals.length;
-        h += '<div class="ld-sim-sum">With <b>' + n + '</b> new player' + (n === 1 ? '' : 's') + ' State ' + OWN + ' would go from <b>#' + me.me.old + '</b> to <b>#' + me.me.rank + '</b> in bracket ' + me.k.toUpperCase() + ' ' + (dr > 0 ? '<span class="ld-up">(▲' + dr + ')</span>' : dr < 0 ? '<span class="ld-down">(▼' + Math.abs(dr) + ')</span>' : '(no change)') + '.<br>Transfer score: <b>' + fmt(me.oldS) + '</b> → <b>' + fmt(me.newS) + '</b> <span class="' + (me.newS >= me.oldS ? 'ld-up' : 'ld-down') + '">(' + sgn(me.newS - me.oldS) + ')</span><br><small>' + me.entered + ' of ' + n + ' would be among our top 100' + (me.cut != null ? ' · new 100th place: ' + fmt(me.cut) + ' (before: ' + fmt(me.oldCut) + ')' : '') + '</small></div>';
+        h += '<div class="ld-sim-sum">With <b>' + n + '</b> new player' + (n === 1 ? '' : 's') + ' State ' + OWN + ' would go from <b>#' + me.me.old + '</b> to <b>#' + me.me.rank + '</b> in bracket ' + me.k.toUpperCase() + ' ' + (dr > 0 ? '<span class="ld-up">(▲' + dr + ')</span>' : dr < 0 ? '<span class="ld-down">(▼' + Math.abs(dr) + ')</span>' : '(no change)') + '.<br>Transfer score: <b>' + fmt(me.oldS) + '</b> → <b>' + fmt(me.newS) + '</b> <span class="' + (me.newS >= me.oldS ? 'ld-up' : 'ld-down') + '">(' + sgn(me.newS - me.oldS) + ')</span><br><small>' + me.entered + ' of ' + n + ' would be among our top 100' + (me.cut != null ? ' · new 100th place: ' + fmt(me.cut) + ' (before: ' + fmt(me.oldCut) + ')' : '') + '</small>'
+          + '<br><small>Calculation: ' + (me.inV.length ? fmt(me.inV.reduce(function(a, v){ return a + v; }, 0)) + ' added to our top 100' : 'nothing added') + (me.outV.length ? ' − ' + fmt(me.outV.reduce(function(a, v){ return a + v; }, 0)) + ' pushed out (' + me.outV.length + ' player' + (me.outV.length === 1 ? '' : 's') + ' of today’s top 100, the weakest ones)' : '') + ' = ' + sgn(me.newS - me.oldS) + '. A new player does not simply add his score: he replaces the weakest of our top 100.</small></div>';
         if(!me.exact) h += '<div class="ld-sim-msg">The list of our top 100 players is not available, so the result is an estimate (each new player replaces the current 100th place). It is exact for one player.</div>';
       } else h += '<div class="ld-sim-err">State ' + OWN + ' is not in the loaded brackets.</div>';
       h += '<div class="ld-sim-g" style="margin-top:12px">' + res.map(simTable).join('') + '</div>';
-      out.innerHTML = h;
+      var D0 = bs[0].D, hd = '<div class="ld-sh-t">LEADING STATE · transfer simulation</div><div class="ld-sh-s">New players for State ' + OWN + ' (transfer score): ' + vals.map(function(v){ return fmt(v); }).join(', ') + ' · game capture ' + stamp(D0.captured) + '</div>';
+      out.innerHTML = '<div class="ld-shbar" style="padding:14px 0 0"><span class="sp"></span><button type="button" class="btn" id="ldSimCopy">Copy as picture</button><button type="button" class="btn" id="ldSimSave">Save picture</button></div><div id="ldSimShot" style="padding:12px 14px 10px">' + hd + h + '<div class="ld-sh-f">state646.com · Leading State</div></div>';
     });
   }
   function simOpen(){ $('ldSim').classList.add('open'); simDraw(); $('ldSimOut').innerHTML = ''; var f = $('ldSimIn').querySelector('input'); if(f) f.focus(); brData('a'); brData('b'); }
@@ -1615,6 +1620,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   $('ldSimAdd').addEventListener('click', function(){ if(SIM.v.length >= 30) return; SIM.v.push(''); simSave(); simDraw(); var ins = $('ldSimIn').querySelectorAll('input'); ins[ins.length - 1].focus(); });
   $('ldSimReset').addEventListener('click', function(){ SIM.v = ['']; simSave(); simDraw(); $('ldSimOut').innerHTML = ''; });
   $('ldSimGo').addEventListener('click', simGo);
+  $('ldSimOut').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b || (b.id !== 'ldSimCopy' && b.id !== 'ldSimSave')) return; shareImage(b, b.id === 'ldSimCopy' ? 'copy' : 'save', $('ldSimShot'), 'state646-transfer-simulation.png'); });
   $('ldSimIn').addEventListener('input', function(e){ var i = e.target.dataset && e.target.dataset.i; if(i == null) return; SIM.v[+i] = e.target.value; simSave(); e.target.classList.remove('bad'); });
   $('ldSimIn').addEventListener('keydown', function(e){ if(e.key !== 'Enter' || !e.target.dataset || e.target.dataset.i == null) return; e.preventDefault(); var i = +e.target.dataset.i; if(i === SIM.v.length - 1 && e.target.value.trim() && SIM.v.length < 30){ SIM.v.push(''); simSave(); simDraw(); var ins = $('ldSimIn').querySelectorAll('input'); ins[ins.length - 1].focus(); } else simGo(); });
   $('ldSimIn').addEventListener('click', function(e){ var b = e.target.closest('button[data-x]'); if(!b) return; SIM.v.splice(+b.dataset.x, 1); if(!SIM.v.length) SIM.v = ['']; simSave(); simDraw(); });
