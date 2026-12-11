@@ -1117,6 +1117,9 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
 .ld-dt-bars .b{fill:var(--accent,#66e3ff);opacity:.75;} .ld-dt-bars .b.t{fill:#f2b705;opacity:.95;}
 .ld-dt-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-dim);margin:2px 0 0;} .ld-dt-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
 @media (max-width:640px){ .ld-dt-k{grid-template-columns:1fr 1fr;} #ldDtShot{padding:6px 10px 12px;} }
+.ld-pool{min-width:170px;} .ld-pool label b{color:var(--ice);} .ld-pool input[type=range]{width:100%;margin:10px 0 2px;}
+.ld-pl-t{position:relative;height:14px;margin:0 8px;} .ld-pl-t span{position:absolute;transform:translateX(-50%);font-size:10px;color:var(--text-faint);font-variant-numeric:tabular-nums;}
+.ld-pool.off{opacity:.45;}
 /* simulation popup */
 .ld-sim-b{padding:6px 22px 20px;overflow:auto;}
 .ld-sim-n{font-size:12.5px;color:var(--text-dim);margin:4px 0 12px;line-height:1.5;}
@@ -1165,6 +1168,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
       <button type="button" class="btn" id="ldMe" title="Jump to our state">Our state</button>
       <div class="field"><label for="ldBase">Compare with</label><select id="ldBase" style="min-width:170px"></select></div>
       <button type="button" class="btn" id="ldShBtn" title="Picture of the ranking for sharing">Share pic</button>
+      <div class="field ld-pool"><label for="ldPool">Pool: <b id="ldPoolV">Top 100</b></label><input type="range" id="ldPool" min="0" max="4" step="1" value="0" aria-label="How many players per state count"><div class="ld-pl-t"><span style="left:0">100</span><span style="left:25%">75</span><span style="left:50%">60</span><span style="left:75%">50</span><span style="left:100%">25</span></div></div>
       <button type="button" class="btn" id="ldSimBtn" title="What would change if players joined our state?">Simulate</button>
     </div>
     <div class="ld-bt" id="ldBaseTxt"></div>
@@ -1183,13 +1187,13 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     <div class="ld-shbar"><span class="seg" id="ldDtCm" style="display:inline-flex;gap:4px"><button type="button" class="btn sp-act" data-m="pts">Score</button><button type="button" class="btn" data-m="rank">Rank</button><button type="button" class="btn" data-m="gap">Gap to #1</button></span><label class="ld-ck" id="ldDtCmpL"><input type="checkbox" id="ldDtCmp" checked> Compare with our state</label><span class="sp"></span><button type="button" class="btn" id="ldDtCopy">Copy as picture</button><button type="button" class="btn" id="ldDtSave">Save picture</button></div>
     <div style="overflow:auto;padding:6px 0 4px"><div id="ldDtShot"></div></div></div></div>
   <div class="modal-overlay" id="ldSim" role="dialog" aria-modal="true" aria-labelledby="ldSimTitle"><div class="modal-panel" style="max-width:940px"><div class="modal-header"><h2 id="ldSimTitle">Transfer simulation</h2><button type="button" class="modal-close" id="ldSimClose" aria-label="Close">×</button></div>
-    <div class="ld-sim-b"><p class="ld-sim-n">Enter the transfer score of each player who would join State 646 (for example <b>250m</b>, <b>1.2b</b> or <b>250000000</b>), the same kind of value as in the ranking data. The ranking counts the 100 best players of a state, so new players only add something if they are among our top 100.</p>
+    <div class="ld-sim-b"><p class="ld-sim-n">Enter the transfer score of each player who would join State 646 (for example <b>250m</b>, <b>1.2b</b> or <b>250000000</b>), the same kind of value as in the ranking data. The ranking counts the best <span id="ldSimN">100</span> players of a state (pool setting on the page), so new players only add something if they are among our top <span id="ldSimN2">100</span>.</p>
     <div id="ldSimIn" class="ld-sim-in"></div>
     <div class="ld-shbar" style="padding:8px 0 0"><button type="button" class="btn btn-secondary" id="ldSimAdd" title="Add a player">+ Player</button><button type="button" class="btn btn-secondary" id="ldSimReset">Clear</button><span class="sp"></span><button type="button" class="btn" id="ldSimGo">Calculate</button></div>
     <div id="ldSimOut"></div></div></div></div>
   <div class="sp-toast" id="spToast" role="status"></div>
 
-  <footer id="foot">State 646 · Leading State — data: Whiteout Stats API · build 2026-12-11 · l9</footer>
+  <footer id="foot">State 646 · Leading State — data: Whiteout Stats API · build 2026-12-11 · l10</footer>
 </div>
 
 <script>
@@ -1197,10 +1201,15 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   'use strict';
   var OWN = '646', HMAX = 40;
   var COLORS = ['#4f7cff', '#2fcf8f', '#ff7a1a', '#b36bff', '#ff5d8f', '#18c5d6', '#d6c21a', '#8a97ad'];
-  var D = null, HIST = [], st = {sort: 's', dir: -1, q: '', top: false, sel: null, base: 'prev', cm: 'pts'}, ROWS = [];
+  var D = null, HIST = [], st = {sort: 's', dir: -1, q: '', top: false, sel: null, base: 'prev', cm: 'pts', pool: 100}, ROWS = [];
+  var POOLS = [100, 75, 60, 50, 25];
+  try { var pp = +localStorage.getItem('ld_pool'); if(POOLS.indexOf(pp) >= 0) st.pool = pp; } catch(e) {}
+  function sumN(arr, n){ var a = arr.slice().sort(function(x, y){ return y - x; }).slice(0, n), t = 0; for(var i = 0; i < a.length; i++) t += a[i]; return t; }
+  function poolOn(){ return st.pool < 100 && SC && SC.states; }
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
   function $(id){ return document.getElementById(id); }
+  function ordn(n){ return n + 'th'; }
   function dots(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function fmt(v){ if(v == null) return '–'; var a = Math.abs(v); if(a >= 1e12) return (v / 1e12).toFixed(2) + 'T'; if(a >= 1e9) return (v / 1e9).toFixed(2) + 'B'; if(a >= 1e6) return (v / 1e6).toFixed(1) + 'M'; if(a >= 1e4) return (v / 1e3).toFixed(1) + 'K'; return dots(v); }
   function sgn(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v)); }
@@ -1228,10 +1237,10 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   function load(){
     SC = null; SCP = null;
     var pf = PF();
-    return getJ(pf.j).then(function(d){ D = d; if(d.first && d.last) BH[BR] = {first: d.first, last: d.last}; return getJ(pf.d + 'index.json').catch(function(){ return {dates: []}; }); }).then(function(ix){
+    return getJ(pf.j).then(function(d){ D = d; if(d.first && d.last) BH[BR] = {first: d.first, last: d.last}; return getJ(pf.s).then(function(j){ SC = j; }).catch(function(){ SC = null; }); }).then(function(){ return getJ(pf.d + 'index.json').catch(function(){ return {dates: []}; }); }).then(function(ix){
       var dates = (ix.dates || []).slice(-HMAX);
       return Promise.all(dates.map(function(x){ return getJ(pf.d + x + '.json').then(function(j){ j.date = x; return j; }).catch(function(){ return null; }); }));
-    }).then(function(h){ HIST = h.filter(Boolean).sort(function(a, b){ return a.date < b.date ? -1 : 1; }); build(); render(); brHeads(); brDraw(); })
+    }).then(function(h){ HIST = h.filter(Boolean).sort(function(a, b){ return a.date < b.date ? -1 : 1; }); build(); render(); brHeads(); brDraw(); poolUi(); })
       .catch(function(){ if(BR === 'b'){ BR = 'a'; try { localStorage.setItem('ld_br', 'a'); } catch(e) {} return load(); } D = null; $('sub').textContent = 'No data yet'; $('ldHero').innerHTML = ''; $('ldTbl').innerHTML = ''; $('ldChart').innerHTML = ''; $('ldChips').innerHTML = ''; $('ldNote').innerHTML = '<div class="ld-empty">There is no data yet. Run the workflow “Update Leading State” in GitHub (Actions) once.</div>'; });
   }
 
@@ -1247,9 +1256,16 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   }
   function build(){
     var arr = Object.keys(D.states || {}).map(function(k){ var v = D.states[k]; return {k: k, s: v.s, n: v.n, t1: v.t1, c: v.c, stale: !!v.stale}; });
+    D._skipped = 0;
+    if(poolOn()){
+      var N = st.pool;
+      arr = arr.filter(function(r){ var a = SC.states[r.k]; if(!a || !a.length){ D._skipped++; return false; } return true; }).map(function(r){
+        var a = SC.states[r.k].slice().sort(function(x, y){ return y - x; }), t = a.slice(0, N);
+        r.s = t.reduce(function(x, y){ return x + y; }, 0); r.n = t.length; r.c = t.length >= N ? t[N - 1] : null; r.t1 = a[0]; return r; });
+    }
     arr.sort(function(a, b){ return b.s - a.s; });
     arr.forEach(function(r, i){ r.rank = i + 1; });
-    var prev = baseSnap(), pr = {}, ptop = 0;
+    var prev = poolOn() ? null : baseSnap(), pr = {}, ptop = 0;
     if(prev){ var pa = Object.keys(prev.s).map(function(k){ return [k, prev.s[k][0]]; }).sort(function(a, b){ return b[1] - a[1]; }); ptop = pa.length ? pa[0][1] : 0; pa.forEach(function(x, j){ var e = prev.s[x[0]]; pr[x[0]] = {rank: j + 1, s: x[1], n: e[1], c: e[2]}; }); }
     var top = arr.length ? arr[0].s : 0;
     arr.forEach(function(r){ r.gap = r.s - top; r.avg = r.n ? r.s / r.n : 0; var p = pr[r.k]; r.d = p ? r.s - p.s : null; r.dr = p ? p.rank - r.rank : null; r.gd = p ? r.gap - (p.s - ptop) : null; r.ad = p && p.n ? r.avg - p.s / p.n : null; r.cd = p && p.c != null && r.c != null ? r.c - p.c : null; });
@@ -1265,7 +1281,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
         + '<td class="sp-s ld-sc" title="' + esc(dots(r.s)) + '">' + fmt(r.s) + '<span class="ld-bar"><i style="width:' + Math.max(2, (r.s - mx * 0.9) / (mx * 0.1) * 100).toFixed(1) + '%"></i></span></td>'
         + '<td>' + (r.rank === 1 ? '–' : '<span class="ld-down">' + sgn(r.gap) + '</span>') + (full && r.rank > 1 ? dl(r.gd) : '') + '</td>'
         + '<td>' + (r.d == null ? '<span class="sp-no">–</span>' : '<span class="' + (r.d >= 0 ? 'ld-up' : 'ld-down') + '">' + sgn(r.d) + '</span>' + (r.dr ? ' <small class="' + (r.dr > 0 ? 'ld-up' : 'ld-down') + '">' + (r.dr > 0 ? '▲' : '▼') + Math.abs(r.dr) + '</small>' : '')) + '</td>'
-        + (full ? '<td>' + fmt(r.avg) + dl(r.ad) + '</td><td title="Transfer score of the 100th player (the cutoff)">' + fmt(r.c) + dl(r.cd) + '</td>' : '') + '</tr>';
+        + (full ? '<td>' + fmt(r.avg) + dl(r.ad) + '</td><td title="Transfer score of the ' + st.pool + 'th player (the cutoff)">' + fmt(r.c) + dl(r.cd) + '</td>' : '') + '</tr>';
   }
 
   function fillBase(){
@@ -1273,26 +1289,27 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     old.slice().reverse().forEach(function(h){ o += '<option value="' + esc(h.date) + '">Since ' + esc(h.date) + '</option>'; });
     sel.innerHTML = o; if(!Array.prototype.some.call(sel.options, function(op){ return op.value === st.base; })) st.base = 'prev';
     sel.value = st.base; sel.disabled = !old.length;
-    var p = D._prev; $('ldBaseTxt').textContent = p ? 'Changes since the capture of ' + stamp(p.captured) : 'No earlier capture yet, so there are no changes to show.';
+    var p = D._prev; $('ldBaseTxt').textContent = poolOn() ? 'Changes are not available for this pool, because earlier captures only store the top-100 sum.' : p ? 'Changes since the capture of ' + stamp(p.captured) : 'No earlier capture yet, so there are no changes to show.';
+    if(poolOn()) sel.disabled = true;
   }
   function render(){
     if(!D) return;
     var n = ROWS.length;
     $('ldSample').classList.toggle('on', !!D.sample);
     fillBase();
-    $('sub').textContent = 'Transfer score of the top 100 · states ' + D.first + '–' + D.last + ' · ' + n + ' states · game capture ' + stamp(D.captured);
+    $('sub').textContent = 'Transfer score of the top ' + st.pool + ' · states ' + D.first + '–' + D.last + ' · ' + n + ' states · game capture ' + stamp(D.captured);
     // hero
     var BL = baseLbl(), me = ROWS.filter(function(r){ return r.k === OWN; })[0], h = '';
     if(me){
       var a = ROWS[me.rank - 2], b = ROWS[me.rank];
       h += '<div class="ld-card ld-main"><small>State ' + OWN + ' is</small><b>#' + me.rank + ' of ' + n + '</b><span>' + (me.rank === 1 ? 'Leading the bracket right now.' : 'Gap to #1: ' + fmt(-me.gap) + ' (' + pct(-me.gap / ROWS[0].s * 100).replace('+', '−') + ')') + (me.dr ? ' · <span class="' + (me.dr > 0 ? 'ld-up' : 'ld-down') + '" style="display:inline">' + (me.dr > 0 ? '▲' : '▼') + Math.abs(me.dr) + ' since ' + BL + '</span>' : '') + '</span></div>';
-      h += '<div class="ld-card"><small>Transfer score (top 100)</small><b>' + fmt(me.s) + '</b><span>' + (me.d != null ? '<span class="' + (me.d >= 0 ? 'ld-up' : 'ld-down') + '" style="display:inline">' + sgn(me.d) + '</span> since ' + BL : 'no earlier capture yet') + '</span></div>';
+      h += '<div class="ld-card"><small>Transfer score (top ' + st.pool + ')</small><b>' + fmt(me.s) + '</b><span>' + (me.d != null ? '<span class="' + (me.d >= 0 ? 'ld-up' : 'ld-down') + '" style="display:inline">' + sgn(me.d) + '</span> since ' + BL : (poolOn() ? 'no history for this pool' : 'no earlier capture yet')) + '</span></div>';
       h += '<div class="ld-card"><small>' + (a ? 'Ahead: #' + a.rank + ' · State ' + a.k : 'Nobody ahead') + '</small><b>' + (a ? fmt(a.s - me.s) : '–') + '</b><span>' + (a ? 'needed to overtake (' + pct((a.s - me.s) / me.s * 100).replace('+', '') + ')' : 'You are the first.') + '</span></div>';
       h += '<div class="ld-card"><small>' + (b ? 'Behind: #' + b.rank + ' · State ' + b.k : 'Nobody behind') + '</small><b>' + (b ? fmt(me.s - b.s) : '–') + '</b><span>' + (b ? 'lead over them (' + pct((me.s - b.s) / b.s * 100).replace('+', '') + ')' : '') + '</span></div>';
     } else h = '<div class="ld-card ld-main" style="grid-column:1 / -1"><small>State ' + OWN + '</small><b>not in the data</b><span>State ' + OWN + ' has no ranking in this run.</span></div>';
     $('ldHero').innerHTML = h;
     // table
-    var COLS = [['rank', '#', 'sp-n'], ['k', 'State', 'sp-p sp-l'], ['s', 'Transfer score'], ['gap', 'Gap to #1'], ['d', 'Change'], ['avg', 'Avg. per player'], ['c', '100th place']];
+    var COLS = [['rank', '#', 'sp-n'], ['k', 'State', 'sp-p sp-l'], ['s', 'Transfer score'], ['gap', 'Gap to #1'], ['d', 'Change'], ['avg', 'Avg. per player'], ['c', ordn(st.pool) + ' place']];
     var rows = ROWS.slice(), q = st.q.trim();
     if(q) rows = rows.filter(function(r){ return r.k.indexOf(q) >= 0; });
     if(st.top) rows = rows.filter(function(r){ return r.rank <= 10; });
@@ -1304,7 +1321,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     // note
     var mg = D.merged || {}, gone = Object.keys(D.gone || {}).filter(function (k) { return !mg[k]; });
     var mgk = Object.keys(mg);
-    $('ldNote').innerHTML = 'The ranking is the <b>sum of the transfer scores of the top 100 players</b> of each state. The change values compare with the period chosen under “Compare with”' + (D._prev ? ' (now: since ' + esc(stamp(D._prev.captured)) + ')' : '') + '. 100th-place changes appear once two captures with that value exist. '
+    $('ldNote').innerHTML = 'The ranking is the <b>sum of the transfer scores of the top ' + st.pool + ' players</b> of each state' + (st.pool < 100 ? ' (a what-if pool, taken from the list of the 100 best players)' + (D._skipped ? '; ' + D._skipped + ' state' + (D._skipped === 1 ? '' : 's') + ' without a player list left out' : '') : '') + '. The change values compare with the period chosen under “Compare with”' + (D._prev ? ' (now: since ' + esc(stamp(D._prev.captured)) + ')' : '') + '. ' + (st.pool === 100 ? '100th-place changes appear once two captures with that value exist. ' : '') + ''
       + (mgk.length ? 'Merged states counted once: ' + mgk.map(function (k) { return esc(k) + ' → ' + esc(mg[k]); }).join(', ') + '. ' : '') + (gone.length ? gone.length + ' state' + (gone.length === 1 ? '' : 's') + ' of the range do not exist (any more): ' + esc(gone.join(', ')) + '. ' : '') + 'The bar starts at 90% of the leader’s score so that small differences are visible. Data: Whiteout Stats API, updated by hand for now.';
     chart();
   }
@@ -1315,6 +1332,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
   function pv(sn, k){ var e = sn.s[k]; if(!e) return null; snapInfo(sn); return st.cm === 'rank' ? sn._r[k] : st.cm === 'gap' ? e[0] - sn._t : e[0]; }
   function tipV(v, axis){ return st.cm === 'rank' ? '#' + Math.round(v) : st.cm === 'gap' ? (Math.round(v) ? sgn(v) : '0') + (axis ? '' : ' (' + dots(v) + ')') : (axis ? fmt(v) : dots(v)); }
   function chart(){
+    if(poolOn()){ $('ldChips').innerHTML = ''; $('ldChart').innerHTML = '<div class="ld-empty">The history is only stored for the top-100 sum. Switch the pool back to Top 100 to see it.</div>'; return; }
     // chips
     var chips = st.sel.map(function(k){ return '<button type="button" class="ld-chip on" data-s="' + esc(k) + '" style="--c:' + colorOf(k) + '" title="Remove from the chart"><i></i>State ' + esc(k) + ' ×</button>'; }).join('');
     var nowTop = ROWS.slice(0, 5).map(function(r){ return r.k; });
@@ -1388,17 +1406,18 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     snaps.forEach(function(sn, i){ var v = pvm(sn, k, DT.cm); if(v != null) main.p.push([i, v]); });
     var cmp = !own && me && $('ldDtCmp').checked;
     if(cmp){ var o = {n: 'State ' + OWN, c: '#f2b705', main: false, p: []}; snaps.forEach(function(sn, i){ var v = pvm(sn, OWN, DT.cm); if(v != null) o.p.push([i, v]); }); series.push(o); }
-    var h = '<div class="ld-dt-h"><b>State ' + esc(k) + '</b><span>' + (own ? 'our state · ' : '') + 'Transfer score of the top 100 · game capture ' + esc(stamp(D.captured)) + '</span></div>';
+    var h = '<div class="ld-dt-h"><b>State ' + esc(k) + '</b><span>' + (own ? 'our state · ' : '') + 'Transfer score of the top ' + st.pool + ' · game capture ' + esc(stamp(D.captured)) + '</span></div>';
     var top = ROWS[0];
     h += '<div class="ld-dt-k">'
       + '<div class="ld-card ld-main"><small>Rank</small><b>#' + r.rank + ' of ' + ROWS.length + '</b><span>' + (r.dr ? '<span class="' + (r.dr > 0 ? 'ld-up' : 'ld-down') + '" style="display:inline">' + (r.dr > 0 ? '▲' : '▼') + Math.abs(r.dr) + '</span> since ' + esc(BL) : (r.dr === 0 ? 'unchanged since ' + esc(BL) : 'no earlier capture yet')) + '</span></div>'
       + '<div class="ld-card"><small>Transfer score</small><b>' + fmt(r.s) + '</b><span>' + (r.d != null ? '<span class="' + (r.d >= 0 ? 'ld-up' : 'ld-down') + '" style="display:inline">' + sgn(r.d) + '</span> since ' + esc(BL) : esc(dots(r.s))) + '</span></div>'
       + '<div class="ld-card"><small>Gap to #1</small><b>' + (r.rank === 1 ? 'Leading' : fmt(-r.gap)) + '</b><span>' + (r.rank === 1 ? (ROWS[1] ? 'ahead of #2 by ' + fmt(r.s - ROWS[1].s) : '') : pct(-r.gap / top.s * 100).replace('+', '−') + ' behind State ' + esc(top.k)) + '</span></div>'
       + '<div class="ld-card"><small>Avg. per player</small><b>' + fmt(r.avg) + '</b><span>' + (r.ad != null ? dl(r.ad) + ' since ' + esc(BL) : '&nbsp;') + '</span></div>'
-      + '<div class="ld-card"><small>100th place</small><b>' + fmt(r.c) + '</b><span>' + (r.cd != null ? dl(r.cd) + ' since ' + esc(BL) : 'cutoff of the top 100') + '</span></div>'
+      + '<div class="ld-card"><small>' + ordn(st.pool) + ' place</small><b>' + fmt(r.c) + '</b><span>' + (r.cd != null ? dl(r.cd) + ' since ' + esc(BL) : 'cutoff of the top 100') + '</span></div>'
       + '<div class="ld-card"><small>Best player</small><b>' + fmt(r.t1) + '</b><span>' + (r.n ? r.n + ' players counted' : '&nbsp;') + '</span></div></div>';
-    h += '<div class="ld-dt-s">' + (DT.cm === 'rank' ? 'Rank' : DT.cm === 'gap' ? 'Gap to #1' : 'Transfer score') + ' history</div>' + dtChart(snaps, series, DT.cm);
-    h += '<div class="ld-dt-leg"><span><i style="background:' + main.c + '"></i>State ' + esc(k) + '</span>' + (cmp ? '<span><i style="background:#f2b705"></i>State ' + OWN + ' (dashed)</span>' : '') + '</div>';
+    if(poolOn()) h += '<div class="ld-dt-s">History</div><div class="ld-empty" style="padding:14px 10px">Only stored for the top-100 sum. Switch the pool back to Top 100 to see it.</div>';
+    else h += '<div class="ld-dt-s">' + (DT.cm === 'rank' ? 'Rank' : DT.cm === 'gap' ? 'Gap to #1' : 'Transfer score') + ' history</div>' + dtChart(snaps, series, DT.cm);
+    if(!poolOn()) h += '<div class="ld-dt-leg"><span><i style="background:' + main.c + '"></i>State ' + esc(k) + '</span>' + (cmp ? '<span><i style="background:#f2b705"></i>State ' + OWN + ' (dashed)</span>' : '') + '</div>';
     // top 100 players
     var arr = SC && SC.states && SC.states[k];
     if(arr && arr.length){
@@ -1413,7 +1432,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
       var idx = list.length - 1 - j, p = list[idx - 1];
       rows += '<tr><td>' + esc(x.date) + '</td><td>' + fmt(x.s) + '</td><td>' + (p ? dl(x.s - p.s) || '±0' : '–') + '</td><td>#' + x.rk + (p && p.rk !== x.rk ? ' <small class="' + (p.rk > x.rk ? 'ld-up' : 'ld-down') + '">' + (p.rk > x.rk ? '▲' : '▼') + Math.abs(p.rk - x.rk) + '</small>' : '') + '</td><td>' + (x.rk === 1 ? '–' : fmt(x.gap)) + '</td><td>' + (x.c != null ? fmt(x.c) : '–') + '</td></tr>';
     });
-    h += '<div class="ld-dt-s">Captures</div><table class="ld-dt-t"><thead><tr><th>Date</th><th>Score</th><th>Change</th><th>Rank</th><th>Gap to #1</th><th>100th</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    if(!poolOn()) h += '<div class="ld-dt-s">Captures</div><table class="ld-dt-t"><thead><tr><th>Date</th><th>Score</th><th>Change</th><th>Rank</th><th>Gap to #1</th><th>100th</th></tr></thead><tbody>' + rows + '</tbody></table>';
     h += '<div class="ld-sh-f">state646.com · Leading State</div>';
     return h;
   }
@@ -1512,7 +1531,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     });
     t += '</tbody>';
     var line = me ? 'State ' + OWN + ' is <b>#' + me.rank + '</b> of ' + ROWS.length + (me.rank > 1 ? ' · gap to #1: ' + fmt(-me.gap) : '') : '';
-    $('ldShot').innerHTML = '<div class="ld-sh-h"><div class="ld-sh-t">LEADING STATE · top 100 transfer score</div><div class="ld-sh-s">States ' + D.first + '–' + D.last + ' · game capture ' + stamp(D.captured) + (D._prev ? ' · change since ' + esc(D._prev.date) : '') + '</div>' + (line ? '<div class="ld-sh-m">' + line + '</div>' : '') + '</div><table class="sp">' + t + '</table><div class="ld-sh-f">state646.com</div>';
+    $('ldShot').innerHTML = '<div class="ld-sh-h"><div class="ld-sh-t">LEADING STATE · top ' + st.pool + ' transfer score</div><div class="ld-sh-s">States ' + D.first + '–' + D.last + ' · game capture ' + stamp(D.captured) + (D._prev ? ' · change since ' + esc(D._prev.date) : '') + '</div>' + (line ? '<div class="ld-sh-m">' + line + '</div>' : '') + '</div><table class="sp">' + t + '</table><div class="ld-sh-f">state646.com</div>';
   }
   function shareOpen(){ $('ldShare').classList.add('open'); shareRender(); loadLib().catch(function(){}); }
   function shareClose(){ $('ldShare').classList.remove('open'); }
@@ -1530,6 +1549,17 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     BR = b.dataset.b; try { localStorage.setItem('ld_br', BR); } catch(x) {}
     st.sel = null; st.base = 'prev'; st.q = ''; st.top = false; $('ldTop').classList.remove('sp-act'); var q = $('ldq'); if(q) q.value = '';
     load();
+  });
+  function poolUi(){
+    var f = document.querySelector('.ld-pool'), r = $('ldPool'), ok = !!(SC && SC.states);
+    r.value = POOLS.indexOf(st.pool); $('ldPoolV').textContent = 'Top ' + st.pool;
+    r.disabled = !ok; f.classList.toggle('off', !ok); f.title = ok ? '' : 'The list of the best players is not available, so only the top 100 can be shown.';
+  }
+  $('ldPool').addEventListener('input', function(){
+    var p = POOLS[+this.value] || 100; if(p === st.pool) return;
+    st.pool = p; try { localStorage.setItem('ld_pool', String(p)); } catch(e) {}
+    $('ldSimN').textContent = p; $('ldSimN2').textContent = p;
+    if(D){ build(); render(); poolUi(); if($('ldSim').classList.contains('open') && $('ldSimShot')) simGo(); }
   });
   // ---- what if: players join our state ----
   var SIM = {v: ['']}, BRC = {};
@@ -1552,24 +1582,25 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
     BRC[k] = {t: Date.now(), p: p}; return p;
   }
   function simBracket(b, add){
-    var S0 = b.D.states || {}, arr = Object.keys(S0).map(function(k){ return {k: k, s: S0[k].s}; }).sort(function(x, y){ return y.s - x.s; });
+    var N = st.pool, S0 = b.D.states || {}, SCs = b.SC && b.SC.states, skipped = 0, arr = Object.keys(S0).map(function(k){ var sv = S0[k].s; if(N < 100){ var a0 = SCs && SCs[k]; if(!a0 || !a0.length){ skipped++; return null; } sv = sumN(a0, N); } return {k: k, s: sv}; }).filter(Boolean).sort(function(x, y){ return y.s - x.s; });
     arr.forEach(function(r, i){ r.old = i + 1; });
-    var out = {k: b.k, D: b.D, n: arr.length, own: !!S0[OWN], rows: arr, exact: true};
+    var out = {k: b.k, D: b.D, n: arr.length, own: !!S0[OWN] && arr.some(function(r){ return r.k === OWN; }), rows: arr, exact: true, N: N};
+    if(N < 100 && !SCs){ out.own = false; out.noScores = true; }
     if(!out.own){ arr.forEach(function(r){ r.rank = r.old; }); return out; }
-    var o = S0[OWN], sc = b.SC && b.SC.states && b.SC.states[OWN];
+    var o = S0[OWN], sc = SCs && SCs[OWN];
     if(sc && sc.length){
-      var all = sc.map(function(v){ return [v, 0]; }).concat(add.map(function(v){ return [v, 1]; })).sort(function(x, y){ return y[0] - x[0]; }).slice(0, 100);
-      var sumOld = sc.slice().sort(function(x, y){ return y - x; }).slice(0, 100).reduce(function(a, v){ return a + v; }, 0);
-      var sumNew = all.reduce(function(a, x){ return a + x[0]; }, 0);
-      var full = sc.map(function(v){ return [v, 0]; }).concat(add.map(function(v){ return [v, 1]; })).sort(function(x, y){ return y[0] - x[0]; });
-      out.inV = all.filter(function(x){ return x[1]; }).map(function(x){ return x[0]; }); out.outV = full.slice(100).filter(function(x){ return !x[1]; }).map(function(x){ return x[0]; });
-      out.newS = o.s + sumNew - sumOld; out.entered = all.filter(function(x){ return x[1]; }).length; out.cut = all.length >= 100 ? all[all.length - 1][0] : null; out.oldCut = o.c;
-    } else {
+      var oldTop = sc.slice().sort(function(x, y){ return y - x; }).slice(0, N);
+      var all = oldTop.map(function(v){ return [v, 0]; }).concat(add.map(function(v){ return [v, 1]; })).sort(function(x, y){ return y[0] - x[0]; }).slice(0, N);
+      var sumOld = oldTop.reduce(function(a, v){ return a + v; }, 0), sumNew = all.reduce(function(a, x){ return a + x[0]; }, 0);
+      var kept = all.filter(function(x){ return !x[1]; }).length;
+      out.inV = all.filter(function(x){ return x[1]; }).map(function(x){ return x[0]; }); out.outV = oldTop.slice(kept);
+      out.newS = (N < 100 ? sumOld : o.s) + sumNew - sumOld; out.entered = out.inV.length; out.cut = all.length >= N ? all[all.length - 1][0] : null; out.oldCut = oldTop.length >= N ? oldTop[N - 1] : null;
+    } else if(N === 100){
       var c = o.c || 0, adds = add.filter(function(v){ return v > c; });
       out.inV = adds; out.outV = adds.map(function(){ return c; });
       out.newS = o.s + adds.reduce(function(a, v){ return a + (v - c); }, 0); out.entered = adds.length; out.cut = null; out.oldCut = o.c; out.exact = false;
-    }
-    out.oldS = o.s;
+    } else { out.own = false; out.noScores = true; return out; }
+    out.oldS = N < 100 ? (SCs && SCs[OWN] ? sumN(SCs[OWN], N) : o.s) : o.s;
     arr.forEach(function(r){ if(r.k === OWN) r.s = out.newS; });
     arr.sort(function(x, y){ return y.s - x.s; }); arr.forEach(function(r, i){ r.rank = i + 1; });
     out.me = arr.filter(function(r){ return r.k === OWN; })[0];
@@ -1588,7 +1619,7 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
       if(last && rk > last + 1){ if(rk === last + 2) t += row(rows[last]); else t += '<tr><td colspan="3" class="sp-no" style="text-align:center">… ' + (rk - last - 1) + ' states …</td></tr>'; }
       t += row(rows[rk - 1]); last = rk;
     });
-    return '<div class="ld-sim-t"><h3>Bracket ' + o.k.toUpperCase() + ' · states ' + esc(o.D.first) + '–' + esc(o.D.last) + (o.D.sample ? ' · sample data' : '') + '</h3><div class="sp-wrap"><table class="sp">' + t + '</tbody></table></div></div>';
+    return '<div class="ld-sim-t"><h3>Bracket ' + o.k.toUpperCase() + ' · top ' + o.N + ' · states ' + esc(o.D.first) + '–' + esc(o.D.last) + (o.D.sample ? ' · sample data' : '') + '</h3><div class="sp-wrap"><table class="sp">' + t + '</tbody></table></div></div>';
   }
   function simGo(){
     var vals = [], bad = 0, ins = $('ldSimIn').querySelectorAll('input');
@@ -1603,16 +1634,16 @@ tr.ld-pick td.sp-p,tr.ld-pick td.sp-n{box-shadow:inset 3px 0 0 #18c5d6;}
       var res = bs.map(function(b){ return simBracket(b, vals); }), me = res.filter(function(r){ return r.own; })[0], h = '';
       if(me){
         var dr = me.me.old - me.me.rank, n = vals.length;
-        h += '<div class="ld-sim-sum">With <b>' + n + '</b> new player' + (n === 1 ? '' : 's') + ' State ' + OWN + ' would go from <b>#' + me.me.old + '</b> to <b>#' + me.me.rank + '</b> in bracket ' + me.k.toUpperCase() + ' ' + (dr > 0 ? '<span class="ld-up">(▲' + dr + ')</span>' : dr < 0 ? '<span class="ld-down">(▼' + Math.abs(dr) + ')</span>' : '(no change)') + '.<br>Transfer score: <b>' + fmt(me.oldS) + '</b> → <b>' + fmt(me.newS) + '</b> <span class="' + (me.newS >= me.oldS ? 'ld-up' : 'ld-down') + '">(' + sgn(me.newS - me.oldS) + ')</span><br><small>' + me.entered + ' of ' + n + ' would be among our top 100' + (me.cut != null ? ' · new 100th place: ' + fmt(me.cut) + ' (before: ' + fmt(me.oldCut) + ')' : '') + '</small>'
-          + '<br><small>Calculation: ' + (me.inV.length ? fmt(me.inV.reduce(function(a, v){ return a + v; }, 0)) + ' added to our top 100' : 'nothing added') + (me.outV.length ? ' − ' + fmt(me.outV.reduce(function(a, v){ return a + v; }, 0)) + ' pushed out (' + me.outV.length + ' player' + (me.outV.length === 1 ? '' : 's') + ' of today’s top 100, the weakest ones)' : '') + ' = ' + sgn(me.newS - me.oldS) + '. A new player does not simply add his score: he replaces the weakest of our top 100.</small></div>';
+        h += '<div class="ld-sim-sum">With <b>' + n + '</b> new player' + (n === 1 ? '' : 's') + ' State ' + OWN + ' would go from <b>#' + me.me.old + '</b> to <b>#' + me.me.rank + '</b> in bracket ' + me.k.toUpperCase() + ' ' + (dr > 0 ? '<span class="ld-up">(▲' + dr + ')</span>' : dr < 0 ? '<span class="ld-down">(▼' + Math.abs(dr) + ')</span>' : '(no change)') + '.<br>Transfer score: <b>' + fmt(me.oldS) + '</b> → <b>' + fmt(me.newS) + '</b> <span class="' + (me.newS >= me.oldS ? 'ld-up' : 'ld-down') + '">(' + sgn(me.newS - me.oldS) + ')</span><br><small>' + me.entered + ' of ' + n + ' would be among our top ' + me.N + (me.cut != null ? ' · new ' + ordn(me.N) + ' place: ' + fmt(me.cut) + ' (before: ' + fmt(me.oldCut) + ')' : '') + '</small>'
+          + '<br><small>Calculation: ' + (me.inV.length ? fmt(me.inV.reduce(function(a, v){ return a + v; }, 0)) + ' added to our top ' + me.N : 'nothing added') + (me.outV.length ? ' − ' + fmt(me.outV.reduce(function(a, v){ return a + v; }, 0)) + ' pushed out (' + me.outV.length + ' player' + (me.outV.length === 1 ? '' : 's') + ' of today’s top ' + me.N + ', the weakest ones)' : '') + ' = ' + sgn(me.newS - me.oldS) + '. A new player does not simply add his score: he replaces the weakest of our top ' + me.N + '.</small></div>';
         if(!me.exact) h += '<div class="ld-sim-msg">The list of our top 100 players is not available, so the result is an estimate (each new player replaces the current 100th place). It is exact for one player.</div>';
-      } else h += '<div class="ld-sim-err">State ' + OWN + ' is not in the loaded brackets.</div>';
+      } else h += '<div class="ld-sim-err">' + (res.some(function(r){ return r.noScores; }) ? 'For the top ' + st.pool + ' the list of the best players is needed, and it could not be loaded.' : 'State ' + OWN + ' is not in the loaded brackets.') + '</div>';
       h += '<div class="ld-sim-g" style="margin-top:12px">' + res.map(simTable).join('') + '</div>';
-      var D0 = bs[0].D, hd = '<div class="ld-sh-t">LEADING STATE · transfer simulation</div><div class="ld-sh-s">New players for State ' + OWN + ' (transfer score): ' + vals.map(function(v){ return fmt(v); }).join(', ') + ' · game capture ' + stamp(D0.captured) + '</div>';
+      var D0 = bs[0].D, hd = '<div class="ld-sh-t">LEADING STATE · transfer simulation</div><div class="ld-sh-s">New players for State ' + OWN + ' (transfer score): ' + vals.map(function(v){ return fmt(v); }).join(', ') + ' · pool: top ' + st.pool + ' · game capture ' + stamp(D0.captured) + '</div>';
       out.innerHTML = '<div class="ld-shbar" style="padding:14px 0 0"><span class="sp"></span><button type="button" class="btn" id="ldSimCopy">Copy as picture</button><button type="button" class="btn" id="ldSimSave">Save picture</button></div><div id="ldSimShot" style="padding:12px 14px 10px">' + hd + h + '<div class="ld-sh-f">state646.com · Leading State</div></div>';
     });
   }
-  function simOpen(){ $('ldSim').classList.add('open'); simDraw(); $('ldSimOut').innerHTML = ''; var f = $('ldSimIn').querySelector('input'); if(f) f.focus(); brData('a'); brData('b'); }
+  function simOpen(){ $('ldSimN').textContent = st.pool; $('ldSimN2').textContent = st.pool; $('ldSim').classList.add('open'); simDraw(); $('ldSimOut').innerHTML = ''; var f = $('ldSimIn').querySelector('input'); if(f) f.focus(); brData('a'); brData('b'); }
   function simClose(){ $('ldSim').classList.remove('open'); }
   $('ldSimBtn').addEventListener('click', simOpen);
   $('ldSimClose').addEventListener('click', simClose);
