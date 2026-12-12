@@ -971,6 +971,10 @@
   .ov-r .n{flex:1 1 90px;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
   .ov-r .p{color:var(--text-dim);font-variant-numeric:tabular-nums;flex:none;}
   .ov-f{font-size:11.5px;color:var(--text-dim);}
+  .ov-r{flex-wrap:nowrap;} .ov-r .n{flex:1 1 60px;min-width:50px;} .ov-r .p{min-width:44px;text-align:right;}
+  .ovcs{display:contents;} @media (max-width:640px){ .ov-r{flex-wrap:wrap;row-gap:3px;padding:4px 10px;} .ov-r .n{flex:1 1 0;min-width:0;} .ov-r .p{order:2;} .ovcs{display:flex;order:3;flex:1 0 100%;gap:6px;padding-left:26px;align-items:center;} }
+  .ovc{flex:none;display:inline-flex;align-items:center;justify-content:center;} .ovc .fls{display:inline-flex;}
+  .ovc.c-tr{min-width:40px;justify-content:flex-start;} .ovc.c-tr.wide{min-width:76px;} .ovc.c-rl,.ovc.c-pb{min-width:26px;} .ovc.c-b20{min-width:38px;} .ovc.c-g,.ovc.c-heal{min-width:26px;} .ovc.c-sk{min-width:48px;}
   .tr{font-size:10px;font-weight:700;letter-spacing:.2px;padding:0 4px;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);line-height:15px;white-space:nowrap;}
   .tr.t12c{color:#e11d2e;border-color:#e11d2e;}
   .t12{display:inline-flex;gap:2px;align-items:center;}
@@ -1132,7 +1136,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-11 · p40</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-12 · p41</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
@@ -1481,8 +1485,15 @@
   }
   function overviewDialog(){
     const e = ev(); if(!e) return; const T = ovTeams(), C = ovCols(), rows = OV_TY.filter(ty => T.some(q => teamType(q.t) === ty[0])); const all = T.reduce((s, q) => s + q.m.length, 0); const un = S.entries.filter(x => !x.team_id).length;
+    // fixed columns: every value always sits in the same place, an empty cell means "does not have it"; columns nobody uses are left out
+    const OVC = [['tr', x => trHtml(x.pid)], ['rl', x => x.rl ? '<span class="fl rl" title="Rally leader">RL</span>' : ''], ['pb', x => x.pb ? '<span class="fl pb" title="Powerbooster">PB</span>' : ''],
+      ['b20', x => x.b20 ? '<span class="fl b20" title="Has the 20% buff and will use it">20%</span>' : ''], ['g', x => x.gather ? `<span class="fl g" title="Gatherer (helps with loot)">${BASKET}</span>` : ''],
+      ['heal', x => x.heal ? '<span class="fl heal" title="Auto heal"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M9 2.5h6v6.5h6.5v6H15v6.5H9V15H2.5V9H9z" fill="#e11d2e"/></svg></span>' : ''], ['sk', x => skHtml(x.pid)]];
+    const ovUsed = OVC.filter(c => T.some(q => q.m.some(x => c[1](x)))).map(c => c[0]);
+    const ovMixed = T.some(q => q.m.some(x => trHtml(x.pid).replace(/<[^>]*>/g, '').includes('/')));
+    const ovCells = x => '<span class="ovcs">' + OVC.filter(c => ovUsed.includes(c[0])).map(c => `<span class="ovc c-${c[0]}${c[0] === 'tr' && ovMixed ? ' wide' : ''}">${c[1](x)}</span>`).join('') + '</span>';
     const card = ({t, m}) => `<div class="ov-t"><div class="ov-th"><b>${escapeHtml(t.name)}</b>${t.target ? tagChip(t.target) : ''}<small>${m.length} players · ${fmtM(m.reduce((s, x) => s + pinfo(x).power, 0))}</small></div>${m.map((x, i) => { const p = pinfo(x);
-      return `<div class="ov-r"><i>${i + 1}</i><span class="n">${escapeHtml(p.name)}</span>${trHtml(x.pid)}${flags(x)}<span class="p">${fmtM(p.power)}</span></div>`; }).join('') || '<div class="ov-r"><span class="ov-f">No players</span></div>'}</div>`;
+      return `<div class="ov-r"><i>${i + 1}</i><span class="n">${escapeHtml(p.name)}</span>${ovCells(x)}<span class="p">${fmtM(p.power)}</span></div>`; }).join('') || '<div class="ov-r"><span class="ov-f">No players</span></div>'}</div>`;
     openModal(`<div class="ep-box" style="width:min(1100px,100%)">${mhead('Overview of the teams')}<div class="ep-mb">
       <div class="acts" style="justify-content:flex-start"><button type="button" class="btn" id="ovImg">Copy picture</button><button type="button" class="btn" id="ovTxt">Copy text</button></div>
       <div class="ov" id="ovShot"><div class="ov-h"><b>${escapeHtml(e.name)}${e.starts_on ? ' · ' + escapeHtml(e.starts_on) : ''}</b><span>${slotsOf()} hours from ${e.start_hour}:00 · ${all} players in ${T.length} teams${un ? ' · ' + un + ' not assigned' : ''}</span></div>
