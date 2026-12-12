@@ -1122,6 +1122,7 @@
   .pl-edit{background:none;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);cursor:pointer;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;} .pl-edit:hover{color:var(--text);border-color:var(--text-faint);}
   .pl-pn{display:flex;align-items:center;gap:8px;} .pl-pn img{width:24px;height:24px;border-radius:50%;object-fit:cover;} .pl-pn small{color:var(--text-faint);}
   .pl-hh{display:inline-flex;gap:3px;} .pl-hh i{width:15px;height:15px;border-radius:3px;background:rgba(120,140,190,.16);display:block;} .pl-hh i.on{background:var(--ice);}
+  .pl-gd{font-style:italic;opacity:.85;}
   .pl-tt{color:var(--text-dim);} .pl-tt b{color:var(--text);font-weight:600;} .pl-ts{white-space:nowrap;font-size:12px;} .pl-ts small{display:block;opacity:.75;}
   .pl-tt .top{color:var(--danger);font-weight:800;}
   .pl-modal-f{padding:6px 22px 20px;display:flex;flex-direction:column;gap:12px;}
@@ -1178,7 +1179,7 @@
     <div class="pl-stack" id="plMain">
     <div class="rl-empty">Loading …</div>
   </div>
-  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-12 · pl18</footer>
+  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-12 · pl19</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1702,14 +1703,21 @@
     shown.sort(function(a, b){ var pa = pInfo(a.pid), pb = pInfo(b.pid); return String(pa ? pa.n : a.pid).toLowerCase().localeCompare(String(pb ? pb.n : b.pid).toLowerCase()); });
     return shown;
   }
+  function troopsOf(r){
+    var has = [0, 1, 2].some(function(i){ return (r.fc || [])[i] != null || (r.tier || [])[i] != null; });
+    if(has) return {fc: r.fc || [], tier: r.tier || [], skill: r.skill || [], game: false};
+    var g = gameTroops(r.pid);
+    return g.any ? {fc: g.fc, tier: g.tier, skill: [null, null, null], game: true} : {fc: [], tier: [], skill: r.skill || [], game: false};
+  }
   function poolTable(shown, shot){
     var hs = (curEv() && curEv().heroes) || [], h = '<table class="pl-t"><thead><tr><th>Player</th><th>Hours</th>' + UNITS.map(function(u){ return '<th>' + u + '</th>'; }).join('') + hs.map(function(n){ return '<th class="pl-hth" title="' + esc(n) + '">' + heroImg(n, 26) + (shot ? '<div class="pl-hn">' + esc(n) + '</div>' : '') + '</th>'; }).join('') + '<th>Extras</th>' + (shot ? '' : '<th>Updated</th><th></th>') + '</tr></thead><tbody>';
     shown.forEach(function(r){
       var p = pInfo(r.pid), nm = p ? p.n : 'ID ' + r.pid;
       h += '<tr><td><div class="pl-pn">' + (p ? avatar(r.pid, 24, nm) : '') + '<span>' + esc(nm) + (p && p.a ? ' <small>' + esc(p.a) + '</small>' : '') + '</span></div></td><td><span class="pl-hh" title="' + esc(H().filter(function(_, i){ return r.hours & (1 << i); }).join(', ')) + '">' + H().map(function(_, i){ return '<i class="' + ((r.hours & (1 << i)) ? 'on' : '') + '"></i>'; }).join('') + '</span></td>';
+      var tr = troopsOf(r);
       for(var i = 0; i < 3; i++){
-        var fc = (r.fc || [])[i], t = (r.tier || [])[i], s = (r.skill || [])[i];
-        h += '<td class="pl-tt">' + (fc == null && t == null ? '–' : '<b>' + (fc != null ? 'FC' + fc : '–') + '</b> · ' + (t == null ? '–' : '<span' + (t === 12 && s === 3 ? ' class="top"' : '') + '>T' + t + (s != null ? ' S' + s : '') + '</span>')) + '</td>';
+        var fc = tr.fc[i], t = tr.tier[i], s = tr.skill[i];
+        h += '<td class="pl-tt' + (tr.game ? ' pl-gd' : '') + '"' + (tr.game ? ' title="From the game data (not entered by the player)"' : '') + '>' + (fc == null && t == null ? '–' : '<b>' + (fc != null ? 'FC' + fc : '–') + '</b> · ' + (t == null ? '–' : '<span' + (t === 12 && s === 3 ? ' class="top"' : '') + '>T' + t + (s != null ? ' S' + s : '') + '</span>')) + '</td>';
       }
       hs.forEach(function(n){ var v = (r.stars || {})[n] || 0; h += '<td class="pl-tt pl-hs' + (v >= 5 ? ' top' : '') + '">' + (v ? '<b>' + v + '</b>★' : '–') + '</td>'; });
       h += '<td class="pl-tt">' + ((r.heal || r.boost || r.bb || r.pb || r.gyn) ? [r.heal ? '<span class="pl-ic" title="Auto-Heal (VIP)" aria-label="Auto-Heal (VIP)"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#e5384f" d="M9 2.5h6V9h6.5v6H15v6.5H9V15H2.5V9H9z"/></svg></span>' : '', r.boost ? '<span class="pl-ic pl-em" title="20% Deployment Boost" aria-label="20% Deployment Boost">💪</span>' : '', r.bb ? '<span class="pl-bb" title="Battle Buddy" aria-label="Battle Buddy">🤠</span>' : '', r.pb ? '<span class="pl-ic pl-em" title="Power Booster" aria-label="Power Booster">⚡</span>' : '', r.gyn ? '<span class="pl-gyn" title="GYN preference" aria-label="GYN preference">GYN</span>' : ''].filter(Boolean).join(' ') : '–') + '</td>';
@@ -1789,7 +1797,8 @@
     var lines = [head.map(csvCell).join(';')];
     shown.forEach(function(r){
       var p = pInfo(r.pid), row = [p ? p.n : '', r.pid, p ? p.a || '' : '', H().filter(function(_, i){ return r.hours & (1 << i); }).join(', ')];
-      for(var i = 0; i < 3; i++){ row.push((r.fc || [])[i] == null ? '' : (r.fc || [])[i], (r.tier || [])[i] == null ? '' : 'T' + (r.tier || [])[i], (r.skill || [])[i] == null ? '' : (r.skill || [])[i]); }
+      var tr = troopsOf(r);
+      for(var i = 0; i < 3; i++){ row.push(tr.fc[i] == null ? '' : tr.fc[i], tr.tier[i] == null ? '' : 'T' + tr.tier[i], tr.skill[i] == null ? '' : tr.skill[i]); }
       hs.forEach(function(n){ row.push((r.stars || {})[n] || ''); });
       row.push(r.heal ? 'yes' : '', r.boost ? 'yes' : '', r.bb ? 'yes' : '', r.pb ? 'yes' : '', r.gyn ? 'yes' : '', utc(r.created_at), utc(r.updated_at));
       lines.push(row.map(csvCell).join(';'));
