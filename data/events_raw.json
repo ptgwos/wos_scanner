@@ -1,31 +1,38 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-11",
- "count": 28,
+ "date": "2026-12-12",
+ "count": 29,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Fortress Battles",
-     "category": "Events",
-     "when": "8 Dec 00:00 – 11 Dec 24:00",
-     "begin_ts": 1796688000,
-     "end_ts": 1797033600
-    },
-    {
-     "name": "Hero's Mission",
-     "category": "Events",
-     "when": "9 Dec 00:00 – 11 Dec 24:00",
-     "begin_ts": 1796774400,
-     "end_ts": 1797033600
-    },
-    {
      "name": "State Transfer",
      "category": "Events",
      "when": "6 Dec 00:00 – 12 Dec 24:00",
      "begin_ts": 1796515200,
+     "end_ts": 1797120000
+    },
+    {
+     "name": "Alliance Showdown",
+     "category": "Events",
+     "when": "7 Dec 00:00 – 13 Dec 12:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1797163200
+    },
+    {
+     "name": "Tundra Trade Route",
+     "category": "Events",
+     "when": "7 Dec 00:00 – 13 Dec 04:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1797134400
+    },
+    {
+     "name": "Armament Competition",
+     "category": "Events",
+     "when": "11 Dec 00:00 – 12 Dec 24:00",
+     "begin_ts": 1796947200,
      "end_ts": 1797120000
     },
     {
@@ -36,13 +43,6 @@
      "end_ts": 1797206400
     },
     {
-     "name": "Alliance Showdown",
-     "category": "Events",
-     "when": "7 Dec 00:00 – 13 Dec 12:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1797163200
-    },
-    {
      "name": "Foundry Battle",
      "category": "Events",
      "when": "7 Dec 00:00 – 13 Dec 24:00",
@@ -50,25 +50,11 @@
      "end_ts": 1797206400
     },
     {
-     "name": "Tundra Trade Route",
-     "category": "Events",
-     "when": "7 Dec 00:00 – 13 Dec 04:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1797134400
-    },
-    {
      "name": "Winter Siege",
      "category": "Events",
      "when": "7 Dec 00:00 – 13 Dec 24:00",
      "begin_ts": 1796601600,
      "end_ts": 1797206400
-    },
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "11 Dec 00:00 – 12 Dec 24:00",
-     "begin_ts": 1796947200,
-     "end_ts": 1797120000
     },
     {
      "name": "Officer Project",
@@ -139,6 +125,13 @@
    "name": "Deals",
    "events": [
     {
+     "name": "Mia's Fortune Hut",
+     "category": "Deals",
+     "when": "11 Dec 00:00 – 12 Dec 24:00",
+     "begin_ts": 1796947200,
+     "end_ts": 1797120000
+    },
+    {
      "name": "Hero Rally",
      "category": "Deals",
      "when": "7 Dec 00:00 – 20 Dec 24:00",
@@ -153,18 +146,30 @@
      "end_ts": 1799020800
     },
     {
-     "name": "Mia's Fortune Hut",
-     "category": "Deals",
-     "when": "11 Dec 00:00 – 12 Dec 24:00",
-     "begin_ts": 1796947200,
-     "end_ts": 1797120000
-    },
-    {
      "name": "Hall of Heroes",
      "category": "Deals",
      "when": "13 Dec 00:00 – 15 Dec 24:00",
      "begin_ts": 1797120000,
      "end_ts": 1797379200
+    },
+    {
+     "name": "Shining City Pack",
+     "category": "Deals",
+     "when": "16 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797379200,
+     "end_ts": 1797811200
+    }
+   ]
+  },
+  {
+   "name": "Dreamscape Memory",
+   "events": [
+    {
+     "name": "Dreamscape Memory",
+     "category": "Dreamscape Memory",
+     "when": "16 Dec 00:00 – 18 Dec 24:00",
+     "begin_ts": 1797379200,
+     "end_ts": 1797638400
     }
    ]
   },
@@ -216,6 +221,13 @@
      "category": "Frostdragon Tyrant",
      "when": "14 Dec 00:00 – 19 Dec 24:00",
      "begin_ts": 1797206400,
+     "end_ts": 1797724800
+    },
+    {
+     "name": "Champions' Eve",
+     "category": "Frostdragon Tyrant",
+     "when": "16 Dec 00:00 – 19 Dec 24:00",
+     "begin_ts": 1797379200,
      "end_ts": 1797724800
     }
    ]

@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-11",
- "fetched_at": "2026-12-11T15:23:27Z",
- "count": 28,
+ "api_date": "2026-12-12",
+ "fetched_at": "2026-12-12T14:54:51Z",
+ "count": 29,
  "events": [
   {
    "name": "State Transfer",
@@ -75,24 +75,6 @@
    "end": "2026-12-14T00:00:00Z",
    "begin_ts": 1796601600,
    "end_ts": 1797206400
-  },
-  {
-   "name": "Fortress Battles",
-   "category": "Events",
-   "when": "8 Dec 00:00 – 11 Dec 24:00",
-   "begin": "2026-12-08T00:00:00Z",
-   "end": "2026-12-12T00:00:00Z",
-   "begin_ts": 1796688000,
-   "end_ts": 1797033600
-  },
-  {
-   "name": "Hero's Mission",
-   "category": "Events",
-   "when": "9 Dec 00:00 – 11 Dec 24:00",
-   "begin": "2026-12-09T00:00:00Z",
-   "end": "2026-12-12T00:00:00Z",
-   "begin_ts": 1796774400,
-   "end_ts": 1797033600
   },
   {
    "name": "Treasure Hunter",
@@ -255,6 +237,33 @@
    "end": "2026-12-18T00:00:00Z",
    "begin_ts": 1797292800,
    "end_ts": 1797552000
+  },
+  {
+   "name": "Champions' Eve",
+   "category": "Frostdragon Tyrant",
+   "when": "16 Dec 00:00 – 19 Dec 24:00",
+   "begin": "2026-12-16T00:00:00Z",
+   "end": "2026-12-20T00:00:00Z",
+   "begin_ts": 1797379200,
+   "end_ts": 1797724800
+  },
+  {
+   "name": "Dreamscape Memory",
+   "category": "Dreamscape Memory",
+   "when": "16 Dec 00:00 – 18 Dec 24:00",
+   "begin": "2026-12-16T00:00:00Z",
+   "end": "2026-12-19T00:00:00Z",
+   "begin_ts": 1797379200,
+   "end_ts": 1797638400
+  },
+  {
+   "name": "Shining City Pack",
+   "category": "Deals",
+   "when": "16 Dec 00:00 – 20 Dec 24:00",
+   "begin": "2026-12-16T00:00:00Z",
+   "end": "2026-12-21T00:00:00Z",
+   "begin_ts": 1797379200,
+   "end_ts": 1797811200
   }
  ]
 }
