@@ -1179,7 +1179,7 @@
     <div class="pl-stack" id="plMain">
     <div class="rl-empty">Loading …</div>
   </div>
-  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-13 · pl20</footer>
+  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-13 · pl21</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1258,6 +1258,16 @@
     if(fn === 'pool_event_heroes'){ if(!u || !(u.rallyplan || isAdm)) throw new Error('Not allowed (no Rally Planner permission).'); var hv = (a.p_heroes || []).filter(function(x, i, ar){ return x && ar.indexOf(x) === i; }); if(hv.length > 8) throw new Error('Please choose up to 8 heroes.'); var he = d.events.filter(function(x){ return x.id === a.p_id; })[0]; if(!he) throw new Error('This event does not exist (any more).'); he.heroes = hv; msave(d); return null; }
     if(fn === 'pool_event_delete'){ if(!u || u.role !== 'super') throw new Error('Not allowed (super admin only).'); d.events = d.events.filter(function(x){ return x.id !== a.p_id; }); delete d.entries[a.p_id]; msave(d); return null; }
     if(fn === 'pool_get'){ chk(); var en = ent(a.p_event)[a.p_pid]; var pr = d.profiles[a.p_pid]; if(en) return Object.assign({profile: false}, en, pr ? {stars: pr.stars || en.stars || {}, fc: pr.fc, tier: pr.tier, skill: pr.skill} : {});  return pr ? Object.assign({hours: 0, profile: true}, pr, {heal: false, boost: false, bb: false, pb: false, gyn: false}) : null; }
+    if(fn === 'pool_profile_get'){ var pq = d.profiles[a.p_pid], eq = null; Object.keys(d.entries).forEach(function(k){ if(d.entries[k][a.p_pid]) eq = d.entries[k][a.p_pid]; }); if(!pq && !eq) return null; var sq = pq || eq; return {fc: sq.fc, tier: sq.tier, skill: sq.skill, heal: !!sq.heal, boost: !!sq.boost, bb: !!sq.bb, stars: sq.stars || {}}; }
+    if(fn === 'pool_profile_save'){
+      if(!/^[0-9]{3,12}$/.test(a.p_pid || '')) throw new Error('Please choose a player.');
+      for(var j = 0; j < 3; j++){ if(a.p_skill[j] != null && a.p_tier[j] !== 12) throw new Error('A T12 skill level needs T12.'); }
+      var hh2 = []; d.events.forEach(function(x){ if(x.open) (x.heroes || []).forEach(function(n){ if(hh2.indexOf(n) < 0) hh2.push(n); }); });
+      var old2 = d.profiles[a.p_pid] || {}, st2 = Object.assign({}, old2.stars || {}); hh2.forEach(function(n){ delete st2[n]; }); Object.keys(a.p_stars || {}).forEach(function(k){ if(hh2.indexOf(k) >= 0 && a.p_stars[k] >= 1 && a.p_stars[k] <= 5) st2[k] = a.p_stars[k]; });
+      d.profiles[a.p_pid] = {stars: st2, fc: a.p_fc, tier: a.p_tier, skill: a.p_skill, heal: !!a.p_heal, boost: !!a.p_boost, bb: !!a.p_bb};
+      var cnt = 0; d.events.forEach(function(x){ var en2 = (d.entries[x.id] || {})[a.p_pid]; if(x.open && en2){ Object.assign(en2, {fc: a.p_fc, tier: a.p_tier, skill: a.p_skill, heal: !!a.p_heal, boost: !!a.p_boost, bb: !!a.p_bb, updated_at: new Date().toISOString()}); cnt++; } });
+      msave(d); return cnt;
+    }
     if(fn === 'pool_save'){
       var ev = chk(); if(!ev.open) throw new Error('Sign-up for this event is closed.');
       if(!/^[0-9]{3,12}$/.test(a.p_pid || '')) throw new Error('Please choose a player.');
@@ -1336,8 +1346,12 @@
       '<div class="panel pl-card" id="plPool" hidden></div>';
     $('plMain').innerHTML = h;
   }
+  function openHeroes(){
+    var out = []; S.events.forEach(function(x){ if(x.open) (x.heroes || []).forEach(function(n){ if(out.indexOf(n) < 0) out.push(n); }); }); return out;
+  }
   function renderEvent(){
     var el = $('plEv'), e = curEv(), h = '';
+    if(S.prof){ S.profHeroes = openHeroes(); el.innerHTML = '<div class="pl-evt">My profile<small>Keep your troops and hero levels up to date – no event sign-up needed.</small></div>'; return; }
     if(!S.events.length){
       h = '<div class="pl-evt">No event yet<small>An admin has to create an event first. Please come back later.</small></div>';
     } else {
@@ -1356,9 +1370,10 @@
   }
 
   function renderForm(){
-    var el = $('plForm'), e = curEv();
-    if(!e){ el.hidden = true; return; } el.hidden = false;
-    var closed = !e.open;
+    var el = $('plForm'), e = curEv() || {}, hs;
+    if(!e.id && !S.prof){ el.hidden = true; return; } el.hidden = false;
+    hs = S.prof ? S.profHeroes : (e.heroes || []);
+    var closed = !S.prof && !e.open;
     var tags = S.tags.map(function(t){ return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
     var h = (closed ? '<div class="pl-closed">Sign-up for this event is closed. You can still look at your entry, but not change it.</div>' : '') +
       '<fieldset class="pl-fs" id="plFs"' + (closed ? ' disabled' : '') + '>' +
@@ -1368,12 +1383,13 @@
       '<div class="pl-two"><select id="plAl" class="pl-sel" aria-label="Alliance"><option value="">Alliance …</option>' + tags + '</select><select id="plPl" class="pl-sel" aria-label="Player" disabled><option value="">Player …</option></select></div>' +
       '<div class="pl-who" id="plWho" hidden></div>' +
       '<div id="plRest" style="margin-top:22px">' +
-      '<h2><i>2</i>When can you join? (UTC)</h2>' +
-      '<div class="pl-hours">' + H().map(function(t, i){ return '<label class="pl-chip"><input type="checkbox" data-h="' + i + '"><span>' + t + '</span></label>'; }).join('') + (kindOf(curEv()) === 'tal' ? '' : '<label class="pl-chip all"><input type="checkbox" id="plAll"><span>Whole time</span></label>') + '</div>' +
-      ((e.heroes || []).length ? '<h2 style="margin-top:22px"><i>3</i>Your heroes</h2><p class="pl-note">Tap the stars to show the level of each hero. Tap the highest star again to lower it. Leave it empty if you do not have the hero.</p><div class="pl-heroes">' + e.heroes.map(function(n){
+      (S.prof ? '<p class="pl-note" style="margin-top:0">Here you can update your troops, T12 skills, extras and hero levels without signing up for an event. Your sign-ups for events that are still open are updated as well (your hours stay as they are).</p>' : '') +
+      (S.prof ? '' : '<h2><i>2</i>When can you join? (UTC)</h2>' +
+      '<div class="pl-hours">' + H().map(function(t, i){ return '<label class="pl-chip"><input type="checkbox" data-h="' + i + '"><span>' + t + '</span></label>'; }).join('') + (kindOf(curEv()) === 'tal' ? '' : '<label class="pl-chip all"><input type="checkbox" id="plAll"><span>Whole time</span></label>') + '</div>') +
+      (hs.length ? '<h2 style="margin-top:22px"><i>' + (S.prof ? 2 : 3) + '</i>Your heroes</h2><p class="pl-note">Tap the stars to show the level of each hero. Tap the highest star again to lower it. Leave it empty if you do not have the hero.</p><div class="pl-heroes">' + hs.map(function(n){
         return '<div class="pl-hero"><div class="pl-hp">' + heroImg(n, 64) + '</div><b>' + esc(n) + '</b><div class="pl-stars" role="group" aria-label="Stars of ' + esc(n) + '">' + [1, 2, 3, 4, 5].map(function(k){ return '<button type="button" class="pl-star" data-hs="' + esc(n) + '" data-n="' + k + '" aria-label="' + k + ' star' + (k > 1 ? 's' : '') + '"><img src="' + STAR_E + '" alt="" class="e"><img src="' + STAR_F + '" alt="" class="f"></button>'; }).join('') + '</div></div>';
       }).join('') + '</div>' : '') +
-      '<h2 style="margin-top:22px"><i>' + ((e.heroes || []).length ? 4 : 3) + '</i>Your troops</h2>' +
+      '<h2 style="margin-top:22px"><i>' + (hs.length ? (S.prof ? 3 : 4) : (S.prof ? 2 : 3)) + '</i>Your troops</h2>' +
       '<p class="pl-note">Optional, but it helps the planners a lot. Choose the tier and T12 skill level only for the troops you really have.</p>' +
       UNITS.map(function(u, i){
         return '<div class="pl-unit"><h3>' + u + '</h3><div class="pl-grid">' +
@@ -1383,7 +1399,8 @@
           '</div></div>';
       }).join('') +
       '<div class="pl-extras"><label class="pl-chip"><input type="checkbox" id="plHeal"><span>Auto-Heal (VIP)</span></label><label class="pl-chip"><input type="checkbox" id="plBoost"><span>20% Deployment Boost</span></label><label class="pl-chip"><input type="checkbox" id="plBb"><span>Battle Buddy <span aria-hidden="true">🤠</span></span></label><label class="pl-chip" id="plPbWrap" hidden><input type="checkbox" id="plPb"><span>Power Booster <span aria-hidden="true">⚡</span></span></label><label class="pl-chip" id="plGynWrap" hidden><input type="checkbox" id="plGyn"><span>GYN preference</span></label></div>' +
-      '<div class="pl-actions" style="margin-top:20px"><button type="button" class="btn grow" id="plSave">Save</button><button type="button" class="btn btn-secondary" id="plRem" hidden>Remove my entry</button></div>' +
+      '<div class="pl-actions" style="margin-top:20px"><button type="button" class="btn grow" id="plSave">' + (S.prof ? 'Save profile' : 'Save') + '</button><button type="button" class="btn btn-secondary" id="plRem" hidden>Remove my entry</button></div>' +
+      (S.prof ? '<p class="pl-note" style="margin-top:14px"><a href="' + esc(location.pathname) + '">Sign up for an event instead</a></p>' : '<p class="pl-note" style="margin-top:14px">Only your troops, skills or extras changed? <a href="?profile">Update your profile without signing up</a>.</p>') +
       '<div class="pl-stat" id="plStat" role="status"></div>' +
       '</div></fieldset>';
     el.innerHTML = h;
@@ -1429,12 +1446,12 @@
     for(var i = 0; i < 3; i++){
       var f = $('plFc' + i); if(f) f.value = S.fc[i] == null ? '' : S.fc[i];
       [11, 12].forEach(function(t){ var c = fs.querySelector('input[data-t="' + i + ':' + t + '"]'); if(c) c.checked = S.tier[i] === t; });
-      var sk = $('plSk' + i); if(sk){ sk.disabled = S.tier[i] !== 12 || !curEv() || !curEv().open; if(S.tier[i] !== 12) S.skill[i] = null; sk.value = S.skill[i] == null ? '' : S.skill[i]; }
+      var sk = $('plSk' + i); if(sk){ sk.disabled = S.tier[i] !== 12 || (!S.prof && (!curEv() || !curEv().open)); if(S.tier[i] !== 12) S.skill[i] = null; sk.value = S.skill[i] == null ? '' : S.skill[i]; }
     }
     var hl = $('plHeal'); if(hl) hl.checked = !!S.heal; var bo = $('plBoost'); if(bo) bo.checked = !!S.boost; var bb = $('plBb'); if(bb) bb.checked = !!S.bb;
-    var pw = $('plPbWrap'), fdt = kindOf(curEv()) === 'fdt'; if(!fdt) S.pb = false; if(pw) pw.hidden = !fdt; var pbx = $('plPb'); if(pbx) pbx.checked = !!S.pb; if(!fdt) S.gyn = false; var gw = $('plGynWrap'); if(gw) gw.hidden = !fdt; var gx = $('plGyn'); if(gx) gx.checked = !!S.gyn;
+    var pw = $('plPbWrap'), fdt = !S.prof && kindOf(curEv()) === 'fdt'; if(!fdt) S.pb = false; if(pw) pw.hidden = !fdt; var pbx = $('plPb'); if(pbx) pbx.checked = !!S.pb; if(!fdt) S.gyn = false; var gw = $('plGynWrap'); if(gw) gw.hidden = !fdt; var gx = $('plGyn'); if(gx) gx.checked = !!S.gyn;
     [].forEach.call(fs.querySelectorAll('button.pl-star'), function(b){ b.classList.toggle('on', +b.getAttribute('data-n') <= ((S.stars || {})[b.getAttribute('data-hs')] || 0)); });
-    var rem = $('plRem'); if(rem) rem.hidden = !S.have || !(curEv() && curEv().open);
+    var rem = $('plRem'); if(rem) rem.hidden = S.prof || !S.have || !(curEv() && curEv().open);
   }
   function resetFields(){ S.hours = 0; S.fc = [null, null, null]; S.tier = [null, null, null]; S.skill = [null, null, null]; S.heal = false; S.boost = false; S.bb = false; S.pb = false; S.gyn = false; S.stars = {}; }
   function bindForm(){
@@ -1486,7 +1503,21 @@
     });
     out.at = o.c || 0; return out;
   }
+  function loadProfile(){
+    var tok = ++S.loadTok;
+    if(!pInfo(S.pid)){ S.have = false; resetFields(); syncFields(); syncPlayerUi(); stat(''); return; }
+    rpc('pool_profile_get', {p_pid: S.pid}).then(function(r){
+      if(tok !== S.loadTok) return;
+      resetFields(); S.have = false;
+      if(r){ S.fc = (r.fc || []).concat([null, null, null]).slice(0, 3); S.tier = (r.tier || []).concat([null, null, null]).slice(0, 3); S.skill = (r.skill || []).concat([null, null, null]).slice(0, 3); S.stars = r.stars && typeof r.stars === 'object' ? JSON.parse(JSON.stringify(r.stars)) : {}; S.heal = !!r.heal; S.boost = !!r.boost; S.bb = !!r.bb; }
+      var gt = gameTroops(S.pid), was = S.fc.concat(S.tier).join();    // FC level and tier always come from the game data
+      if(gt.any){ for(var i = 0; i < 3; i++){ if(gt.fc[i] != null) S.fc[i] = gt.fc[i]; if(gt.tier[i] != null){ if(S.tier[i] !== gt.tier[i]) S.skill[i] = null; S.tier[i] = gt.tier[i]; } } }
+      syncFields(); syncPlayerUi();
+      stat(!r ? (gt.any ? 'FC level and tier were filled in from the game data. Please add your T12 skill levels and extras.' : 'No profile yet. Fill in what applies and save.') : 'Your profile was loaded' + (gt.any && S.fc.concat(S.tier).join() !== was ? ' (FC level and tier refreshed from the game data)' : '') + '. Change what you like and save again.');
+    }).catch(function(err){ if(tok === S.loadTok) stat('Could not load your profile: ' + err.message, 'err'); });
+  }
   function loadEntry(){
+    if(S.prof){ loadProfile(); return; }
     var tok = ++S.loadTok, e = curEv();
     if(!e || !pInfo(S.pid)){ S.have = false; resetFields(); syncFields(); syncPlayerUi(); return; }
     rpc('pool_get', {p_event: e.id, p_pid: S.pid}).then(function(r){
@@ -1501,7 +1532,17 @@
       stat(!r ? '' : r.profile ? 'Welcome back! Your current troop data and hero levels were loaded. Please check them and update what changed. Then tick your hours for this event and Auto-Heal / 20% Boost / Battle Buddy'+(kindOf(curEv()) === 'fdt' ? ' / Power Booster / GYN preference' : '')+' if they apply – these are not carried over.' : 'Your saved entry was loaded. Change what you like and save again.');
     }).catch(function(err){ if(tok === S.loadTok) stat('Could not load your entry: ' + err.message, 'err'); });
   }
+  function saveProfile(){
+    if(!pInfo(S.pid)){ stat('Please enter your player ID or choose your name first.', 'err'); toast('Please choose a player first.'); return; }
+    var b = $('plSave'); b.disabled = true; stat('Saving …');
+    rpc('pool_profile_save', {p_pid: S.pid, p_fc: S.fc, p_tier: S.tier, p_skill: S.skill, p_heal: S.heal, p_boost: S.boost, p_bb: S.bb, p_stars: S.stars}).then(function(n){
+      var nm = (pInfo(S.pid) || {}).n || S.pid, d = new Date(); b.disabled = false; n = n | 0;
+      clearForm();
+      stat('Profile saved for ' + nm + ' at ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + (n ? '. Your sign-up' + (n > 1 ? 's' : '') + ' for ' + n + ' open event' + (n > 1 ? 's were' : ' was') + ' updated too.' : '. You are not signed up for an open event yet.') + ' Thank you!', 'ok'); toast('Profile saved. Thank you!', true);
+    }).catch(function(err){ b.disabled = false; stat(err.message, 'err'); toast(err.message); });
+  }
   function save(){
+    if(S.prof){ saveProfile(); return; }
     var e = curEv(); if(!e) return;
     if(!pInfo(S.pid)){ stat('Please enter your player ID or choose your name first.', 'err'); toast('Please choose a player first.'); return; }
     var pbOn = !!S.pb && kindOf(e) === 'fdt', gynOn = !!S.gyn && kindOf(e) === 'fdt';
@@ -1822,6 +1863,8 @@
   /* ---------- start ---------- */
   function init(){
     skeleton();
+    S.prof = /[?&]profile(=|&|$)/.test(location.search); S.profHeroes = [];
+    if(S.prof){ $('plPool').hidden = true; try{ document.title = 'My profile – Rally Pool'; }catch(x){} }
     try{ S.want = new URLSearchParams(location.search).get('event') || null; }catch(x){ S.want = null; }
     S.code = lsGet('ep_code') || '';
     var pPlayers = fetch('data/players.json', {cache: 'no-cache'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
@@ -1832,7 +1875,7 @@
     var pMe = S.code ? rpc('sa_me', {p_code: S.code}).then(function(r){ S.me = r || null; }).catch(function(){ S.me = null; }) : Promise.resolve();
     Promise.all([pPlayers, pMe, pTr]).then(function(){ return refreshEvents(false); }).then(function(){
       renderForm();
-      loadEntry(); loadPool();
+      loadEntry(); if(!S.prof) loadPool();
     }).catch(function(err){ $('plMain').innerHTML = '<div class="panel"><div class="rl-empty">Could not load the page: ' + esc(err.message) + '. Please reload.</div></div>'; });
   }
   init();
