@@ -1,40 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-12",
- "count": 29,
+ "date": "2026-12-13",
+ "count": 27,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "State Transfer",
-     "category": "Events",
-     "when": "6 Dec 00:00 – 12 Dec 24:00",
-     "begin_ts": 1796515200,
-     "end_ts": 1797120000
-    },
-    {
-     "name": "Alliance Showdown",
-     "category": "Events",
-     "when": "7 Dec 00:00 – 13 Dec 12:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1797163200
-    },
-    {
-     "name": "Tundra Trade Route",
-     "category": "Events",
-     "when": "7 Dec 00:00 – 13 Dec 04:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1797134400
-    },
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "11 Dec 00:00 – 12 Dec 24:00",
-     "begin_ts": 1796947200,
-     "end_ts": 1797120000
-    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -118,19 +90,26 @@
      "when": "15 Dec 00:00 – 17 Dec 24:00",
      "begin_ts": 1797292800,
      "end_ts": 1797552000
+    },
+    {
+     "name": "Alliance Showdown",
+     "category": "Events",
+     "when": "7 Dec 00:00 – 13 Dec 12:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1797163200
+    },
+    {
+     "name": "Tundra Trade Route",
+     "category": "Events",
+     "when": "7 Dec 00:00 – 13 Dec 04:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1797134400
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Mia's Fortune Hut",
-     "category": "Deals",
-     "when": "11 Dec 00:00 – 12 Dec 24:00",
-     "begin_ts": 1796947200,
-     "end_ts": 1797120000
-    },
     {
      "name": "Hero Rally",
      "category": "Deals",
@@ -151,6 +130,13 @@
      "when": "13 Dec 00:00 – 15 Dec 24:00",
      "begin_ts": 1797120000,
      "end_ts": 1797379200
+    },
+    {
+     "name": "Journey of Light",
+     "category": "Deals",
+     "when": "14 Dec 00:00 – 18 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797638400
     },
     {
      "name": "Shining City Pack",
