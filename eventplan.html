@@ -971,7 +971,7 @@
   .ov-r .n{flex:1 1 90px;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
   .ov-r .p{color:var(--text-dim);font-variant-numeric:tabular-nums;flex:none;}
   .ov-f{font-size:11.5px;color:var(--text-dim);}
-  .ov-r{flex-wrap:nowrap;} .ov-r .n{flex:1 1 60px;min-width:50px;} .ov-r .p{min-width:44px;text-align:right;}
+  .ov-r{flex-wrap:nowrap;} .ov-r .n{flex:1 1 60px;min-width:50px;} .ov-r .p{min-width:64px;text-align:right;white-space:nowrap;}
   .ovcs{display:contents;} @media (max-width:640px){ .ov-r{flex-wrap:wrap;row-gap:3px;padding:4px 10px;} .ov-r .n{flex:1 1 0;min-width:0;} .ov-r .p{order:2;} .ovcs{display:flex;order:3;flex:1 0 100%;gap:6px;padding-left:26px;align-items:center;} }
   .ovc{flex:none;display:inline-flex;align-items:center;justify-content:center;} .ovc .fls{display:inline-flex;}
   .ovc.c-tr{min-width:40px;justify-content:flex-start;} .ovc.c-tr.wide{min-width:76px;} .ovc.c-rl,.ovc.c-pb{min-width:26px;} .ovc.c-b20{min-width:38px;} .ovc.c-g,.ovc.c-heal{min-width:26px;} .ovc.c-sk{min-width:48px;}
@@ -1136,7 +1136,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-13 · p42</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-13 · p44</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
@@ -1419,8 +1419,10 @@
         const lab = k === n ? '<span class="d-only">whole time</span><span class="m-only">whole</span>' : (k === 0 ? '<span class="d-only">no hour set</span><span class="m-only">none</span>' : `<span class="d-only">${k} hour${k === 1 ? '' : 's'}</span><span class="m-only">${k}h</span>`);
         dur += `<span class="l${c.all ? '' : ' z'}">${lab}</span><span class="b">${seg(c)}</span><span class="v${c.all ? '' : ' z'}">${c.all}/${MAXP}</span>`;
       }
+      const px = {main: 0, sub: 0, boost: 0, other: 0, all: 0}; m.filter(x => x.pb).forEach(x => { px[teamType(teamById(x.team_id))]++; px.all++; });
+      dur += `<span class="dg"></span><span class="l${px.all ? '' : ' z'}" style="grid-column:1"><span class="fl pb">PB</span><span class="d-only"> powerbooster</span></span><span class="b">${seg(px)}</span><span class="v${px.all ? '' : ' z'}">${px.all}/${MAXP}</span>`;
       const gx = {main: 0, sub: 0, boost: 0, other: 0, all: 0}; m.filter(x => x.gather).forEach(x => { gx[teamType(teamById(x.team_id))]++; gx.all++; });
-      dur += `<span class="dg"></span><span class="l${gx.all ? '' : ' z'}" style="grid-column:1"><span class="gl">${BASKET}</span><span class="d-only"> gatherers</span><span class="m-only"> G</span></span><span class="b">${seg(gx)}</span><span class="v${gx.all ? '' : ' z'}">${gx.all}/${MAXP}</span>`;
+      dur += `<span class="l${gx.all ? '' : ' z'}" style="grid-column:1"><span class="gl">${BASKET}</span><span class="d-only"> gatherers</span><span class="m-only"> G</span></span><span class="b">${seg(gx)}</span><span class="v${gx.all ? '' : ' z'}">${gx.all}/${MAXP}</span>`;
       const hx = {main: 0, sub: 0, boost: 0, other: 0, all: 0}; m.filter(x => x.heal).forEach(x => { hx[teamType(teamById(x.team_id))]++; hx.all++; });
       dur += `<span class="l${hx.all ? '' : ' z'}" style="grid-column:1"><span class="gl hl">${HEAL_SVG}</span><span class="d-only"> auto heal</span><span class="m-only"> H</span></span><span class="b">${seg(hx)}</span><span class="v${hx.all ? '' : ' z'}">${hx.all}/${MAXP}</span>`;
       const used = TY.filter(ty => m.some(x => teamType(teamById(x.team_id)) === ty));
