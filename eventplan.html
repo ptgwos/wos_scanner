@@ -1136,7 +1136,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-12 · p41</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-13 · p42</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
@@ -1302,6 +1302,7 @@
   const SKN = ['Infantry', 'Lancer', 'Marksman'];
   function skHtml(pid){
     const a = S.sk && S.sk[String(pid)]; if(!Array.isArray(a) || !a.some(v => v != null)) return '';
+    const tt = S.tr && S.tr[String(pid)]; if(Array.isArray(tt) && tt.some(v => v != null) && !tt.includes(12)) return '';   // no T12 (any more): no skill circles
     return `<span class="t12" title="T12 skill level: ${SKN.map((n, i) => n + ' ' + (a[i] == null ? '-' : a[i])).join(', ')}">${[0, 1, 2].map(i => a[i] == null ? '<b class="n">-</b>' : `<b>${a[i]}</b>`).join('')}</span>`;
   }
   // troop tiers (Infantry/Lancer/Marksman) from the Rally Pool profile; an unspecified type in a partly filled profile counts as T10
@@ -1573,6 +1574,9 @@
     if(S.code && api){ try { m = (await api.rpc('pool_skills', {p_code: S.code})) || {}; } catch(e) { m = {}; } }
     let t = {};
     if(S.code && api){ try { t = (await api.rpc('pool_troops', {p_code: S.code})) || {}; } catch(e) { t = {}; } }
+    // the troop tiers of the game data (data/troops.json, updated daily) replace the tiers saved in the pool; the pool values stay as the fallback
+    if(S.code){ try { const r = await fetch('data/troops.json', {cache: 'no-cache'}); const j = r.ok ? await r.json() : null; const g = (j && j.players) || {};
+      Object.keys(g).forEach(pid => { const o = g[pid]; if(!o || !o.t) return; const a = ['infantry', 'lancer', 'marksman'].map(k => { const x = o.t[k]; return x && (x[0] === 11 || x[0] === 12) ? x[0] : null; }); if(a.some(v => v != null)) t[pid] = a; }); } catch(e) {} }
     if(JSON.stringify(m) !== JSON.stringify(S.sk || {}) || JSON.stringify(t) !== JSON.stringify(S.tr || {})){ S.sk = m; S.tr = t; try { last = ''; render(); } catch(e) {} }
   }
   function setLogin(res, code){

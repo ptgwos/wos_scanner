@@ -1179,7 +1179,7 @@
     <div class="pl-stack" id="plMain">
     <div class="rl-empty">Loading …</div>
   </div>
-  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-12 · pl19</footer>
+  <footer id="foot">State 646 · Rally Pool — data: Supabase · build 2026-12-13 · pl20</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1493,9 +1493,10 @@
       if(tok !== S.loadTok) return;
       resetFields(); S.have = !!r && !r.profile;
       if(r){ S.hours = r.profile ? 0 : r.hours | 0; S.fc = (r.fc || []).concat([null, null, null]).slice(0, 3); S.tier = (r.tier || []).concat([null, null, null]).slice(0, 3); S.skill = (r.skill || []).concat([null, null, null]).slice(0, 3); S.stars = r.stars && typeof r.stars === 'object' ? JSON.parse(JSON.stringify(r.stars)) : {}; S.heal = !!r.heal; S.boost = !!r.boost; S.bb = !!r.bb; S.pb = !!r.pb && kindOf(curEv()) === 'fdt'; S.gyn = !!r.gyn && kindOf(curEv()) === 'fdt'; }
-      var gt = (!S.have) ? gameTroops(S.pid) : null, filled = false;   // a saved entry of this event is never overwritten
-      if(gt && gt.any){ for(var i = 0; i < 3; i++){ if(gt.fc[i] != null) S.fc[i] = gt.fc[i]; if(gt.tier[i] != null){ if(S.tier[i] !== gt.tier[i]) S.skill[i] = null; S.tier[i] = gt.tier[i]; } } filled = true; }
+      var gt = gameTroops(S.pid), filled = false, was = S.fc.concat(S.tier).join();   // FC level and tier are always refreshed from the game data
+      if(gt.any){ for(var i = 0; i < 3; i++){ if(gt.fc[i] != null) S.fc[i] = gt.fc[i]; if(gt.tier[i] != null){ if(S.tier[i] !== gt.tier[i]) S.skill[i] = null; S.tier[i] = gt.tier[i]; } } filled = !S.have || S.fc.concat(S.tier).join() !== was; }
       syncFields(); syncPlayerUi();
+      if(filled && S.have){ stat('Your saved entry was loaded. FC level and tier were refreshed from the game data (checked ' + new Date(gt.at * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '). Please check them and save again.'); return; }
       if(filled){ stat('FC level and tier were pre-filled from the game data (checked ' + new Date(gt.at * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '). Please check them' + (S.tier.indexOf(12) >= 0 ? ' and add your T12 skill levels.' : '.') + ' Then tick your hours for this event.'); return; }
       stat(!r ? '' : r.profile ? 'Welcome back! Your current troop data and hero levels were loaded. Please check them and update what changed. Then tick your hours for this event and Auto-Heal / 20% Boost / Battle Buddy'+(kindOf(curEv()) === 'fdt' ? ' / Power Booster / GYN preference' : '')+' if they apply – these are not carried over.' : 'Your saved entry was loaded. Change what you like and save again.');
     }).catch(function(err){ if(tok === S.loadTok) stat('Could not load your entry: ' + err.message, 'err'); });
@@ -1703,11 +1704,15 @@
     shown.sort(function(a, b){ var pa = pInfo(a.pid), pb = pInfo(b.pid); return String(pa ? pa.n : a.pid).toLowerCase().localeCompare(String(pb ? pb.n : b.pid).toLowerCase()); });
     return shown;
   }
+  /* FC level and tier always come from the game data when it has them (updated daily); the saved values are the fallback. A T12 skill level is only shown while the tier is T12. */
   function troopsOf(r){
-    var has = [0, 1, 2].some(function(i){ return (r.fc || [])[i] != null || (r.tier || [])[i] != null; });
-    if(has) return {fc: r.fc || [], tier: r.tier || [], skill: r.skill || [], game: false};
-    var g = gameTroops(r.pid);
-    return g.any ? {fc: g.fc, tier: g.tier, skill: [null, null, null], game: true} : {fc: [], tier: [], skill: r.skill || [], game: false};
+    var g = gameTroops(r.pid), nn = function(v){ return v == null ? null : v; }, fc = [], ti = [], sk = [], ch = false;
+    for(var i = 0; i < 3; i++){
+      fc[i] = g.fc[i] != null ? g.fc[i] : nn((r.fc || [])[i]); ti[i] = g.tier[i] != null ? g.tier[i] : nn((r.tier || [])[i]);
+      sk[i] = ti[i] === 12 ? nn((r.skill || [])[i]) : null;
+      if(fc[i] !== nn((r.fc || [])[i]) || ti[i] !== nn((r.tier || [])[i])) ch = true;
+    }
+    return {fc: fc, tier: ti, skill: sk, game: ch};
   }
   function poolTable(shown, shot){
     var hs = (curEv() && curEv().heroes) || [], h = '<table class="pl-t"><thead><tr><th>Player</th><th>Hours</th>' + UNITS.map(function(u){ return '<th>' + u + '</th>'; }).join('') + hs.map(function(n){ return '<th class="pl-hth" title="' + esc(n) + '">' + heroImg(n, 26) + (shot ? '<div class="pl-hn">' + esc(n) + '</div>' : '') + '</th>'; }).join('') + '<th>Extras</th>' + (shot ? '' : '<th>Updated</th><th></th>') + '</tr></thead><tbody>';
@@ -1717,7 +1722,7 @@
       var tr = troopsOf(r);
       for(var i = 0; i < 3; i++){
         var fc = tr.fc[i], t = tr.tier[i], s = tr.skill[i];
-        h += '<td class="pl-tt' + (tr.game ? ' pl-gd' : '') + '"' + (tr.game ? ' title="From the game data (not entered by the player)"' : '') + '>' + (fc == null && t == null ? '–' : '<b>' + (fc != null ? 'FC' + fc : '–') + '</b> · ' + (t == null ? '–' : '<span' + (t === 12 && s === 3 ? ' class="top"' : '') + '>T' + t + (s != null ? ' S' + s : '') + '</span>')) + '</td>';
+        h += '<td class="pl-tt' + (tr.game ? ' pl-gd' : '') + '"' + (tr.game ? ' title="Updated from the game data"' : '') + '>' + (fc == null && t == null ? '–' : '<b>' + (fc != null ? 'FC' + fc : '–') + '</b> · ' + (t == null ? '–' : '<span' + (t === 12 && s === 3 ? ' class="top"' : '') + '>T' + t + (s != null ? ' S' + s : '') + '</span>')) + '</td>';
       }
       hs.forEach(function(n){ var v = (r.stars || {})[n] || 0; h += '<td class="pl-tt pl-hs' + (v >= 5 ? ' top' : '') + '">' + (v ? '<b>' + v + '</b>★' : '–') + '</td>'; });
       h += '<td class="pl-tt">' + ((r.heal || r.boost || r.bb || r.pb || r.gyn) ? [r.heal ? '<span class="pl-ic" title="Auto-Heal (VIP)" aria-label="Auto-Heal (VIP)"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#e5384f" d="M9 2.5h6V9h6.5v6H15v6.5H9V15H2.5V9H9z"/></svg></span>' : '', r.boost ? '<span class="pl-ic pl-em" title="20% Deployment Boost" aria-label="20% Deployment Boost">💪</span>' : '', r.bb ? '<span class="pl-bb" title="Battle Buddy" aria-label="Battle Buddy">🤠</span>' : '', r.pb ? '<span class="pl-ic pl-em" title="Power Booster" aria-label="Power Booster">⚡</span>' : '', r.gyn ? '<span class="pl-gyn" title="GYN preference" aria-label="GYN preference">GYN</span>' : ''].filter(Boolean).join(' ') : '–') + '</td>';
