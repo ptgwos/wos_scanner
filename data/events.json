@@ -1,18 +1,9 @@
 {
  "kid": 646,
- "api_date": "2026-12-13",
- "fetched_at": "2026-12-13T13:36:27Z",
- "count": 27,
+ "api_date": "2026-12-14",
+ "fetched_at": "2026-12-14T14:30:22Z",
+ "count": 22,
  "events": [
-  {
-   "name": "Alliance Championship",
-   "category": "Events",
-   "when": "7 Dec 00:00 – 13 Dec 24:00",
-   "begin": "2026-12-07T00:00:00Z",
-   "end": "2026-12-14T00:00:00Z",
-   "begin_ts": 1796601600,
-   "end_ts": 1797206400
-  },
   {
    "name": "Alliance Showdown",
    "category": "Events",
@@ -21,15 +12,6 @@
    "end": "2026-12-13T12:00:00Z",
    "begin_ts": 1796601600,
    "end_ts": 1797163200
-  },
-  {
-   "name": "Foundry Battle",
-   "category": "Events",
-   "when": "7 Dec 00:00 – 13 Dec 24:00",
-   "begin": "2026-12-07T00:00:00Z",
-   "end": "2026-12-14T00:00:00Z",
-   "begin_ts": 1796601600,
-   "end_ts": 1797206400
   },
   {
    "name": "Hero Rally",
@@ -48,42 +30,6 @@
    "end": "2027-01-04T00:00:00Z",
    "begin_ts": 1796601600,
    "end_ts": 1799020800
-  },
-  {
-   "name": "Tundra Trade Route",
-   "category": "Events",
-   "when": "7 Dec 00:00 – 13 Dec 04:00",
-   "begin": "2026-12-07T00:00:00Z",
-   "end": "2026-12-13T04:00:00Z",
-   "begin_ts": 1796601600,
-   "end_ts": 1797134400
-  },
-  {
-   "name": "Winter Siege",
-   "category": "Events",
-   "when": "7 Dec 00:00 – 13 Dec 24:00",
-   "begin": "2026-12-07T00:00:00Z",
-   "end": "2026-12-14T00:00:00Z",
-   "begin_ts": 1796601600,
-   "end_ts": 1797206400
-  },
-  {
-   "name": "Treasure Hunter",
-   "category": "Treasure Hunter",
-   "when": "9 Dec 00:00 – 13 Dec 24:00",
-   "begin": "2026-12-09T00:00:00Z",
-   "end": "2026-12-14T00:00:00Z",
-   "begin_ts": 1796774400,
-   "end_ts": 1797206400
-  },
-  {
-   "name": "Treasure Warrant",
-   "category": "Treasure Hunter",
-   "when": "9 Dec 00:00 – 13 Dec 24:00",
-   "begin": "2026-12-09T00:00:00Z",
-   "end": "2026-12-14T00:00:00Z",
-   "begin_ts": 1796774400,
-   "end_ts": 1797206400
   },
   {
    "name": "Hall of Heroes",
@@ -246,6 +192,15 @@
    "end": "2026-12-21T00:00:00Z",
    "begin_ts": 1797379200,
    "end_ts": 1797811200
+  },
+  {
+   "name": "Brothers in Arms",
+   "category": "Events",
+   "when": "18 Dec 00:00 – 19 Dec 24:00",
+   "begin": "2026-12-18T00:00:00Z",
+   "end": "2026-12-20T00:00:00Z",
+   "begin_ts": 1797552000,
+   "end_ts": 1797724800
   }
  ]
 }
