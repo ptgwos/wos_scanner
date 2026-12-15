@@ -1,18 +1,25 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-14",
- "count": 22,
+ "date": "2026-12-15",
+ "count": 23,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Officer Project",
+     "name": "Flame and Fangs",
      "category": "Events",
-     "when": "13 Dec 00:00 – 14 Dec 24:00",
-     "begin_ts": 1797120000,
-     "end_ts": 1797292800
+     "when": "14 Dec 00:00 – 15 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797379200
+    },
+    {
+     "name": "Frostfire Mine",
+     "category": "Events",
+     "when": "15 Dec 2026 00:00 – 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797379200
     },
     {
      "name": "Alliance Championship",
@@ -20,13 +27,6 @@
      "when": "14 Dec 00:00 – 20 Dec 24:00",
      "begin_ts": 1797206400,
      "end_ts": 1797811200
-    },
-    {
-     "name": "Flame and Fangs",
-     "category": "Events",
-     "when": "14 Dec 00:00 – 15 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797379200
     },
     {
      "name": "King of Icefield",
@@ -57,13 +57,6 @@
      "end_ts": 1797638400
     },
     {
-     "name": "Frostfire Mine",
-     "category": "Events",
-     "when": "15 Dec 2026 00:00 – 24:00",
-     "begin_ts": 1797292800,
-     "end_ts": 1797379200
-    },
-    {
      "name": "Lucky Wheel",
      "category": "Events",
      "when": "15 Dec 00:00 – 17 Dec 24:00",
@@ -78,17 +71,38 @@
      "end_ts": 1797724800
     },
     {
-     "name": "Alliance Showdown",
+     "name": "Mercenary Prestige",
      "category": "Events",
-     "when": "7 Dec 00:00 – 13 Dec 12:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1797163200
+     "when": "19 Dec 00:00 – 21 Dec 24:00",
+     "begin_ts": 1797638400,
+     "end_ts": 1797897600
+    },
+    {
+     "name": "Wild Brawl",
+     "category": "Events",
+     "when": "19 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797638400,
+     "end_ts": 1797811200
+    },
+    {
+     "name": "Castle Battle",
+     "category": "Events",
+     "when": "19 Dec 2026 12:00 – 17:00",
+     "begin_ts": 1797681600,
+     "end_ts": 1797699600
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
+    {
+     "name": "Hall of Heroes",
+     "category": "Deals",
+     "when": "13 Dec 00:00 – 15 Dec 24:00",
+     "begin_ts": 1797120000,
+     "end_ts": 1797379200
+    },
     {
      "name": "Hero Rally",
      "category": "Deals",
@@ -102,13 +116,6 @@
      "when": "7 Dec 2026 00:00 – 3 Jan 2027 24:00",
      "begin_ts": 1796601600,
      "end_ts": 1799020800
-    },
-    {
-     "name": "Hall of Heroes",
-     "category": "Deals",
-     "when": "13 Dec 00:00 – 15 Dec 24:00",
-     "begin_ts": 1797120000,
-     "end_ts": 1797379200
     },
     {
      "name": "Journey of Light",
