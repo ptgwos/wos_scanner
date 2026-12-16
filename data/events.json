@@ -1,7 +1,7 @@
 {
  "kid": 646,
- "api_date": "2026-12-15",
- "fetched_at": "2026-12-15T19:39:43Z",
+ "api_date": "2026-12-16",
+ "fetched_at": "2026-12-16T11:48:01Z",
  "count": 23,
  "events": [
   {
@@ -21,15 +21,6 @@
    "end": "2027-01-04T00:00:00Z",
    "begin_ts": 1796601600,
    "end_ts": 1799020800
-  },
-  {
-   "name": "Hall of Heroes",
-   "category": "Deals",
-   "when": "13 Dec 00:00 – 15 Dec 24:00",
-   "begin": "2026-12-13T00:00:00Z",
-   "end": "2026-12-16T00:00:00Z",
-   "begin_ts": 1797120000,
-   "end_ts": 1797379200
   },
   {
    "name": "Alliance Championship",
@@ -131,15 +122,6 @@
    "end_ts": 1797638400
   },
   {
-   "name": "Frostfire Mine",
-   "category": "Events",
-   "when": "15 Dec 2026 00:00 – 24:00",
-   "begin": "2026-12-15T00:00:00Z",
-   "end": "2026-12-16T00:00:00Z",
-   "begin_ts": 1797292800,
-   "end_ts": 1797379200
-  },
-  {
    "name": "Lucky Wheel",
    "category": "Events",
    "when": "15 Dec 00:00 – 17 Dec 24:00",
@@ -210,6 +192,24 @@
    "end": "2026-12-19T17:00:00Z",
    "begin_ts": 1797681600,
    "end_ts": 1797699600
+  },
+  {
+   "name": "Hall of Heroes",
+   "category": "Deals",
+   "when": "20 Dec 00:00 – 22 Dec 24:00",
+   "begin": "2026-12-20T00:00:00Z",
+   "end": "2026-12-23T00:00:00Z",
+   "begin_ts": 1797724800,
+   "end_ts": 1797984000
+  },
+  {
+   "name": "Tyrant's Gift",
+   "category": "Frostdragon Tyrant",
+   "when": "20 Dec 17:00 – 22 Dec 24:00",
+   "begin": "2026-12-20T17:00:00Z",
+   "end": "2026-12-23T00:00:00Z",
+   "begin_ts": 1797786000,
+   "end_ts": 1797984000
   }
  ]
 }

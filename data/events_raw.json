@@ -1,25 +1,18 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-15",
+ "date": "2026-12-16",
  "count": 23,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Flame and Fangs",
+     "name": "Defeat nearby beasts",
      "category": "Events",
-     "when": "14 Dec 00:00 – 15 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797379200
-    },
-    {
-     "name": "Frostfire Mine",
-     "category": "Events",
-     "when": "15 Dec 2026 00:00 – 24:00",
+     "when": "15 Dec 00:00 – 16 Dec 24:00",
      "begin_ts": 1797292800,
-     "end_ts": 1797379200
+     "end_ts": 1797465600
     },
     {
      "name": "Alliance Championship",
@@ -41,13 +34,6 @@
      "when": "15 Dec 00:00 – 17 Dec 24:00",
      "begin_ts": 1797292800,
      "end_ts": 1797552000
-    },
-    {
-     "name": "Defeat nearby beasts",
-     "category": "Events",
-     "when": "15 Dec 00:00 – 16 Dec 24:00",
-     "begin_ts": 1797292800,
-     "end_ts": 1797465600
     },
     {
      "name": "Fortress Battles",
@@ -90,19 +76,19 @@
      "when": "19 Dec 2026 12:00 – 17:00",
      "begin_ts": 1797681600,
      "end_ts": 1797699600
+    },
+    {
+     "name": "Flame and Fangs",
+     "category": "Events",
+     "when": "14 Dec 00:00 – 15 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797379200
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Hall of Heroes",
-     "category": "Deals",
-     "when": "13 Dec 00:00 – 15 Dec 24:00",
-     "begin_ts": 1797120000,
-     "end_ts": 1797379200
-    },
     {
      "name": "Hero Rally",
      "category": "Deals",
@@ -130,6 +116,13 @@
      "when": "16 Dec 00:00 – 20 Dec 24:00",
      "begin_ts": 1797379200,
      "end_ts": 1797811200
+    },
+    {
+     "name": "Hall of Heroes",
+     "category": "Deals",
+     "when": "20 Dec 00:00 – 22 Dec 24:00",
+     "begin_ts": 1797724800,
+     "end_ts": 1797984000
     }
    ]
   },
@@ -182,6 +175,13 @@
      "when": "16 Dec 00:00 – 19 Dec 24:00",
      "begin_ts": 1797379200,
      "end_ts": 1797724800
+    },
+    {
+     "name": "Tyrant's Gift",
+     "category": "Frostdragon Tyrant",
+     "when": "20 Dec 17:00 – 22 Dec 24:00",
+     "begin_ts": 1797786000,
+     "end_ts": 1797984000
     }
    ]
   }
