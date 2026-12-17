@@ -1132,6 +1132,7 @@
   .sr-t td.dim .sr-in{opacity:.38;} .sr-t td.dim .sr-in:focus{opacity:1;}
   .sr-find{position:relative;margin:4px 0 2px;} .sr-find .sr-in{width:100%;} .sr-res2{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel-2,#161d33);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.4);padding:4px;max-height:300px;overflow:auto;} .sr-res2 button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;} .sr-res2 button:hover{background:rgba(120,140,190,.18);} .sr-res2 i{font-style:normal;color:var(--text-faint);font-size:11px;margin-left:auto;}
   .sr-frow{display:flex;gap:8px;} .sr-frow select{width:130px;flex:none;} .sr-frow input{flex:1;min-width:0;} .sr-find .sr-frow .sr-in{width:auto;} .sr-frow #sSrch{width:100%;} .sr-more{padding:8px 10px;font-size:12px;color:var(--text-faint);} .sr-res2{max-height:340px;}
+  #sRec.rec{border-color:#ff5a5a;color:#ff7a7a;animation:srPulse 1.2s infinite;} @keyframes srPulse{50%{opacity:.6}}
 </style>
 </head>
 <body>
@@ -1154,6 +1155,7 @@
           <label class="sr-sp">Speed <select id="sSpd" class="sr-in"><option value="1">1×</option><option value="5">5×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
           <label class="sr-sp">Zoom <select id="sZoom" class="sr-in"><option value="1">Whole map</option><option value="1.3" selected>Castle area</option><option value="1.8">Close</option></select></label>
           <label class="sr-sp"><input type="checkbox" id="sSlots" checked> Slots</label>
+          <button type="button" class="btn btn-secondary" id="sRec" style="width:auto" title="Plays the animation once from the start at the chosen speed and saves it as a video file">● Record video</button>
           <span class="sr-clock" id="sClock">--:--:--</span>
           <span class="sr-hits" id="sHits"></span>
         </div>
@@ -1196,7 +1198,7 @@
   </div>
   <datalist id="sAl"><option value="AIR"><option value="BLP"><option value="TBR"><option value="TbR"><option value="osm"><option value="OMG"><option value="PKB"><option value="GYN"><option value="EVL"><option value="HYg"><option value="KOJ"><option value="NEW"><option value="DFT"><option value="HOS"><option value="tbr"></datalist>
   <datalist id="sCd"><option value="5:00"><option value="10:00"><option value="15:00"><option value="20:00"><option value="30:00"></datalist>
-  <footer id="foot">State 646 · Sunfire Castle Simulator — build 2026-12-17 · ss8</footer>
+  <footer id="foot">State 646 · Sunfire Castle Simulator — build 2026-12-17 · ss9</footer>
 </div>
 <div id="toast"></div>
 <script>
@@ -1410,6 +1412,7 @@
     var cur = bursts; bursts = [];
     cur.forEach(function(b){ var q = P(b.o.tp.x, b.o.tp.y), f = b.f, r = V.A * (1 + f * 7); c.globalAlpha = 1 - f; c.lineWidth = 4 * (1 - f) + 1; c.strokeStyle = b.o.col; c.beginPath(); c.arc(q.x, q.y, r, 0, 6.2832); c.stroke(); c.fillStyle = '#fff3b0'; c.beginPath(); for(var s = 0; s < 12; s++){ var an = s * .5236, rr = (s % 2 ? .45 : 1) * V.A * (1.6 + f * 2.5); c.lineTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr); } c.closePath(); c.fill(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.font = '800 ' + Math.max(12, V.A * 1.2) + 'px Inter,sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = '#12161c'; c.strokeText('HIT!', q.x, q.y - r - 6); c.fillText('HIT!', q.x, q.y - r - 6); });
     // clock + hits
+    if(REC) overlay(c, dark);
     $('sClock').textContent = fmtClock(NOW);
     var done = R.filter(function(o){ return o.ok && NOW >= o.hit; }).length, tot = R.filter(function(o){ return o.ok; }).length;
     $('sHits').textContent = tot ? 'Hits: ' + done + ' / ' + tot : '';
@@ -1444,7 +1447,41 @@
     lastTs = ts; draw(); if(playing) requestAnimationFrame(tick);
   }
   function play(){ if(NOW >= RANGE.b - .5) NOW = RANGE.a; playing = true; lastTs = 0; $('sPlay').textContent = '⏸ Pause'; requestAnimationFrame(tick); }
-  function stop(){ playing = false; $('sPlay').textContent = '▶ Play'; draw(); }
+  function stop(){ playing = false; $('sPlay').textContent = '▶ Play'; draw(); if(REC && NOW >= RANGE.b - .5) finishRec(); }
+  // ---- video recording (canvas -> MediaRecorder) ----
+  var REC = null;
+  function overlay(c, dark){
+    var w = V.w, pad = 14, fs = Math.max(13, Math.min(22, w * .02));
+    c.save(); c.textBaseline = 'top';
+    c.font = '700 ' + fs + 'px Inter,sans-serif'; c.textAlign = 'left'; c.fillStyle = dark ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.7)'; c.fillRect(pad - 6, pad - 6, fs * 9.2, fs * 2.7);
+    c.fillStyle = dark ? '#8a929c' : '#55606c'; c.font = '600 ' + fs * .62 + 'px Inter,sans-serif'; c.fillText('SUNFIRE CASTLE · RALLY PLAN', pad, pad - 1);
+    c.fillStyle = '#ffb400'; c.font = '700 ' + fs * 1.25 + 'px Inter,sans-serif'; c.fillText(fmtClock(NOW), pad, pad + fs * .75);
+    var done = R.filter(function(o){ return o.ok && NOW >= o.hit; }).length, tot = R.filter(function(o){ return o.ok; }).length;
+    c.textAlign = 'right'; c.fillStyle = dark ? '#eef3f4' : '#1b222b'; c.font = '700 ' + fs + 'px Inter,sans-serif'; c.fillText('Hits ' + done + ' / ' + tot, w - pad, pad);
+    // last events as captions
+    var ev = LOG.filter(function(e){ return e.t <= NOW; }).slice(-3);
+    c.textAlign = 'left'; c.font = '600 ' + Math.max(11, fs * .78) + 'px Inter,sans-serif';
+    ev.forEach(function(e, i){ var y = V.h - pad - (ev.length - i) * fs * 1.35, txt = fmtClock(e.t) + '  ' + e.txt; c.fillStyle = dark ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.75)'; c.fillRect(pad - 4, y - 2, c.measureText(txt).width + 12, fs * 1.2); c.fillStyle = e.col; c.fillRect(pad - 4, y - 2, 3, fs * 1.2); c.fillStyle = dark ? '#eef3f4' : '#1b222b'; c.globalAlpha = i === ev.length - 1 ? 1 : .7; c.fillText(txt, pad + 4, y); c.globalAlpha = 1; });
+    var f = (NOW - RANGE.a) / Math.max(1, RANGE.b - RANGE.a); c.fillStyle = 'rgba(111,227,255,.9)'; c.fillRect(0, V.h - 4, w * f, 4);
+    c.restore();
+  }
+  function recMime(){ var l = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']; for(var i = 0; i < l.length; i++){ try { if(window.MediaRecorder && MediaRecorder.isTypeSupported(l[i])) return l[i]; } catch(e) {} } return ''; }
+  function startRec(){
+    if(REC){ cancelRec(); return; }
+    if(!window.MediaRecorder || !cv.captureStream){ toast('This browser cannot record the map as a video.'); return; }
+    if(!R.some(function(o){ return o.ok; })){ toast('Create a rally first.'); return; }
+    var mime = recMime(), rec;
+    try { var stream = cv.captureStream(30); rec = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 5000000} : {videoBitsPerSecond: 5000000}); } catch(e) { toast('Recording could not be started: ' + e.message); return; }
+    REC = {rec: rec, chunks: [], mime: rec.mimeType || mime || 'video/webm', done: false};
+    rec.ondataavailable = function(e){ if(e.data && e.data.size) REC.chunks.push(e.data); };
+    rec.onstop = function(){ var r = REC; REC = null; $('sRec').textContent = '● Record video'; $('sRec').classList.remove('rec'); draw(); if(r && !r.cancel && r.chunks.length){ var ext = /mp4/.test(r.mime) ? 'mp4' : 'webm', blob = new Blob(r.chunks, {type: r.mime}), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sunfire-rally-plan.' + ext; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('Video saved (' + ext + ', ' + Math.round(blob.size / 1024) + ' KB).', true); } };
+    $('sRec').textContent = '■ Stop recording'; $('sRec').classList.add('rec');
+    NOW = RANGE.a; playing = false; draw(); rec.start(500);
+    setTimeout(function(){ if(REC) play(); }, 700);
+  }
+  function finishRec(){ var r = REC; if(!r || r.done) return; r.done = true; draw(); setTimeout(function(){ try { if(r.rec.state !== 'inactive') r.rec.stop(); } catch(e) {} }, 1800); }
+  function cancelRec(){ var r = REC; if(!r) return; r.cancel = true; r.done = true; stop(); try { if(r.rec.state !== 'inactive') r.rec.stop(); } catch(e) { REC = null; } }
+
 
   // ---------------- interaction ----------------
   var drag = null, addMode = false;
@@ -1472,7 +1509,8 @@
   $('sEx').addEventListener('click', function(){ if((S.players.length || S.rallies.length) && !confirm('Replace the current players and rallies by the example?')) return; example(); NOW = 0; renderAll(); NOW = RANGE.a; draw(); });
   $('sClr').addEventListener('click', function(){ if(!confirm('Remove all players and rallies?')) return; S.players = []; S.rallies = []; renderAll(); });
   $('sAddR').addEventListener('click', function(){ if(!S.players.length){ toast('Add players first.'); return; } S.rallies.push({id: nid(), leader: S.players[0].id, target: 'C', mode: 'hit', time: null, joiners: []}); renderAll(); });
-  $('sPlay').addEventListener('click', function(){ if(playing) stop(); else play(); });
+  $('sPlay').addEventListener('click', function(){ if(REC){ cancelRec(); return; } if(playing) stop(); else play(); });
+  $('sRec').addEventListener('click', startRec);
   $('sRew').addEventListener('click', function(){ NOW = RANGE.a; stop(); });
   $('sZoom').addEventListener('change', function(){ ZOOM = +this.value; S.zoom = ZOOM; resize(); save(); });
   $('sSlots').addEventListener('change', function(){ SHOWSLOTS = this.checked; S.slots = SHOWSLOTS; draw(); save(); });
