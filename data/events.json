@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-16",
- "fetched_at": "2026-12-16T11:48:01Z",
- "count": 23,
+ "api_date": "2026-12-17",
+ "fetched_at": "2026-12-17T06:06:27Z",
+ "count": 28,
  "events": [
   {
    "name": "Hero Rally",
@@ -50,15 +50,6 @@
    "end_ts": 1797811200
   },
   {
-   "name": "Flame and Fangs",
-   "category": "Events",
-   "when": "14 Dec 00:00 – 15 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-16T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797379200
-  },
-  {
    "name": "Frostdragon Tyrant",
    "category": "Frostdragon Tyrant",
    "when": "14 Dec 00:00 – 22 Dec 24:00",
@@ -102,15 +93,6 @@
    "end": "2026-12-18T00:00:00Z",
    "begin_ts": 1797292800,
    "end_ts": 1797552000
-  },
-  {
-   "name": "Defeat nearby beasts",
-   "category": "Events",
-   "when": "15 Dec 00:00 – 16 Dec 24:00",
-   "begin": "2026-12-15T00:00:00Z",
-   "end": "2026-12-17T00:00:00Z",
-   "begin_ts": 1797292800,
-   "end_ts": 1797465600
   },
   {
    "name": "Fortress Battles",
@@ -209,6 +191,69 @@
    "begin": "2026-12-20T17:00:00Z",
    "end": "2026-12-23T00:00:00Z",
    "begin_ts": 1797786000,
+   "end_ts": 1797984000
+  },
+  {
+   "name": "Alliance Championship",
+   "category": "Events",
+   "when": "21 Dec 00:00 – 27 Dec 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2026-12-28T00:00:00Z",
+   "begin_ts": 1797811200,
+   "end_ts": 1798416000
+  },
+  {
+   "name": "Alliance Mobilization",
+   "category": "Events",
+   "when": "21 Dec 00:00 – 26 Dec 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2026-12-27T00:00:00Z",
+   "begin_ts": 1797811200,
+   "end_ts": 1798329600
+  },
+  {
+   "name": "Armament Competition",
+   "category": "Events",
+   "when": "21 Dec 00:00 – 22 Dec 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2026-12-23T00:00:00Z",
+   "begin_ts": 1797811200,
+   "end_ts": 1797984000
+  },
+  {
+   "name": "Canyon Clash",
+   "category": "Events",
+   "when": "21 Dec 00:00 – 26 Dec 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2026-12-27T00:00:00Z",
+   "begin_ts": 1797811200,
+   "end_ts": 1798329600
+  },
+  {
+   "name": "Foundry Battle",
+   "category": "Events",
+   "when": "21 Dec 00:00 – 27 Dec 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2026-12-28T00:00:00Z",
+   "begin_ts": 1797811200,
+   "end_ts": 1798416000
+  },
+  {
+   "name": "Hero Rally",
+   "category": "Deals",
+   "when": "21 Dec 2026 00:00 – 3 Jan 2027 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2027-01-04T00:00:00Z",
+   "begin_ts": 1797811200,
+   "end_ts": 1799020800
+  },
+  {
+   "name": "Tundra Trading Station",
+   "category": "Deals",
+   "when": "21 Dec 00:00 – 22 Dec 24:00",
+   "begin": "2026-12-21T00:00:00Z",
+   "end": "2026-12-23T00:00:00Z",
+   "begin_ts": 1797811200,
    "end_ts": 1797984000
   }
  ]

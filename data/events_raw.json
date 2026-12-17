@@ -1,18 +1,25 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-16",
- "count": 23,
+ "date": "2026-12-17",
+ "count": 28,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Defeat nearby beasts",
+     "name": "Crazy Joe",
      "category": "Events",
-     "when": "15 Dec 00:00 – 16 Dec 24:00",
+     "when": "15 Dec 00:00 – 17 Dec 24:00",
      "begin_ts": 1797292800,
-     "end_ts": 1797465600
+     "end_ts": 1797552000
+    },
+    {
+     "name": "Lucky Wheel",
+     "category": "Events",
+     "when": "15 Dec 00:00 – 17 Dec 24:00",
+     "begin_ts": 1797292800,
+     "end_ts": 1797552000
     },
     {
      "name": "Alliance Championship",
@@ -29,25 +36,11 @@
      "end_ts": 1797811200
     },
     {
-     "name": "Crazy Joe",
-     "category": "Events",
-     "when": "15 Dec 00:00 – 17 Dec 24:00",
-     "begin_ts": 1797292800,
-     "end_ts": 1797552000
-    },
-    {
      "name": "Fortress Battles",
      "category": "Events",
      "when": "15 Dec 00:00 – 18 Dec 24:00",
      "begin_ts": 1797292800,
      "end_ts": 1797638400
-    },
-    {
-     "name": "Lucky Wheel",
-     "category": "Events",
-     "when": "15 Dec 00:00 – 17 Dec 24:00",
-     "begin_ts": 1797292800,
-     "end_ts": 1797552000
     },
     {
      "name": "Brothers in Arms",
@@ -78,11 +71,39 @@
      "end_ts": 1797699600
     },
     {
-     "name": "Flame and Fangs",
+     "name": "Alliance Championship",
      "category": "Events",
-     "when": "14 Dec 00:00 – 15 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797379200
+     "when": "21 Dec 00:00 – 27 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1798416000
+    },
+    {
+     "name": "Alliance Mobilization",
+     "category": "Events",
+     "when": "21 Dec 00:00 – 26 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1798329600
+    },
+    {
+     "name": "Armament Competition",
+     "category": "Events",
+     "when": "21 Dec 00:00 – 22 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1797984000
+    },
+    {
+     "name": "Canyon Clash",
+     "category": "Events",
+     "when": "21 Dec 00:00 – 26 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1798329600
+    },
+    {
+     "name": "Foundry Battle",
+     "category": "Events",
+     "when": "21 Dec 00:00 – 27 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1798416000
     }
    ]
   },
@@ -122,6 +143,20 @@
      "category": "Deals",
      "when": "20 Dec 00:00 – 22 Dec 24:00",
      "begin_ts": 1797724800,
+     "end_ts": 1797984000
+    },
+    {
+     "name": "Hero Rally",
+     "category": "Deals",
+     "when": "21 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1799020800
+    },
+    {
+     "name": "Tundra Trading Station",
+     "category": "Deals",
+     "when": "21 Dec 00:00 – 22 Dec 24:00",
+     "begin_ts": 1797811200,
      "end_ts": 1797984000
     }
    ]
