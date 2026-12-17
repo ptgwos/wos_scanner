@@ -1133,6 +1133,7 @@
   .sr-find{position:relative;margin:4px 0 2px;} .sr-find .sr-in{width:100%;} .sr-res2{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel-2,#161d33);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.4);padding:4px;max-height:300px;overflow:auto;} .sr-res2 button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;} .sr-res2 button:hover{background:rgba(120,140,190,.18);} .sr-res2 i{font-style:normal;color:var(--text-faint);font-size:11px;margin-left:auto;}
   .sr-frow{display:flex;gap:8px;} .sr-frow select{width:130px;flex:none;} .sr-frow input{flex:1;min-width:0;} .sr-find .sr-frow .sr-in{width:auto;} .sr-frow #sSrch{width:100%;} .sr-more{padding:8px 10px;font-size:12px;color:var(--text-faint);} .sr-res2{max-height:340px;}
   #sRec.rec{border-color:#ff5a5a;color:#ff7a7a;animation:srPulse 1.2s infinite;} @keyframes srPulse{50%{opacity:.6}}
+  .sr-plan{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border);} .sr-plctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:6px;} .sr-plctl select{max-width:330px;} .sr-plmsg{margin:0 !important;} .sr-plmsg .bad{color:#ff7a7a;font-weight:600;}
 </style>
 </head>
 <body>
@@ -1149,6 +1150,7 @@
   <div class="sr-layout">
     <div class="sr-left">
       <div class="panel sr-mapp">
+        <div class="sr-plan" id="sPlan" hidden><div class="sr-plctl" id="sPlanCtl" hidden><label class="sr-sp">Plan <select id="sPlanSel" class="sr-in"></select></label><button type="button" class="btn btn-secondary" id="sPlanSave" style="width:auto">Save</button><button type="button" class="btn btn-secondary" id="sPlanAs" style="width:auto">Save as …</button><button type="button" class="btn btn-secondary" id="sPlanNew" style="width:auto">New</button><button type="button" class="btn btn-secondary" id="sPlanDel" style="width:auto">Delete</button><button type="button" class="btn btn-secondary" id="sPlanRef" style="width:auto" title="Reload the list of plans">↻</button></div><div class="g-note sr-plmsg" id="sPlanMsg"></div></div>
         <div class="sr-bar">
           <button type="button" class="btn" id="sPlay" style="width:auto;min-width:92px">▶ Play</button>
           <button type="button" class="btn btn-secondary" id="sRew" style="width:auto" title="Back to the start">⏮</button>
@@ -1198,9 +1200,10 @@
   </div>
   <datalist id="sAl"><option value="AIR"><option value="BLP"><option value="TBR"><option value="TbR"><option value="osm"><option value="OMG"><option value="PKB"><option value="GYN"><option value="EVL"><option value="HYg"><option value="KOJ"><option value="NEW"><option value="DFT"><option value="HOS"><option value="tbr"></datalist>
   <datalist id="sCd"><option value="5:00"><option value="10:00"><option value="15:00"><option value="20:00"><option value="30:00"></datalist>
-  <footer id="foot">State 646 · Sunfire Castle Simulator — build 2026-12-17 · ss9</footer>
+  <footer id="foot">State 646 · Sunfire Castle Simulator — build 2026-12-17 · ss10</footer>
 </div>
 <div id="toast"></div>
+<script src="eventplan-config.js"></script>
 <script>
 (function(){
   var KEY = 'sunfiresim646';
@@ -1237,7 +1240,7 @@
   function pcol(p, i){ return (p && ALCOL[p.al]) || PCOL[(i || 0) % PCOL.length]; }
   function fgOn(hex){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * .299 + g * .587 + b * .114) > 150 ? '#10151b' : '#ffffff'; }
   function chip(tag){ return tag ? '<span class="sr-al" style="background:' + (ALCOL[tag] || '#6b7683') + ';color:' + fgOn(ALCOL[tag] || '#6b7683') + '">' + esc(tag) + '</span>' : ''; }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} if(window.__planDirty) window.__planDirty(); }
   function load(){ try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if(o && Array.isArray(o.players) && Array.isArray(o.rallies)){ S = o; S.players.forEach(function(p){ if(p.al === 'OMG') p.al = '3X7'; }); return true; } } catch(e) {} return false; }
   function nid(){ return S.nid++; }
   function player(id){ for(var i = 0; i < S.players.length; i++) if(S.players[i].id === id) return S.players[i]; return null; }
@@ -1614,6 +1617,67 @@
   $('sRes').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('button[data-i]') : null; if(b) addFromList($('sRes')._r[+b.getAttribute('data-i')]); });
   document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('.sr-find')){ $('sRes').hidden = true; $('sRes').setAttribute('data-open', '0'); } });
   loadPlayers();
+  // ---- plans in the account (Supabase, right "sunfire") ----
+  var CL = {ok: false, plans: []};
+  function planData(){ var o = JSON.parse(JSON.stringify(S)); delete o.cloud; return o; }
+  function planSnap(){ return JSON.stringify(planData()); }
+  function fmtAt(s){ try { return new Date(s).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); } catch(e) { return ''; } }
+  function rpc(fn, body){
+    var C = window.EP_CONFIG; if(!C || !C.url || !C.key) return Promise.reject(new Error('No connection settings.'));
+    var H = {apikey: C.key, 'Content-Type': 'application/json'}; if(/^eyJ/.test(C.key)) H.Authorization = 'Bearer ' + C.key;
+    return fetch(C.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {method: 'POST', headers: H, body: JSON.stringify(body)}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j && (j.message || j.hint)) || ('HTTP ' + r.status)); return j; }); });
+  }
+  function code(){ try { return localStorage.getItem('ep_code'); } catch(e) { return null; } }
+  function dirty(){ return !!(S.cloud && S.cloud.id && S.cloud.snap !== planSnap()); }
+  function planUi(){
+    var box = $('sPlan'); if(!box) return;
+    var C = window.EP_CONFIG; if(!C || !C.url){ box.hidden = true; return; }
+    box.hidden = false;
+    var ctl = $('sPlanCtl'), msg = $('sPlanMsg'), cur = S.cloud;
+    if(!CL.ok){ ctl.hidden = true; msg.textContent = !code() ? 'Plans are kept in this browser only. Log in (menu: “Log in with Discord”) and ask for the Sunfire Simulator right to save plans in your account.' : (CL.checked ? 'You are logged in, but you do not have the Sunfire Simulator right yet – plans stay in this browser. Please contact Peter the Great in game or on Discord.' : 'Checking login …'); return; }
+    ctl.hidden = false;
+    var sel = $('sPlanSel'), h = '<option value="">– not saved in the account –</option>';
+    CL.plans.forEach(function(p){ h += '<option value="' + esc(p.id) + '"' + (cur && cur.id === p.id ? ' selected' : '') + '>' + esc(p.name) + ' · ' + esc(p.updated_by || '') + ' ' + esc(fmtAt(p.updated_at)) + '</option>'; });
+    sel.innerHTML = h;
+    var d = dirty();
+    msg.innerHTML = cur && cur.id ? ('Plan <b>' + esc(cur.name) + '</b> · last saved by ' + esc(cur.by || '?') + ' ' + esc(fmtAt(cur.base)) + (d ? ' · <span class="bad">unsaved changes</span>' : ' · all changes saved')) : 'This plan exists in this browser only. Press “Save as …” to keep it in the account.';
+    $('sPlanSave').disabled = !(cur && cur.id); $('sPlanDel').disabled = !(cur && cur.id);
+  }
+  window.__planDirty = function(){ if(CL.ok) planUi(); };
+  function listPlans(){ return rpc('sim_list', {p_code: code()}).then(function(l){ CL.plans = l || []; planUi(); }).catch(function(e){ toast(e.message); }); }
+  function adopt(r, name){ S.cloud = {id: r.id, name: r.name || name, base: r.updated_at, by: r.updated_by, snap: planSnap()}; save(); }
+  function doSave(id, name, force){
+    return rpc('sim_save', {p_code: code(), p_id: id, p_name: name, p_data: planData(), p_base: id ? (S.cloud && S.cloud.base) || null : null, p_force: !!force}).then(function(r){
+      if(r.status === 'conflict'){
+        if(confirm((r.updated_by || 'Somebody') + ' saved this plan at ' + fmtAt(r.updated_at) + ' in the meantime.\n\nOverwrite their changes with yours?')) return doSave(id, name, true);
+        toast('Not saved. Load the plan again to see the changes of ' + (r.updated_by || 'the other user') + '.'); return;
+      }
+      adopt(r, name); toast('Plan “' + (r.name || name) + '” saved.', true); return listPlans();
+    }).catch(function(e){ toast(e.message); });
+  }
+  function askName(def){ var n = prompt('Name of the plan:', def || ''); if(n == null) return null; n = n.trim(); if(!n){ toast('Please enter a name.'); return null; } return n.slice(0, 80); }
+  function loadPlan(id){
+    if(!id){ S.cloud = null; save(); planUi(); return; }
+    if(dirty() && !confirm('You have unsaved changes in the current plan. Load the other plan anyway?')){ planUi(); return; }
+    rpc('sim_get', {p_code: code(), p_id: id}).then(function(r){
+      var d = r.data || {}; if(!Array.isArray(d.players) || !Array.isArray(d.rallies)) throw new Error('This plan has an unknown format.');
+      d.players.forEach(function(p){ if(p.al === 'OMG') p.al = '3X7'; });
+      S = d; S.cloud = null; adopt({id: r.id, name: r.name, updated_at: r.updated_at, updated_by: r.updated_by}, r.name);
+      cfg(); ZOOM = S.zoom || ZOOM; $('sZoom').value = String(ZOOM); $('sSpd').value = String(S.spd || 10); $('sHit').value = S.hit || '20:00:00'; $('sStag').value = S.stag || 0;
+      $('sCfgRd').value = fmtDur(cfg().rd); $('sCfgBb').value = fmtDur(cfg().bb); $('sCfgJ').value = fmtDur(cfg().jn); $('sCfgJt').value = fmtDur(cfg().jt);
+      renderAll(); NOW = RANGE.a; resize(); toast('Plan “' + r.name + '” loaded.', true);
+    }).catch(function(e){ toast(e.message); listPlans(); });
+  }
+  $('sPlanSel').addEventListener('change', function(){ loadPlan(this.value); });
+  $('sPlanSave').addEventListener('click', function(){ if(S.cloud && S.cloud.id) doSave(S.cloud.id, S.cloud.name, false); });
+  $('sPlanAs').addEventListener('click', function(){ var n = askName(S.cloud ? S.cloud.name + ' (copy)' : ''); if(n) doSave(null, n, false); });
+  $('sPlanNew').addEventListener('click', function(){ if(dirty() && !confirm('You have unsaved changes in the current plan. Start a new, empty plan anyway?')) return; S.players = []; S.rallies = []; S.cloud = null; renderAll(); planUi(); });
+  $('sPlanRef').addEventListener('click', function(){ listPlans(); });
+  $('sPlanDel').addEventListener('click', function(){ var c = S.cloud; if(!c || !c.id) return; if(!confirm('Delete the plan “' + c.name + '” from the account for everybody?')) return; rpc('sim_delete', {p_code: code(), p_id: c.id}).then(function(){ S.cloud = null; save(); toast('Plan deleted.', true); return listPlans(); }).catch(function(e){ toast(e.message); }); });
+  function initCloud(){
+    planUi(); if(!code() || !window.EP_CONFIG){ return; }
+    rpc('sa_me', {p_code: code()}).then(function(j){ CL.checked = true; CL.ok = !!(j && j.sunfire); if(CL.ok) return listPlans(); planUi(); }).catch(function(){ CL.checked = true; planUi(); });
+  }
   window.addEventListener('resize', resize);
   var thb = document.getElementById('themeToggle'); if(thb) thb.addEventListener('click', function(){ setTimeout(draw, 50); });
 
@@ -1622,6 +1686,7 @@
   if(S.zoom) ZOOM = S.zoom; $('sZoom').value = String(ZOOM); if(S.slots === false) SHOWSLOTS = false; $('sSlots').checked = SHOWSLOTS;
   if(S.spd) $('sSpd').value = String(S.spd); $('sHit').value = S.hit || '20:00:00'; $('sStag').value = S.stag || 0;
   compute(); NOW = RANGE.a; renderPlayers(); renderRallies(); renderPlan(); syncRange(); resize();
+  initCloud();
   window.__sim = {S: function(){ return S; }, R: function(){ return R; }, set: function(t){ NOW = t; draw(); }, range: function(){ return RANGE; }};
 })();
 </script>

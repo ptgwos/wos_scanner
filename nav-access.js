@@ -91,6 +91,7 @@
       ['rallyplan.html', 'Rally Planner', 'target', 'Rally slots, pets and Battle Buddies', 'm'],
       ['facilityplan.html', 'Facility Planning', 'map', 'Plan who takes which facility for an event, step by step', 'f'],
       ['rallytimer.html', 'Rally Timer', 'stopwatch', 'Countdown so all rallies land together (PIN)', 'f'],
+      ['sunfiresim.html', 'Sunfire Simulator', 'castle', 'Rally simulator for the Sunfire Castle: when must each rally start?', 'f'],
       ['pool.html', 'Rally Pool', 'waves', 'Pool of players for rallies', 'f'],
       ['assignfsh.html', 'Fortress/SH Plan', 'castle', 'Fortress and stronghold assignments', 'f'],
       ['buff_recipients.html', 'Buff Recipients', 'buff', 'Who gets the fortress buffs', 'f'],
