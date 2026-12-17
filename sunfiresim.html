@@ -1131,6 +1131,7 @@
   .sr-al{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.03em;vertical-align:middle;} .sr-leg{margin:8px 0 0;font-size:12px;color:var(--text-faint);display:flex;flex-wrap:wrap;gap:6px;align-items:center;} .sr-t td.al .sr-in{width:60px;padding-left:6px;padding-right:4px;}
   .sr-t td.dim .sr-in{opacity:.38;} .sr-t td.dim .sr-in:focus{opacity:1;}
   .sr-find{position:relative;margin:4px 0 2px;} .sr-find .sr-in{width:100%;} .sr-res2{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel-2,#161d33);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.4);padding:4px;max-height:300px;overflow:auto;} .sr-res2 button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;} .sr-res2 button:hover{background:rgba(120,140,190,.18);} .sr-res2 i{font-style:normal;color:var(--text-faint);font-size:11px;margin-left:auto;}
+  .sr-frow{display:flex;gap:8px;} .sr-frow select{width:130px;flex:none;} .sr-frow input{flex:1;min-width:0;} .sr-find .sr-frow .sr-in{width:auto;} .sr-frow #sSrch{width:100%;} .sr-more{padding:8px 10px;font-size:12px;color:var(--text-faint);} .sr-res2{max-height:340px;}
 </style>
 </head>
 <body>
@@ -1166,7 +1167,7 @@
       <div class="panel sr-panel">
         <h2 class="g-h"><i>1</i>Players</h2>
         <p class="g-note">RL = rally leader, BB = Battle Buddy, J = joiner. Name, alliance, position on the map. <b>To castle</b> (march time to Sunfire Castle incl. pets, research etc.) is only needed for <b>rally leaders</b> – from it the speed is derived for the march to the target. <b>To RL</b> is the march of a BB / joiner to his leader; leave it empty to use the default of the rally panel (2:00).</p>
-        <div class="sr-find"><input type="search" id="sSrch" class="sr-in" placeholder="Search player by name or ID …" autocomplete="off" aria-label="Search player"><div class="sr-res2" id="sRes" hidden></div></div>
+        <div class="sr-find"><div class="sr-frow"><select id="sAlf" class="sr-in" aria-label="Alliance filter"><option value="">All alliances</option></select><input type="search" id="sSrch" class="sr-in" placeholder="Click for the list, type to search (name or ID) …" autocomplete="off" aria-label="Search player"></div><div class="sr-res2" id="sRes" hidden></div></div>
         <p class="g-note" id="sPlSt" style="margin:4px 0 8px">Loading player list …</p>
         <div class="sr-tw"><table class="sr-t" id="sPl"><thead><tr><th></th><th>Name</th><th title="Alliance tag">Alliance</th><th title="Slot of the first row">Slot</th><th>X</th><th>Y</th><th title="March time to the castle, m:ss – only needed for rally leaders">To castle</th><th title="March time to the rally leader, m:ss – only for BB / J. Empty = the default below">To RL</th><th title="Rally leader">RL</th><th title="Battle Buddy">BB</th><th title="Joiner">J</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="g-row"><button type="button" class="btn btn-secondary" id="sAdd" style="width:auto">+ Add player</button><button type="button" class="btn btn-secondary" id="sEx" style="width:auto">Load example</button><button type="button" class="btn btn-secondary" id="sClr" style="width:auto">Clear all</button></div>
@@ -1195,7 +1196,7 @@
   </div>
   <datalist id="sAl"><option value="AIR"><option value="BLP"><option value="TBR"><option value="TbR"><option value="osm"><option value="OMG"><option value="PKB"><option value="GYN"><option value="EVL"><option value="HYg"><option value="KOJ"><option value="NEW"><option value="DFT"><option value="HOS"><option value="tbr"></datalist>
   <datalist id="sCd"><option value="5:00"><option value="10:00"><option value="15:00"><option value="20:00"><option value="30:00"></datalist>
-  <footer id="foot">State 646 · Sunfire Castle Simulator — build 2026-12-17 · ss7</footer>
+  <footer id="foot">State 646 · Sunfire Castle Simulator — build 2026-12-17 · ss8</footer>
 </div>
 <div id="toast"></div>
 <script>
@@ -1229,13 +1230,13 @@
   function jtime(p){ return p.tj > 0 ? p.tj : cfg().jt; }
   function jrole(p){ return p.bb ? 'BB' : 'J'; }
   function joff(p){ return p.bb ? cfg().bb : cfg().jn; }
-  var ALS = ['AIR','BLP','TBR','TbR','osm','OMG','PKB','GYN','EVL','HYg','KOJ','NEW','DFT','HOS','tbr'];
-  var ALCOL = {BLP:'#b8283a', AIR:'#2563eb', TBR:'#1e8449', TbR:'#86e3a1', osm:'#ff8f8f', OMG:'#9b59b6', PKB:'#f2b705', GYN:'#e8890c', EVL:'#14b8c4', HYg:'#8d6e63', KOJ:'#d6336c', NEW:'#9aa5b1', DFT:'#6d4c41', HOS:'#5c7cfa', tbr:'#c5e84a'};
+  var ALS = ['AIR','BLP','TBR','TbR','osm','3X7','PKB','GYN','EVL','HYg','KOJ','NEW','DFT','HOS','tbr'];
+  var ALCOL = {BLP:'#b8283a', AIR:'#2563eb', TBR:'#1e8449', TbR:'#86e3a1', osm:'#ff8f8f', OMG:'#9b59b6', '3X7':'#9b59b6', PKB:'#f2b705', GYN:'#e8890c', EVL:'#14b8c4', HYg:'#8d6e63', KOJ:'#d6336c', NEW:'#9aa5b1', DFT:'#6d4c41', HOS:'#5c7cfa', tbr:'#c5e84a'};
   function pcol(p, i){ return (p && ALCOL[p.al]) || PCOL[(i || 0) % PCOL.length]; }
   function fgOn(hex){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * .299 + g * .587 + b * .114) > 150 ? '#10151b' : '#ffffff'; }
   function chip(tag){ return tag ? '<span class="sr-al" style="background:' + (ALCOL[tag] || '#6b7683') + ';color:' + fgOn(ALCOL[tag] || '#6b7683') + '">' + esc(tag) + '</span>' : ''; }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
-  function load(){ try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if(o && Array.isArray(o.players) && Array.isArray(o.rallies)){ S = o; return true; } } catch(e) {} return false; }
+  function load(){ try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if(o && Array.isArray(o.players) && Array.isArray(o.rallies)){ S = o; S.players.forEach(function(p){ if(p.al === 'OMG') p.al = '3X7'; }); return true; } } catch(e) {} return false; }
   function nid(){ return S.nid++; }
   function player(id){ for(var i = 0; i < S.players.length; i++) if(S.players[i].id === id) return S.players[i]; return null; }
   function pidx(id){ for(var i = 0; i < S.players.length; i++) if(S.players[i].id === id) return i; return 0; }
@@ -1517,38 +1518,63 @@
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast('Plan copied.', true); }, function(){ toast('Copy failed.'); }); else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Plan copied.', true); } catch(x) {} document.body.removeChild(ta); }
   });
   // ---- player list from data/players.json (same file the roster uses) ----
-  var PLIST = [], PLOK = false;
+  var PLIST = [], PLOK = false, LEGACY = {OMG: '3X7'};   // OMG was renamed to 3X7
+  function fold(s){ try { return String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); } catch(e) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ''); } }
   function loadPlayers(){
     var st = $('sPlSt');
     fetch('data/players.json?_=' + Date.now(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(j){
-      var seen = {}, tags = [];
-      Object.keys(j.alliances || {}).forEach(function(tag){ var a = j.alliances[tag] || {}; tags.push(tag); (a.m || []).forEach(function(id){ var p = (j.players || {})[id]; if(!p || seen[id]) return; seen[id] = 1; PLIST.push({id: String(id), n: p.n || ('#' + id), a: tag}); }); });
+      var cand = {}, tags = {};
+      Object.keys(j.alliances || {}).forEach(function(tag){ var a = j.alliances[tag] || {}; (a.m || []).forEach(function(id){ (cand[id] = cand[id] || []).push(tag); }); });
+      Object.keys(cand).forEach(function(id){
+        var p = (j.players || {})[id]; if(!p) return;
+        var c = cand[id], tag = c.indexOf(p.a) >= 0 ? p.a : null;        // the alliance the player is filed under, if he is still in its member list
+        if(!tag){ var cur = c.filter(function(t){ return !LEGACY[t]; }); tag = cur.length ? cur[0] : c[0]; }
+        if(LEGACY[tag]) { if(c.some(function(t){ return !LEGACY[t]; })) tag = c.filter(function(t){ return !LEGACY[t]; })[0]; else tag = LEGACY[tag]; }
+        tags[tag] = 1; var nm = p.n || ('#' + id);
+        PLIST.push({id: String(id), n: nm, a: tag, f: fold(nm), l: nm.toLowerCase()});
+      });
+      PLIST.sort(function(a, b){ if(!a.f !== !b.f) return a.f ? -1 : 1; return a.f < b.f ? -1 : a.f > b.f ? 1 : 0; });
       PLOK = true; if(st) st.textContent = PLIST.length + ' players available' + (j.updated ? ' · list from ' + String(j.updated).slice(0, 16).replace('T', ' ') + ' UTC' : '');
-      var dl = $('sAl'); if(dl && tags.length){ dl.innerHTML = tags.map(function(t){ return '<option value="' + esc(t) + '">'; }).join(''); }
+      var ks = Object.keys(tags).sort(function(a, b){ return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+      var dl = $('sAl'); if(dl && ks.length) dl.innerHTML = ks.map(function(t){ return '<option value="' + esc(t) + '">'; }).join('');
+      var sel = $('sAlf'); if(sel) sel.innerHTML = '<option value="">All alliances</option>' + ks.map(function(t){ return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+      showRes();
     }).catch(function(){ if(st) st.textContent = 'Player list not available here – add players by hand.'; });
   }
-  function searchPl(q){
-    q = q.trim().toLowerCase(); if(q.length < 2) return [];
-    var out = [], have = {}; S.players.forEach(function(p){ if(p.pid) have[p.pid] = 1; });
-    for(var i = 0; i < PLIST.length && out.length < 8; i++){ var p = PLIST[i]; if(have[p.id]) continue; if(p.n.toLowerCase().indexOf(q) >= 0 || p.id.indexOf(q) === 0) out.push(p); }
-    out.sort(function(a, b){ var x = a.n.toLowerCase().indexOf(q) === 0 ? 0 : 1, y = b.n.toLowerCase().indexOf(q) === 0 ? 0 : 1; return x - y || a.n.localeCompare(b.n); });
-    return out;
+  function searchPl(){
+    var q = $('sSrch').value.trim(), fq = fold(q), lq = q.toLowerCase(), al = $('sAlf').value, out = [], more = false, have = {};
+    S.players.forEach(function(p){ if(p.pid) have[p.pid] = 1; });
+    for(var i = 0; i < PLIST.length; i++){
+      var p = PLIST[i]; if(have[p.id]) continue; if(al && p.a !== al) continue;
+      if(q && !((fq && p.f.indexOf(fq) >= 0) || p.l.indexOf(lq) >= 0 || p.id.indexOf(q) === 0)) continue;
+      if(out.length >= 150){ more = true; break; } out.push(p);
+    }
+    if(q && fq){ out.sort(function(a, b){ var x = a.f.indexOf(fq) === 0 ? 0 : 1, y = b.f.indexOf(fq) === 0 ? 0 : 1; return x - y; }); }
+    out.more = more; return out;
   }
-  function freeSlot(){ var occ = occupied(null); for(var i = 0; i < SLOTS.length; i++) if(!occ[i]) return {x: SLOTS[i].x, y: SLOTS[i].y}; return {x: 599, y: 599 + 9}; }
+  function freeSlot(){ var occ = occupied(null); for(var i = 0; i < SLOTS.length; i++) if(!occ[i]) return {x: SLOTS[i].x, y: SLOTS[i].y}; return {x: 599, y: 608}; }
   function addFromList(p){
     var s = freeSlot(); S.players.push({id: nid(), pid: p.id, name: p.n, al: p.a, x: s.x, y: s.y, t: 0, rl: false, bb: false, j: true});
     $('sSrch').value = ''; $('sRes').hidden = true; renderAll();
     var rows = $('sPl').querySelectorAll('tr[data-p]'); if(rows.length){ var f = rows[rows.length - 1].querySelector('[data-f=t]'); if(f){ f.focus(); } }
   }
   function showRes(){
-    var r = searchPl($('sSrch').value), box = $('sRes');
-    if(!r.length){ box.hidden = true; box.innerHTML = ''; return; }
-    box.innerHTML = r.map(function(p, i){ return '<button type="button" data-i="' + i + '">' + chip(p.a) + ' <b>' + esc(p.n) + '</b> <i>' + esc(p.id) + '</i></button>'; }).join(''); box.hidden = false; box._r = r;
+    if(!PLOK) return;
+    var box = $('sRes'), focus = document.activeElement === $('sSrch') || document.activeElement === $('sAlf') || box.getAttribute('data-open') === '1';
+    if(!focus){ return; }
+    var r = searchPl();
+    box.innerHTML = r.map(function(p, i){ return '<button type="button" data-i="' + i + '">' + chip(p.a) + ' <b>' + esc(p.n) + '</b> <i>' + esc(p.id) + '</i></button>'; }).join('') + (r.more ? '<div class="sr-more">More players – keep typing to narrow the list …</div>' : '') || '<div class="sr-more">No player found. Names with fancy characters are found by their plain letters or by ID.</div>';
+    if(!r.length) box.innerHTML = '<div class="sr-more">No player found. Names with fancy characters are found by their plain letters or by the ID.</div>';
+    box.hidden = false; box._r = r;
   }
-  $('sSrch').addEventListener('input', showRes);
-  $('sSrch').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ var b = $('sRes'); if(b._r && b._r.length){ e.preventDefault(); addFromList(b._r[0]); } } else if(e.key === 'Escape'){ $('sRes').hidden = true; } });
+  function openRes(){ $('sRes').setAttribute('data-open', '1'); showRes(); }
+  $('sSrch').addEventListener('focus', openRes);
+  $('sSrch').addEventListener('click', openRes);
+  $('sSrch').addEventListener('input', openRes);
+  $('sAlf').addEventListener('change', function(){ $('sSrch').focus(); openRes(); });
+  $('sSrch').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ var b = $('sRes'); if(b._r && b._r.length){ e.preventDefault(); addFromList(b._r[0]); } } else if(e.key === 'Escape'){ $('sRes').hidden = true; $('sRes').setAttribute('data-open', '0'); } });
   $('sRes').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('button[data-i]') : null; if(b) addFromList($('sRes')._r[+b.getAttribute('data-i')]); });
-  document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('.sr-find')) $('sRes').hidden = true; });
+  document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('.sr-find')){ $('sRes').hidden = true; $('sRes').setAttribute('data-open', '0'); } });
   loadPlayers();
   window.addEventListener('resize', resize);
   var thb = document.getElementById('themeToggle'); if(thb) thb.addEventListener('click', function(){ setTimeout(draw, 50); });
