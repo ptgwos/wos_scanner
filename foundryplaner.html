@@ -1153,6 +1153,19 @@
   #fpToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);background:var(--panel-2);color:var(--text);border:1px solid var(--sp-acc);border-radius:8px;padding:10px 16px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:400;max-width:90vw;}
   #fpToast.show{opacity:1;transform:translate(-50%,0);}
   .fp-hint{margin-top:14px;font-size:12px;color:var(--text-faint);}
+
+  /* ---- large screens (4K at 150 % = 2560 css px, 1440p, ultrawide): wider page, bigger type ---- */
+  @media (min-width:1700px){
+    .wrap{max-width:min(1900px,calc(100vw - 80px));}
+  }
+  @media (min-width:2200px){
+    .wrap{zoom:1.25;max-width:min(1950px,calc((100vw - 80px) / 1.25));}
+    .modal-panel{zoom:1.25;}
+  }
+  @media (min-width:3000px){
+    .wrap{zoom:1.6;max-width:min(2000px,calc((100vw - 80px) / 1.6));}
+    .modal-panel{zoom:1.6;}
+  }
 </style>
 </head>
 <body>
@@ -1186,7 +1199,7 @@
   <div class="fp-cards" id="fpCards"></div>
   </div>
   <div class="fp-hint">Tap + to pick a player (the same player may be placed at several objects, but only once per object), tap a name to change it, × removes it. The chain button links objects: they then always carry the same team. “Substitute” is a placeholder without a name (whoever is online steps in), you can add several. The picture uses a fixed layout (Prototype Sites, Repair Facilities, then Boiler Room, Transit Station, Mercenary Camp, Munition Warehouse and Imperial Foundry at the bottom); untick “Show in picture” to leave an object out. A note under a block appears in the picture when it is filled. The small map (top right of the picture) marks the objects that have a block. “Share map pic” makes a large picture with every team placed at its building (Imperial Foundry included). “Copy text” copies the whole plan as text. Each object has a frame colour (linked objects share it); the same colour marks it on the maps. The title field puts a centred headline on top of both pictures. The plan is stored in this browser only.</div>
-  <footer id="foot">State 646 · Foundry Planner — data: Whiteout Stats API · build 2026-12-10 · fp16</footer>
+  <footer id="foot">State 646 · Foundry Planner — data: Whiteout Stats API · build 2026-12-19 · fp17</footer>
 </div>
 <script>
 (function(){

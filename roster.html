@@ -934,6 +934,19 @@
   .rq-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:0;background:var(--panel-2);color:var(--text-dim);font-size:17px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
   .rq-x:hover{color:var(--text);}
   .rq-x[hidden]{display:none;}
+
+  /* ---- large screens (4K at 150 % = 2560 css px, 1440p, ultrawide): wider page, bigger type ---- */
+  @media (min-width:1700px){
+    .wrap{max-width:min(1900px,calc(100vw - 80px));}
+  }
+  @media (min-width:2200px){
+    .wrap{zoom:1.25;max-width:min(1950px,calc((100vw - 80px) / 1.25));}
+    .modal-panel{zoom:1.25;}
+  }
+  @media (min-width:3000px){
+    .wrap{zoom:1.6;max-width:min(2000px,calc((100vw - 80px) / 1.6));}
+    .modal-panel{zoom:1.6;}
+  }
 </style>
 </head>
 <body>
@@ -968,7 +981,7 @@
     <div class="sx-share-note" id="note"></div>
   </div>
 
-  <footer id="foot">State 646 · Alliance Roster — data: Whiteout Stats API · build 2026-12-02 · r32</footer>
+  <footer id="foot">State 646 · Alliance Roster — data: Whiteout Stats API · build 2026-12-19 · r33</footer>
 </div>
 <script>
 (function(){
