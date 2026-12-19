@@ -1,18 +1,18 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-18",
+ "date": "2026-12-19",
  "count": 29,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Fortress Battles",
+     "name": "Brothers in Arms",
      "category": "Events",
-     "when": "15 Dec 00:00 – 18 Dec 24:00",
-     "begin_ts": 1797292800,
-     "end_ts": 1797638400
+     "when": "18 Dec 00:00 – 19 Dec 24:00",
+     "begin_ts": 1797552000,
+     "end_ts": 1797724800
     },
     {
      "name": "Alliance Championship",
@@ -27,13 +27,6 @@
      "when": "14 Dec 00:00 – 20 Dec 24:00",
      "begin_ts": 1797206400,
      "end_ts": 1797811200
-    },
-    {
-     "name": "Brothers in Arms",
-     "category": "Events",
-     "when": "18 Dec 00:00 – 19 Dec 24:00",
-     "begin_ts": 1797552000,
-     "end_ts": 1797724800
     },
     {
      "name": "Mercenary Prestige",
@@ -99,24 +92,24 @@
      "end_ts": 1798243200
     },
     {
-     "name": "Crazy Joe",
+     "name": "Hero's Mission",
      "category": "Events",
-     "when": "15 Dec 00:00 – 17 Dec 24:00",
-     "begin_ts": 1797292800,
-     "end_ts": 1797552000
+     "when": "23 Dec 00:00 – 25 Dec 24:00",
+     "begin_ts": 1797984000,
+     "end_ts": 1798243200
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "23 Dec 00:00 – 24 Dec 24:00",
+     "begin_ts": 1797984000,
+     "end_ts": 1798156800
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Journey of Light",
-     "category": "Deals",
-     "when": "14 Dec 00:00 – 18 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797638400
-    },
     {
      "name": "Hero Rally",
      "category": "Deals",
@@ -158,6 +151,13 @@
      "when": "21 Dec 00:00 – 22 Dec 24:00",
      "begin_ts": 1797811200,
      "end_ts": 1797984000
+    },
+    {
+     "name": "Journey of Light",
+     "category": "Deals",
+     "when": "14 Dec 00:00 – 18 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797638400
     }
    ]
   },
@@ -189,6 +189,20 @@
    "name": "Frostdragon Tyrant",
    "events": [
     {
+     "name": "Frostwind Journey",
+     "category": "Frostdragon Tyrant",
+     "when": "14 Dec 00:00 – 19 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797724800
+    },
+    {
+     "name": "Champions' Eve",
+     "category": "Frostdragon Tyrant",
+     "when": "16 Dec 00:00 – 19 Dec 24:00",
+     "begin_ts": 1797379200,
+     "end_ts": 1797724800
+    },
+    {
      "name": "Championship Prediction",
      "category": "Frostdragon Tyrant",
      "when": "14 Dec 00:00 – 22 Dec 24:00",
@@ -208,20 +222,6 @@
      "when": "14 Dec 00:00 – 22 Dec 24:00",
      "begin_ts": 1797206400,
      "end_ts": 1797984000
-    },
-    {
-     "name": "Frostwind Journey",
-     "category": "Frostdragon Tyrant",
-     "when": "14 Dec 00:00 – 19 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797724800
-    },
-    {
-     "name": "Champions' Eve",
-     "category": "Frostdragon Tyrant",
-     "when": "16 Dec 00:00 – 19 Dec 24:00",
-     "begin_ts": 1797379200,
-     "end_ts": 1797724800
     },
     {
      "name": "Tyrant's Gift",
