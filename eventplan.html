@@ -1105,6 +1105,7 @@
     .ep-pool{max-height:calc((100vh - 24px) / 1.6);}
     .ap-wrap{max-height:calc(62vh / 1.6);}
   }
+  html.nz .wrap,html.nz .ep-box,html.nz .modal-panel{zoom:1 !important;}
 </style>
 </head>
 <body>
@@ -1153,7 +1154,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-20 · p45</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-20 · p46</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
@@ -1465,7 +1466,10 @@
   }));
   function shotCopy(el, name){
     const bg = getComputedStyle(document.body).backgroundColor;
-    const png = loadH2I().then(h => h.toBlob(el, {pixelRatio: 2, backgroundColor: bg, filter: n => !(n.classList && n.classList.contains('no-shot'))})).then(b => { if(!b) throw new Error('empty'); return b; });
+    // on large screens the page is zoomed by CSS: switch the zoom off while the picture is taken, otherwise the text shifts in the picture
+    let z = 1; for(let n = el; n && n.nodeType === 1; n = n.parentElement){ const v = parseFloat(getComputedStyle(n).zoom); if(v && v !== 1) z *= v; }
+    const root = document.documentElement;
+    const png = loadH2I().then(h => { if(z !== 1) root.classList.add('nz'); return h.toBlob(el, {pixelRatio: 2, backgroundColor: bg, filter: n => !(n.classList && n.classList.contains('no-shot'))}); }).then(b => { root.classList.remove('nz'); if(!b) throw new Error('empty'); return b; }, err => { root.classList.remove('nz'); throw err; });
     const save = () => png.then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved as a file (the clipboard did not accept it).', true); }).catch(() => toast('The image could not be created.'));
     if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
       try { navigator.clipboard.write([new ClipboardItem({'image/png': png})]).then(() => toast('Image copied.', true), save); } catch(x) { save(); }
