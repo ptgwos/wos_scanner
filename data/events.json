@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-19",
- "fetched_at": "2026-12-19T05:27:10Z",
- "count": 29,
+ "api_date": "2026-12-20",
+ "fetched_at": "2026-12-20T05:17:43Z",
+ "count": 23,
  "events": [
   {
    "name": "Hero Rally",
@@ -59,24 +59,6 @@
    "end_ts": 1797984000
   },
   {
-   "name": "Frostwind Journey",
-   "category": "Frostdragon Tyrant",
-   "when": "14 Dec 00:00 – 19 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-20T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797724800
-  },
-  {
-   "name": "Journey of Light",
-   "category": "Deals",
-   "when": "14 Dec 00:00 – 18 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-19T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797638400
-  },
-  {
    "name": "King of Icefield",
    "category": "Events",
    "when": "14 Dec 00:00 – 20 Dec 24:00",
@@ -86,24 +68,6 @@
    "end_ts": 1797811200
   },
   {
-   "name": "Champions' Eve",
-   "category": "Frostdragon Tyrant",
-   "when": "16 Dec 00:00 – 19 Dec 24:00",
-   "begin": "2026-12-16T00:00:00Z",
-   "end": "2026-12-20T00:00:00Z",
-   "begin_ts": 1797379200,
-   "end_ts": 1797724800
-  },
-  {
-   "name": "Dreamscape Memory",
-   "category": "Dreamscape Memory",
-   "when": "16 Dec 00:00 – 18 Dec 24:00",
-   "begin": "2026-12-16T00:00:00Z",
-   "end": "2026-12-19T00:00:00Z",
-   "begin_ts": 1797379200,
-   "end_ts": 1797638400
-  },
-  {
    "name": "Shining City Pack",
    "category": "Deals",
    "when": "16 Dec 00:00 – 20 Dec 24:00",
@@ -111,15 +75,6 @@
    "end": "2026-12-21T00:00:00Z",
    "begin_ts": 1797379200,
    "end_ts": 1797811200
-  },
-  {
-   "name": "Brothers in Arms",
-   "category": "Events",
-   "when": "18 Dec 00:00 – 19 Dec 24:00",
-   "begin": "2026-12-18T00:00:00Z",
-   "end": "2026-12-20T00:00:00Z",
-   "begin_ts": 1797552000,
-   "end_ts": 1797724800
   },
   {
    "name": "Mercenary Prestige",
@@ -138,15 +93,6 @@
    "end": "2026-12-21T00:00:00Z",
    "begin_ts": 1797638400,
    "end_ts": 1797811200
-  },
-  {
-   "name": "Castle Battle",
-   "category": "Events",
-   "when": "19 Dec 2026 12:00 – 17:00",
-   "begin": "2026-12-19T12:00:00Z",
-   "end": "2026-12-19T17:00:00Z",
-   "begin_ts": 1797681600,
-   "end_ts": 1797699600
   },
   {
    "name": "Hall of Heroes",

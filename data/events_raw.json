@@ -1,19 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-19",
- "count": 29,
+ "date": "2026-12-20",
+ "count": 23,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Brothers in Arms",
-     "category": "Events",
-     "when": "18 Dec 00:00 – 19 Dec 24:00",
-     "begin_ts": 1797552000,
-     "end_ts": 1797724800
-    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -29,13 +22,6 @@
      "end_ts": 1797811200
     },
     {
-     "name": "Mercenary Prestige",
-     "category": "Events",
-     "when": "19 Dec 00:00 – 21 Dec 24:00",
-     "begin_ts": 1797638400,
-     "end_ts": 1797897600
-    },
-    {
      "name": "Wild Brawl",
      "category": "Events",
      "when": "19 Dec 00:00 – 20 Dec 24:00",
@@ -43,11 +29,11 @@
      "end_ts": 1797811200
     },
     {
-     "name": "Castle Battle",
+     "name": "Mercenary Prestige",
      "category": "Events",
-     "when": "19 Dec 2026 12:00 – 17:00",
-     "begin_ts": 1797681600,
-     "end_ts": 1797699600
+     "when": "19 Dec 00:00 – 21 Dec 24:00",
+     "begin_ts": 1797638400,
+     "end_ts": 1797897600
     },
     {
      "name": "Alliance Championship",
@@ -118,18 +104,18 @@
      "end_ts": 1797811200
     },
     {
-     "name": "Journey Treasures",
-     "category": "Deals",
-     "when": "7 Dec 2026 00:00 – 3 Jan 2027 24:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1799020800
-    },
-    {
      "name": "Shining City Pack",
      "category": "Deals",
      "when": "16 Dec 00:00 – 20 Dec 24:00",
      "begin_ts": 1797379200,
      "end_ts": 1797811200
+    },
+    {
+     "name": "Journey Treasures",
+     "category": "Deals",
+     "when": "7 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1799020800
     },
     {
      "name": "Hall of Heroes",
@@ -151,25 +137,6 @@
      "when": "21 Dec 00:00 – 22 Dec 24:00",
      "begin_ts": 1797811200,
      "end_ts": 1797984000
-    },
-    {
-     "name": "Journey of Light",
-     "category": "Deals",
-     "when": "14 Dec 00:00 – 18 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797638400
-    }
-   ]
-  },
-  {
-   "name": "Dreamscape Memory",
-   "events": [
-    {
-     "name": "Dreamscape Memory",
-     "category": "Dreamscape Memory",
-     "when": "16 Dec 00:00 – 18 Dec 24:00",
-     "begin_ts": 1797379200,
-     "end_ts": 1797638400
     }
    ]
   },
@@ -189,18 +156,11 @@
    "name": "Frostdragon Tyrant",
    "events": [
     {
-     "name": "Frostwind Journey",
+     "name": "Dragonborn's Truck",
      "category": "Frostdragon Tyrant",
-     "when": "14 Dec 00:00 – 19 Dec 24:00",
+     "when": "14 Dec 00:00 – 20 Dec 24:00",
      "begin_ts": 1797206400,
-     "end_ts": 1797724800
-    },
-    {
-     "name": "Champions' Eve",
-     "category": "Frostdragon Tyrant",
-     "when": "16 Dec 00:00 – 19 Dec 24:00",
-     "begin_ts": 1797379200,
-     "end_ts": 1797724800
+     "end_ts": 1797811200
     },
     {
      "name": "Championship Prediction",
@@ -208,13 +168,6 @@
      "when": "14 Dec 00:00 – 22 Dec 24:00",
      "begin_ts": 1797206400,
      "end_ts": 1797984000
-    },
-    {
-     "name": "Dragonborn's Truck",
-     "category": "Frostdragon Tyrant",
-     "when": "14 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797811200
     },
     {
      "name": "Frostdragon Tyrant",
