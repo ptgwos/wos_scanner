@@ -1088,6 +1088,23 @@
   .ep-sums{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} .ep-sum{min-width:0;}
   @media (max-width:640px){ .ep-seg{display:flex;align-self:stretch;} html body .ep-seg button.ep-sg{flex:1;padding:4px 4px;font-size:11px;letter-spacing:0;} }
   @media (prefers-reduced-motion:reduce){ .ep-seg-i,html body .ep-seg button.ep-sg{transition:none;} }
+
+  /* ---- large screens (4K at 150 % = 2560 css px, 1440p, ultrawide): wider page, bigger type ---- */
+  @media (min-width:1700px){
+    .wrap{max-width:min(1900px,calc(100vw - 80px));}
+  }
+  @media (min-width:2200px){
+    .wrap{zoom:1.25;max-width:min(1950px,calc((100vw - 80px) / 1.25));}
+    .ep-box,.modal-panel,#toast{zoom:1.25;}
+    .ep-pool{max-height:calc((100vh - 24px) / 1.25);}
+    .ap-wrap{max-height:calc(62vh / 1.25);}
+  }
+  @media (min-width:3000px){
+    .wrap{zoom:1.6;max-width:min(2000px,calc((100vw - 80px) / 1.6));}
+    .ep-box,.modal-panel,#toast{zoom:1.6;}
+    .ep-pool{max-height:calc((100vh - 24px) / 1.6);}
+    .ap-wrap{max-height:calc(62vh / 1.6);}
+  }
 </style>
 </head>
 <body>
@@ -1136,7 +1153,7 @@
   </div>
 
   <div class="sx-share-note ep-note" id="note"></div>
-  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-13 · p44</footer>
+  <footer id="foot">State 646 · Event Planner — players: Whiteout Stats API (up to 60 minutes old) · build 2026-12-20 · p45</footer>
 </div>
 <div id="modal" class="ep-modal" hidden></div>
 <div id="toast"></div>
