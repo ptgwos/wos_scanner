@@ -1188,7 +1188,7 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-21 · ma8</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-21 · ma9</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
@@ -1293,6 +1293,7 @@
           else d.events.push({id: 'e' + Date.now(), title: a.p_title, d1: a.p_d1, d2: a.p_d2, d3: a.p_d3, closed: !!a.p_closed, t: Date.now()});
           save(d); return Promise.resolve(); },
         evDel: function(c, id){ if(!can(c).super) return Promise.reject(new Error('Not allowed (super admin only).')); var d = load(); d.events = d.events.filter(function(x){ return x.id !== id; }); d.entries = d.entries.filter(function(x){ return x.event_id !== id; }); save(d); return Promise.resolve(); }
+        ,ren: function(c, ev, names){ var n = need(c, 'view'); if(n) return n; var d = load(), k = 0; d.entries.forEach(function(e){ if(e.event_id === ev && names[e.pid] && names[e.pid] !== e.name){ e.name = names[e.pid]; k++; } }); save(d); return Promise.resolve({updated: k}); }
         ,imp: function(c, ev, list, ow){ var n = need(c, 'manage'); if(n) return n; var d = load(), r = {inserted: 0, updated: 0, skipped: 0, invalid: 0, errors: []};
           list.forEach(function(x){
             if(!/^[0-9]{1,20}$/.test(x.pid) || !x.name){ r.invalid++; r.errors.push({pid: x.pid, error: 'Invalid player ID.'}); return; }
@@ -1328,6 +1329,7 @@
       del: function(c, id){ return rpc('ap_entry_delete', {p_code: c, p_id: id}); },
       evSave: function(c, a){ a.p_code = c; return rpc('ap_event_save', a); },
       evDel: function(c, id){ return rpc('ap_event_delete', {p_code: c, p_id: id}); },
+      ren: function(c, ev, names){ return rpc('ap_rename', {p_code: c, p_event: ev, p_names: names}); },
       imp: function(c, ev, list, ow){ return rpc('ap_import', {p_code: c, p_event: ev, p_entries: list, p_overwrite: !!ow}); }
     };
   })();
@@ -1339,11 +1341,12 @@
   function ovShell(){
     var ov = $('apOv'); ov.style.display = '';
     ov.innerHTML = '<h2>Overview <span class="ap-tag">authorised only</span></h2><p class="ap-sub">Everything people signed up with. Click a column to sort, click a row for all chosen times.</p>' +
-      '<div class="ap-bar"><select class="ap-in" id="oEv" style="min-width:200px"></select>' + '<button type="button" class="btn" id="oAs" style="width:auto;padding:7px 16px">Assign slots</button>' + (CAN.manage ? '<button type="button" class="btn btn-secondary" id="oMg">Manage weeks</button>' : '') + (CAN.manage ? '<button type="button" class="btn btn-secondary" id="oIm">Import</button>' : '') + '<button type="button" class="btn btn-secondary" id="oCp">Copy table</button><button type="button" class="btn btn-secondary" id="oRl">Reload</button><span class="ap-st" id="oCnt"></span></div>' +
+      '<div class="ap-bar"><select class="ap-in" id="oEv" style="min-width:200px"></select>' + '<button type="button" class="btn" id="oAs" style="width:auto;padding:7px 16px">Assign slots</button>' + (CAN.manage ? '<button type="button" class="btn btn-secondary" id="oMg">Manage weeks</button>' : '') + (CAN.manage ? '<button type="button" class="btn btn-secondary" id="oIm">Import</button>' : '') + '<button type="button" class="btn btn-secondary" id="oCp">Copy table</button><button type="button" class="btn btn-secondary" id="oRl">Reload</button><button type="button" class="btn btn-secondary" id="oNm" title="Compare the names with the current member list">Update names</button><span class="ap-st" id="oCnt"></span></div>' +
       '<div class="ap-tabs"><button type="button" class="ap-tab" data-t="p">Players</button><button type="button" class="ap-tab" data-t="s">Time slots</button></div>' +
       '<div class="ap-bar" id="oFl"></div><div id="oBody"></div>';
     $('oEv').addEventListener('change', function(){ O.evId = this.value; ovLoad(); });
     $('oRl').addEventListener('click', function(){ ovLoad(true); });
+    $('oNm').addEventListener('click', openNames);
     $('oCp').addEventListener('click', copyTable);
     if($('oMg')) $('oMg').addEventListener('click', openMg);
     if($('oIm')) $('oIm').addEventListener('click', openIm);
@@ -1631,6 +1634,36 @@
   }
 
   /* ---------- manage weeks ---------- */
+  // ---- update names: compare the names of the sign-ups with the current member list (data/players.json, no API call) ----
+  function nmClean(n){ return String(n == null ? '' : n).replace(/\s+/g, ' ').trim(); }
+  function openNames(){
+    if(!O.evId){ toast('Please choose a week first.'); return; }
+    var m = $('apM'), mp = $('apMp'), b = $('oNm'); b.disabled = true;
+    fetch('data/players.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }, function(){ return null; }).then(function(pl){
+      b.disabled = false;
+      if(!pl || !pl.players){ toast('The member list could not be loaded.'); return; }
+      var ch = [], gone = 0;
+      O.rows.forEach(function(r){
+        var p = pl.players[r.pid]; if(!p){ gone++; return; }
+        var nn = nmClean(p.n).slice(0, 60); if(nn && nn !== nmClean(r.name)) ch.push({pid: r.pid, old: nmClean(r.name), nw: nn, tag: r.tag});
+      });
+      var rest = gone ? '<p class="ap-note">' + gone + ' sign-up' + (gone > 1 ? 's are' : ' is') + ' not in the member list (left the state, or players without a feed entry). Their names stay as they are.</p>' : '';
+      if(!ch.length){ toast('All names are up to date.' + (gone ? ' (' + gone + ' not in the member list)' : ''), true); return; }
+      ch.sort(function(a, z){ return a.old.toLowerCase() < z.old.toLowerCase() ? -1 : 1; });
+      mp.innerHTML = '<h3>Update names</h3><p class="ap-note" style="margin-top:0">' + ch.length + ' player' + (ch.length > 1 ? 's have' : ' has') + ' a different name in the current member list' + (pl.updated ? ' (list from ' + esc(String(pl.updated).replace('T', ' ').slice(0, 16)) + ' UTC)' : '') + '. Only the name is changed, nothing else.</p>' +
+        '<div style="max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:6px"><table class="ap-tb"><tbody>' +
+        ch.map(function(c){ return '<tr><td class="l">' + esc(c.old) + '</td><td style="text-align:center;color:var(--text-faint)">→</td><td class="l nm">' + esc(c.nw) + '</td><td class="l">' + (c.tag ? '<span class="ap-tag">' + esc(c.tag) + '</span>' : '') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' + rest +
+        '<div class="ap-ma"><button type="button" class="btn btn-secondary" id="nmNo">Cancel</button><button type="button" class="btn" id="nmGo">Update ' + ch.length + ' name' + (ch.length > 1 ? 's' : '') + '</button></div>';
+      m.classList.add('open');
+      $('nmNo').addEventListener('click', function(){ m.classList.remove('open'); });
+      $('nmGo').addEventListener('click', function(){
+        var go = this, map = {}; ch.forEach(function(c){ map[c.pid] = c.nw; }); go.disabled = true; go.textContent = 'Updating …';
+        api.ren(code, O.evId, map).then(function(r){ toast((r && r.updated != null ? r.updated : ch.length) + ' name(s) updated.', true); m.classList.remove('open'); ovLoad(); })
+          .catch(function(e){ toast(e.message); go.disabled = false; go.textContent = 'Update ' + ch.length + ' name' + (ch.length > 1 ? 's' : ''); });
+      });
+    });
+  }
   function openMg(){
     var m = $('apM'), mp = $('apMp');
     function form(id){
