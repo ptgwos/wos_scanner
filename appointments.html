@@ -1054,6 +1054,8 @@
   .ap-p{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px 18px 18px;margin:0 0 16px;}
   .ap-p h2{font-size:15px;margin:0 0 4px;color:var(--ice);font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .ap-p h2 .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:rgba(255,180,0,.16);color:var(--gold);font-size:13px;align-items:center;justify-content:center;}
+  .ap-nt{min-height:78px;resize:vertical;line-height:1.45;font-family:inherit;}
+  .ap-cc{font-size:11.5px;color:var(--text-faint);text-align:right;margin-top:4px;}
   .ap-sub{color:var(--text-faint);font-size:12.5px;margin:0 0 12px;line-height:1.45;}
   .ap-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
   .ap-row .f{display:flex;flex-direction:column;gap:5px;flex:1 1 200px;min-width:0;}
@@ -1228,13 +1230,19 @@
           <span class="sw" style="background:rgba(255,160,60,.15)"></span>few <span class="sw" style="background:rgba(255,110,50,.4)"></span>some <span class="sw" style="background:rgba(255,50,60,.66)"></span>many</p>
         <div class="ap-days" id="apDays"></div>
       </div>
+      <div class="ap-p">
+        <h2><span class="n">4</span> Notes</h2>
+        <p class="ap-sub">Optional. Anything the admins should know, for example times you cannot make it or why a slot matters to you.</p>
+        <textarea class="ap-in ap-nt" id="apNote" maxlength="300" rows="3" placeholder="Notes (optional)"></textarea>
+        <div class="ap-cc"><span id="apNoteC">0</span> / 300</div>
+      </div>
       <div class="ap-p ap-save">
         <button type="button" class="btn" id="apSave">Save my appointment</button>
         <span class="ap-st" id="apSaveS"></span>
       </div>
     </div>
   </div>
-  <footer id="foot">State 646 · Appointments — data: Supabase · build 2026-11-27 · ap8</footer>
+  <footer id="foot">State 646 · Appointments — data: Supabase · build 2026-12-21 · ap9</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1313,8 +1321,8 @@
           if(!/^[0-9]{1,20}$/.test(a.p_pid)) return Promise.reject(new Error('Invalid player ID.'));
           var any = false; for(var i = 1; i <= 3; i++){ var s = a.p_slots[String(i)] || []; if(!s.length) continue; any = true; if(s.length < 3) return Promise.reject(new Error('Pick at least 3 times for every day you sign up for.')); } if(!any) return Promise.reject(new Error('Pick at least one day.'));
           var e = d.entries.filter(function(x){ return x.event_id === a.p_event && x.pid === a.p_pid; })[0];
-          if(e){ e.prev = {vals: e.vals, slots: e.slots, at: e.updated_at}; e.name = a.p_name; e.tag = a.p_tag; e.vals = a.p_vals; e.slots = a.p_slots; e.version++; e.updated_at = new Date().toISOString(); }
-          else d.entries.push({id: 'm' + Date.now(), event_id: a.p_event, pid: a.p_pid, name: a.p_name, tag: a.p_tag, vals: a.p_vals, slots: a.p_slots, version: 1, updated_at: new Date().toISOString()});
+          if(e){ e.prev = {vals: e.vals, slots: e.slots, at: e.updated_at}; e.name = a.p_name; e.tag = a.p_tag; e.vals = a.p_vals; e.slots = a.p_slots; if(a.p_note != null) e.note = a.p_note || null; e.version++; e.updated_at = new Date().toISOString(); }
+          else d.entries.push({id: 'm' + Date.now(), event_id: a.p_event, pid: a.p_pid, name: a.p_name, tag: a.p_tag, vals: a.p_vals, slots: a.p_slots, note: a.p_note || null, version: 1, updated_at: new Date().toISOString()});
           save(d); return Promise.resolve({ok: true});
         },
         evList: function(c){ var n = need(c, 'view'); if(n) return n; var d = load(); return Promise.resolve(cp(d.events).sort(function(a, b){ return b.t - a.t; }).map(function(e){ e.n = d.entries.filter(function(x){ return x.event_id === e.id; }).length; return e; })); },
@@ -1570,13 +1578,14 @@
       if(tk !== loadTok || !e) return;
       VK.forEach(function(k){ setVal(k, e.vals ? e.vals[k] : null); });
       F.slots = {'1': (e.slots['1'] || []).slice(), '2': (e.slots['2'] || []).slice(), '3': (e.slots['3'] || []).slice()};
+      $('apNote').value = e.note || ''; noteCount();
       if(!D.players[pid] && e.name) $('apNm').value = e.name;
       loadedPid = pid; drawDays(); whoUpdate();
       $('apSaveS').className = 'ap-st'; $('apSaveS').textContent = 'Your earlier entry was loaded. Saving will replace it.';
     }).catch(function(){});
   }
   function clearData(){
-    VK.forEach(function(k){ setVal(k, null); }); F.slots = {'1': [], '2': [], '3': []}; loadedPid = ''; ocrMsg(''); drawDays();
+    VK.forEach(function(k){ setVal(k, null); }); F.slots = {'1': [], '2': [], '3': []}; $('apNote').value = ''; noteCount(); loadedPid = ''; ocrMsg(''); drawDays();
   }
   function onId(){ whoUpdate(); if(loadedPid && who.pid !== loadedPid){ clearData(); $('apSaveS').textContent = ''; } loadMine(); }
 
@@ -1632,6 +1641,9 @@
   document.querySelectorAll('.ap-vals .ap-in').forEach(function(i){ i.addEventListener('input', function(){ i.classList.remove('ocrf'); }); });
   document.querySelectorAll('.ap-vals .ap-in').forEach(function(i){ i.addEventListener('change', function(){ var k = i.getAttribute('data-k'), v = parseVal(i.value, k.charAt(0) === 's'); if(v !== undefined && !isNaN(v)) i.value = fmt(v); }); });
 
+  function noteCount(){ $('apNoteC').textContent = $('apNote').value.length; }
+  $('apNote').addEventListener('input', noteCount);
+
   /* ---------- save ---------- */
   $('apSave').addEventListener('click', function(){
     var s = $('apSaveS'); s.className = 'ap-st';
@@ -1642,7 +1654,7 @@
     var days = 0; for(var i = 0; i < 3; i++){ var cn = F.slots[DAYS[i].k].length; if(cn) days++; if(cn && cn < 3){ s.className = 'ap-st bad'; s.textContent = 'Please pick at least 3 times on ' + DAYS[i].n + ' (or clear that day if you do not need it).'; return; } }
     if(!days){ s.className = 'ap-st bad'; s.textContent = 'Please pick at least one day with at least 3 times.'; return; }
     var b = $('apSave'); b.disabled = true; s.textContent = 'Saving …';
-    api.save({p_event: EV.id, p_pid: who.pid, p_name: name, p_tag: who.tag || '', p_vals: rv.vals, p_slots: F.slots}).then(function(){
+    api.save({p_event: EV.id, p_pid: who.pid, p_name: name, p_tag: who.tag || '', p_vals: rv.vals, p_slots: F.slots, p_note: $('apNote').value.replace(/\s+/g, ' ').trim().slice(0, 300)}).then(function(){
       var nm = name;
       clearData(); $('apAl').value = ''; fillPlayers(''); $('apId').value = ''; $('apNm').value = ''; whoUpdate();
       s.className = 'ap-st good'; s.textContent = 'Saved for ' + nm + '. The form is empty again, so you can sign up another account. Come back any time to change an entry.'; toast('Saved ✓', true);

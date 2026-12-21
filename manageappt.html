@@ -1158,6 +1158,8 @@
   .as-p .rk{font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(120,140,190,.18);color:var(--text-dim);margin-left:auto;} .as-p.first .rk{background:rgba(255,180,0,.2);color:var(--gold);}
   .as-p .st{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;} .as-p .st span{display:flex;justify-content:space-between;gap:6px;color:var(--text-faint);} .as-p .st span b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
   .as-p .st span.rel b{color:var(--gold);font-weight:800;}
+  .as-p .nt{margin-top:6px;padding:5px 8px;border-left:2px solid var(--ice-dim);background:rgba(111,227,255,.06);border-radius:0 4px 4px 0;font-size:12px;line-height:1.4;color:var(--text-dim);word-break:break-word;}
+  .as-p .nt b{color:var(--ice);font-weight:700;}
   .as-p .go{margin-top:7px;width:100%;padding:5px 8px;font-size:12px;}
   .as-hint{font-size:12.5px;color:var(--text-faint);margin:0 0 8px;}
   @media (max-width:640px){
@@ -1186,7 +1188,7 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-11-27 · ma7</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-21 · ma8</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
@@ -1279,8 +1281,8 @@
           if(!/^[0-9]{1,20}$/.test(a.p_pid)) return Promise.reject(new Error('Invalid player ID.'));
           for(var i = 1; i <= 3; i++){ var s = a.p_slots[String(i)]; if(!s || s.length < 3) return Promise.reject(new Error('Pick at least 3 times for every day.')); }
           var e = d.entries.filter(function(x){ return x.event_id === a.p_event && x.pid === a.p_pid; })[0];
-          if(e){ e.prev = {vals: e.vals, slots: e.slots, at: e.updated_at}; e.name = a.p_name; e.tag = a.p_tag; e.vals = a.p_vals; e.slots = a.p_slots; e.version++; e.updated_at = new Date().toISOString(); }
-          else d.entries.push({id: 'm' + Date.now(), event_id: a.p_event, pid: a.p_pid, name: a.p_name, tag: a.p_tag, vals: a.p_vals, slots: a.p_slots, version: 1, updated_at: new Date().toISOString()});
+          if(e){ e.prev = {vals: e.vals, slots: e.slots, at: e.updated_at}; e.name = a.p_name; e.tag = a.p_tag; e.vals = a.p_vals; e.slots = a.p_slots; if(a.p_note != null) e.note = a.p_note || null; e.version++; e.updated_at = new Date().toISOString(); }
+          else d.entries.push({id: 'm' + Date.now(), event_id: a.p_event, pid: a.p_pid, name: a.p_name, tag: a.p_tag, vals: a.p_vals, slots: a.p_slots, note: a.p_note || null, version: 1, updated_at: new Date().toISOString()});
           save(d); return Promise.resolve({ok: true});
         },
         evList: function(c){ var n = need(c, 'view'); if(n) return n; var d = load(); return Promise.resolve(cp(d.events).sort(function(a, b){ return b.t - a.t; }).map(function(e){ e.n = d.entries.filter(function(x){ return x.event_id === e.id; }).length; return e; })); },
@@ -1506,6 +1508,7 @@
       var rk = REL[d];
       return '<div class="as-p' + (fst ? ' first' : '') + '" draggable="true" data-pid="' + esc(r.pid) + '"><div class="h"><b>' + esc(r.name) + '</b>' + (r.tag ? '<span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '<span class="rk">' + (c.pos === 0 ? '1st choice' : 'Alt #' + c.pos) + ' · ' + (r.slots[d] || []).length + ' times</span></div>' +
         '<div class="st">' + st('FC', 'fc') + st('Constr.', 'sc', rk === 'sc') + st('rFC', 'fcr') + st('Research', 'sr', rk === 'sr') + st('Shards', 'fcs') + st('Troops', 'st', rk === 'st') + '<span></span>' + st('General', 'sg') + '</div>' +
+        (r.note ? '<div class="nt"><b>Note:</b> ' + esc(r.note) + '</div>' : '') +
         '<button type="button" class="btn btn-secondary go" data-go="' + esc(r.pid) + '">Assign here</button></div>';
     }
     h += '<div class="as-sec">First choice (' + first.length + ')</div><div class="as-pl">' + (first.map(function(c){ return tile(c, true); }).join('') || '<span class="as-hint">nobody</span>') + '</div>' +
