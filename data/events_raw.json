@@ -1,33 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-20",
- "count": 23,
+ "date": "2026-12-21",
+ "count": 20,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Alliance Championship",
-     "category": "Events",
-     "when": "14 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797811200
-    },
-    {
-     "name": "King of Icefield",
-     "category": "Events",
-     "when": "14 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797811200
-    },
-    {
-     "name": "Wild Brawl",
-     "category": "Events",
-     "when": "19 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797638400,
-     "end_ts": 1797811200
-    },
     {
      "name": "Mercenary Prestige",
      "category": "Events",
@@ -90,26 +69,33 @@
      "when": "23 Dec 00:00 – 24 Dec 24:00",
      "begin_ts": 1797984000,
      "end_ts": 1798156800
+    },
+    {
+     "name": "Armament Competition",
+     "category": "Events",
+     "when": "25 Dec 00:00 – 26 Dec 24:00",
+     "begin_ts": 1798156800,
+     "end_ts": 1798329600
+    },
+    {
+     "name": "King of Icefield",
+     "category": "Events",
+     "when": "14 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797206400,
+     "end_ts": 1797811200
+    },
+    {
+     "name": "Wild Brawl",
+     "category": "Events",
+     "when": "19 Dec 00:00 – 20 Dec 24:00",
+     "begin_ts": 1797638400,
+     "end_ts": 1797811200
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Hero Rally",
-     "category": "Deals",
-     "when": "7 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1797811200
-    },
-    {
-     "name": "Shining City Pack",
-     "category": "Deals",
-     "when": "16 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797379200,
-     "end_ts": 1797811200
-    },
     {
      "name": "Journey Treasures",
      "category": "Deals",
@@ -155,13 +141,6 @@
   {
    "name": "Frostdragon Tyrant",
    "events": [
-    {
-     "name": "Dragonborn's Truck",
-     "category": "Frostdragon Tyrant",
-     "when": "14 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797811200
-    },
     {
      "name": "Championship Prediction",
      "category": "Frostdragon Tyrant",

@@ -1,18 +1,9 @@
 {
  "kid": 646,
- "api_date": "2026-12-20",
- "fetched_at": "2026-12-20T05:17:43Z",
- "count": 23,
+ "api_date": "2026-12-21",
+ "fetched_at": "2026-12-21T05:53:48Z",
+ "count": 20,
  "events": [
-  {
-   "name": "Hero Rally",
-   "category": "Deals",
-   "when": "7 Dec 00:00 – 20 Dec 24:00",
-   "begin": "2026-12-07T00:00:00Z",
-   "end": "2026-12-21T00:00:00Z",
-   "begin_ts": 1796601600,
-   "end_ts": 1797811200
-  },
   {
    "name": "Journey Treasures",
    "category": "Deals",
@@ -23,15 +14,6 @@
    "end_ts": 1799020800
   },
   {
-   "name": "Alliance Championship",
-   "category": "Events",
-   "when": "14 Dec 00:00 – 20 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-21T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797811200
-  },
-  {
    "name": "Championship Prediction",
    "category": "Frostdragon Tyrant",
    "when": "14 Dec 00:00 – 22 Dec 24:00",
@@ -39,15 +21,6 @@
    "end": "2026-12-23T00:00:00Z",
    "begin_ts": 1797206400,
    "end_ts": 1797984000
-  },
-  {
-   "name": "Dragonborn's Truck",
-   "category": "Frostdragon Tyrant",
-   "when": "14 Dec 00:00 – 20 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-21T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797811200
   },
   {
    "name": "Frostdragon Tyrant",
@@ -65,15 +38,6 @@
    "begin": "2026-12-14T00:00:00Z",
    "end": "2026-12-21T00:00:00Z",
    "begin_ts": 1797206400,
-   "end_ts": 1797811200
-  },
-  {
-   "name": "Shining City Pack",
-   "category": "Deals",
-   "when": "16 Dec 00:00 – 20 Dec 24:00",
-   "begin": "2026-12-16T00:00:00Z",
-   "end": "2026-12-21T00:00:00Z",
-   "begin_ts": 1797379200,
    "end_ts": 1797811200
   },
   {
@@ -210,6 +174,15 @@
    "end": "2026-12-25T00:00:00Z",
    "begin_ts": 1797984000,
    "end_ts": 1798156800
+  },
+  {
+   "name": "Armament Competition",
+   "category": "Events",
+   "when": "25 Dec 00:00 – 26 Dec 24:00",
+   "begin": "2026-12-25T00:00:00Z",
+   "end": "2026-12-27T00:00:00Z",
+   "begin_ts": 1798156800,
+   "end_ts": 1798329600
   }
  ]
 }
