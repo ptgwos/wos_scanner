@@ -1,18 +1,18 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-21",
- "count": 20,
+ "date": "2026-12-22",
+ "count": 25,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Mercenary Prestige",
+     "name": "Armament Competition",
      "category": "Events",
-     "when": "19 Dec 00:00 – 21 Dec 24:00",
-     "begin_ts": 1797638400,
-     "end_ts": 1797897600
+     "when": "21 Dec 00:00 – 22 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1797984000
     },
     {
      "name": "Alliance Championship",
@@ -27,13 +27,6 @@
      "when": "21 Dec 00:00 – 26 Dec 24:00",
      "begin_ts": 1797811200,
      "end_ts": 1798329600
-    },
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "21 Dec 00:00 – 22 Dec 24:00",
-     "begin_ts": 1797811200,
-     "end_ts": 1797984000
     },
     {
      "name": "Canyon Clash",
@@ -78,31 +71,17 @@
      "end_ts": 1798329600
     },
     {
-     "name": "King of Icefield",
+     "name": "State of Power",
      "category": "Events",
-     "when": "14 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797811200
-    },
-    {
-     "name": "Wild Brawl",
-     "category": "Events",
-     "when": "19 Dec 00:00 – 20 Dec 24:00",
-     "begin_ts": 1797638400,
-     "end_ts": 1797811200
+     "when": "26 Dec 00:00 – 27 Dec 24:00",
+     "begin_ts": 1798243200,
+     "end_ts": 1798416000
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Journey Treasures",
-     "category": "Deals",
-     "when": "7 Dec 2026 00:00 – 3 Jan 2027 24:00",
-     "begin_ts": 1796601600,
-     "end_ts": 1799020800
-    },
     {
      "name": "Hall of Heroes",
      "category": "Deals",
@@ -111,18 +90,79 @@
      "end_ts": 1797984000
     },
     {
-     "name": "Hero Rally",
-     "category": "Deals",
-     "when": "21 Dec 2026 00:00 – 3 Jan 2027 24:00",
-     "begin_ts": 1797811200,
-     "end_ts": 1799020800
-    },
-    {
      "name": "Tundra Trading Station",
      "category": "Deals",
      "when": "21 Dec 00:00 – 22 Dec 24:00",
      "begin_ts": 1797811200,
      "end_ts": 1797984000
+    },
+    {
+     "name": "Journey Treasures",
+     "category": "Deals",
+     "when": "7 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1796601600,
+     "end_ts": 1799020800
+    },
+    {
+     "name": "Hero Rally",
+     "category": "Deals",
+     "when": "21 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1799020800
+    }
+   ]
+  },
+  {
+   "name": "Christmas Festival",
+   "events": [
+    {
+     "name": "Find the Santa",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
+    },
+    {
+     "name": "Holiday Greetings",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
+    },
+    {
+     "name": "Ice Bomb Frenzy",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
+    },
+    {
+     "name": "King of the Frost",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
+    },
+    {
+     "name": "Penguin Park",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
+    },
+    {
+     "name": "Penguin Shop",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 29 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798588800
+    },
+    {
+     "name": "Top-up Benefits",
+     "category": "Christmas Festival",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
     }
    ]
   },

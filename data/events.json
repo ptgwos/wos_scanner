@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-21",
- "fetched_at": "2026-12-21T05:53:48Z",
- "count": 20,
+ "api_date": "2026-12-22",
+ "fetched_at": "2026-12-22T06:51:14Z",
+ "count": 25,
  "events": [
   {
    "name": "Journey Treasures",
@@ -30,33 +30,6 @@
    "end": "2026-12-23T00:00:00Z",
    "begin_ts": 1797206400,
    "end_ts": 1797984000
-  },
-  {
-   "name": "King of Icefield",
-   "category": "Events",
-   "when": "14 Dec 00:00 – 20 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-21T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797811200
-  },
-  {
-   "name": "Mercenary Prestige",
-   "category": "Events",
-   "when": "19 Dec 00:00 – 21 Dec 24:00",
-   "begin": "2026-12-19T00:00:00Z",
-   "end": "2026-12-22T00:00:00Z",
-   "begin_ts": 1797638400,
-   "end_ts": 1797897600
-  },
-  {
-   "name": "Wild Brawl",
-   "category": "Events",
-   "when": "19 Dec 00:00 – 20 Dec 24:00",
-   "begin": "2026-12-19T00:00:00Z",
-   "end": "2026-12-21T00:00:00Z",
-   "begin_ts": 1797638400,
-   "end_ts": 1797811200
   },
   {
    "name": "Hall of Heroes",
@@ -140,6 +113,15 @@
    "end_ts": 1797984000
   },
   {
+   "name": "Find the Santa",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798502400
+  },
+  {
    "name": "Fishing Tournament",
    "category": "Fishing Tournament",
    "when": "22 Dec 00:00 – 24 Dec 24:00",
@@ -156,6 +138,60 @@
    "end": "2026-12-26T00:00:00Z",
    "begin_ts": 1797897600,
    "end_ts": 1798243200
+  },
+  {
+   "name": "Holiday Greetings",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798502400
+  },
+  {
+   "name": "Ice Bomb Frenzy",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798502400
+  },
+  {
+   "name": "King of the Frost",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798502400
+  },
+  {
+   "name": "Penguin Park",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798502400
+  },
+  {
+   "name": "Penguin Shop",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 29 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-30T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798588800
+  },
+  {
+   "name": "Top-up Benefits",
+   "category": "Christmas Festival",
+   "when": "22 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-22T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1797897600,
+   "end_ts": 1798502400
   },
   {
    "name": "Hero's Mission",
@@ -183,6 +219,15 @@
    "end": "2026-12-27T00:00:00Z",
    "begin_ts": 1798156800,
    "end_ts": 1798329600
+  },
+  {
+   "name": "State of Power",
+   "category": "Events",
+   "when": "26 Dec 00:00 – 27 Dec 24:00",
+   "begin": "2026-12-26T00:00:00Z",
+   "end": "2026-12-28T00:00:00Z",
+   "begin_ts": 1798243200,
+   "end_ts": 1798416000
   }
  ]
 }
