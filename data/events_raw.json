@@ -1,19 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-22",
- "count": 25,
+ "date": "2026-12-23",
+ "count": 22,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "21 Dec 00:00 – 22 Dec 24:00",
-     "begin_ts": 1797811200,
-     "end_ts": 1797984000
-    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -76,26 +69,19 @@
      "when": "26 Dec 00:00 – 27 Dec 24:00",
      "begin_ts": 1798243200,
      "end_ts": 1798416000
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "27 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1798329600,
+     "end_ts": 1798502400
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Hall of Heroes",
-     "category": "Deals",
-     "when": "20 Dec 00:00 – 22 Dec 24:00",
-     "begin_ts": 1797724800,
-     "end_ts": 1797984000
-    },
-    {
-     "name": "Tundra Trading Station",
-     "category": "Deals",
-     "when": "21 Dec 00:00 – 22 Dec 24:00",
-     "begin_ts": 1797811200,
-     "end_ts": 1797984000
-    },
     {
      "name": "Journey Treasures",
      "category": "Deals",
@@ -109,6 +95,13 @@
      "when": "21 Dec 2026 00:00 – 3 Jan 2027 24:00",
      "begin_ts": 1797811200,
      "end_ts": 1799020800
+    },
+    {
+     "name": "Hall of Heroes",
+     "category": "Deals",
+     "when": "27 Dec 00:00 – 29 Dec 24:00",
+     "begin_ts": 1798329600,
+     "end_ts": 1798588800
     }
    ]
   },
@@ -163,6 +156,13 @@
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
+    },
+    {
+     "name": "Lost Loot",
+     "category": "Christmas Festival",
+     "when": "23 Dec 00:00 – 25 Dec 24:00",
+     "begin_ts": 1797984000,
+     "end_ts": 1798243200
     }
    ]
   },
@@ -175,32 +175,6 @@
      "when": "22 Dec 00:00 – 24 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798156800
-    }
-   ]
-  },
-  {
-   "name": "Frostdragon Tyrant",
-   "events": [
-    {
-     "name": "Championship Prediction",
-     "category": "Frostdragon Tyrant",
-     "when": "14 Dec 00:00 – 22 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797984000
-    },
-    {
-     "name": "Frostdragon Tyrant",
-     "category": "Frostdragon Tyrant",
-     "when": "14 Dec 00:00 – 22 Dec 24:00",
-     "begin_ts": 1797206400,
-     "end_ts": 1797984000
-    },
-    {
-     "name": "Tyrant's Gift",
-     "category": "Frostdragon Tyrant",
-     "when": "20 Dec 17:00 – 22 Dec 24:00",
-     "begin_ts": 1797786000,
-     "end_ts": 1797984000
     }
    ]
   }

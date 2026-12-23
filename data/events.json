@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-22",
- "fetched_at": "2026-12-22T06:51:14Z",
- "count": 25,
+ "api_date": "2026-12-23",
+ "fetched_at": "2026-12-23T06:15:32Z",
+ "count": 22,
  "events": [
   {
    "name": "Journey Treasures",
@@ -12,42 +12,6 @@
    "end": "2027-01-04T00:00:00Z",
    "begin_ts": 1796601600,
    "end_ts": 1799020800
-  },
-  {
-   "name": "Championship Prediction",
-   "category": "Frostdragon Tyrant",
-   "when": "14 Dec 00:00 – 22 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-23T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797984000
-  },
-  {
-   "name": "Frostdragon Tyrant",
-   "category": "Frostdragon Tyrant",
-   "when": "14 Dec 00:00 – 22 Dec 24:00",
-   "begin": "2026-12-14T00:00:00Z",
-   "end": "2026-12-23T00:00:00Z",
-   "begin_ts": 1797206400,
-   "end_ts": 1797984000
-  },
-  {
-   "name": "Hall of Heroes",
-   "category": "Deals",
-   "when": "20 Dec 00:00 – 22 Dec 24:00",
-   "begin": "2026-12-20T00:00:00Z",
-   "end": "2026-12-23T00:00:00Z",
-   "begin_ts": 1797724800,
-   "end_ts": 1797984000
-  },
-  {
-   "name": "Tyrant's Gift",
-   "category": "Frostdragon Tyrant",
-   "when": "20 Dec 17:00 – 22 Dec 24:00",
-   "begin": "2026-12-20T17:00:00Z",
-   "end": "2026-12-23T00:00:00Z",
-   "begin_ts": 1797786000,
-   "end_ts": 1797984000
   },
   {
    "name": "Alliance Championship",
@@ -66,15 +30,6 @@
    "end": "2026-12-27T00:00:00Z",
    "begin_ts": 1797811200,
    "end_ts": 1798329600
-  },
-  {
-   "name": "Armament Competition",
-   "category": "Events",
-   "when": "21 Dec 00:00 – 22 Dec 24:00",
-   "begin": "2026-12-21T00:00:00Z",
-   "end": "2026-12-23T00:00:00Z",
-   "begin_ts": 1797811200,
-   "end_ts": 1797984000
   },
   {
    "name": "Canyon Clash",
@@ -102,15 +57,6 @@
    "end": "2027-01-04T00:00:00Z",
    "begin_ts": 1797811200,
    "end_ts": 1799020800
-  },
-  {
-   "name": "Tundra Trading Station",
-   "category": "Deals",
-   "when": "21 Dec 00:00 – 22 Dec 24:00",
-   "begin": "2026-12-21T00:00:00Z",
-   "end": "2026-12-23T00:00:00Z",
-   "begin_ts": 1797811200,
-   "end_ts": 1797984000
   },
   {
    "name": "Find the Santa",
@@ -203,6 +149,15 @@
    "end_ts": 1798243200
   },
   {
+   "name": "Lost Loot",
+   "category": "Christmas Festival",
+   "when": "23 Dec 00:00 – 25 Dec 24:00",
+   "begin": "2026-12-23T00:00:00Z",
+   "end": "2026-12-26T00:00:00Z",
+   "begin_ts": 1797984000,
+   "end_ts": 1798243200
+  },
+  {
    "name": "Officer Project",
    "category": "Events",
    "when": "23 Dec 00:00 – 24 Dec 24:00",
@@ -228,6 +183,24 @@
    "end": "2026-12-28T00:00:00Z",
    "begin_ts": 1798243200,
    "end_ts": 1798416000
+  },
+  {
+   "name": "Hall of Heroes",
+   "category": "Deals",
+   "when": "27 Dec 00:00 – 29 Dec 24:00",
+   "begin": "2026-12-27T00:00:00Z",
+   "end": "2026-12-30T00:00:00Z",
+   "begin_ts": 1798329600,
+   "end_ts": 1798588800
+  },
+  {
+   "name": "Officer Project",
+   "category": "Events",
+   "when": "27 Dec 00:00 – 28 Dec 24:00",
+   "begin": "2026-12-27T00:00:00Z",
+   "end": "2026-12-29T00:00:00Z",
+   "begin_ts": 1798329600,
+   "end_ts": 1798502400
   }
  ]
 }
