@@ -1,12 +1,19 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-23",
- "count": 22,
+ "date": "2026-12-24",
+ "count": 25,
  "categories": [
   {
    "name": "Events",
    "events": [
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "23 Dec 00:00 – 24 Dec 24:00",
+     "begin_ts": 1797984000,
+     "end_ts": 1798156800
+    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -50,13 +57,6 @@
      "end_ts": 1798243200
     },
     {
-     "name": "Officer Project",
-     "category": "Events",
-     "when": "23 Dec 00:00 – 24 Dec 24:00",
-     "begin_ts": 1797984000,
-     "end_ts": 1798156800
-    },
-    {
      "name": "Armament Competition",
      "category": "Events",
      "when": "25 Dec 00:00 – 26 Dec 24:00",
@@ -76,6 +76,20 @@
      "when": "27 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1798329600,
      "end_ts": 1798502400
+    },
+    {
+     "name": "Alliance Championship",
+     "category": "Events",
+     "when": "28 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1798416000,
+     "end_ts": 1799020800
+    },
+    {
+     "name": "Flame and Fangs",
+     "category": "Events",
+     "when": "28 Dec 00:00 – 29 Dec 24:00",
+     "begin_ts": 1798416000,
+     "end_ts": 1798588800
     }
    ]
   },
@@ -163,6 +177,18 @@
      "when": "23 Dec 00:00 – 25 Dec 24:00",
      "begin_ts": 1797984000,
      "end_ts": 1798243200
+    }
+   ]
+  },
+  {
+   "name": "Icefire Warhymn League",
+   "events": [
+    {
+     "name": "Icefire Warhymn League",
+     "category": "Icefire Warhymn League",
+     "when": "28 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1798416000,
+     "end_ts": 1799020800
     }
    ]
   },
