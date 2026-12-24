@@ -1159,7 +1159,8 @@
   .as-p .st{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;} .as-p .st span{display:flex;justify-content:space-between;gap:6px;color:var(--text-faint);} .as-p .st span b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
   .as-p .st span.rel b{color:var(--gold);font-weight:800;}
   .as-p .nt{margin-top:6px;padding:5px 8px;border-left:2px solid var(--ice-dim);background:rgba(111,227,255,.06);border-radius:0 4px 4px 0;font-size:12px;line-height:1.4;color:var(--text-dim);word-break:break-word;}
-  .as-p .nt b{color:var(--ice);font-weight:700;}
+  .as-p .nt b,.as-cur .nt b{color:var(--ice);font-weight:700;}
+  .as-cur .nt{padding:5px 8px;border-left:2px solid var(--ice-dim);background:rgba(111,227,255,.06);border-radius:0 4px 4px 0;font-size:12px;line-height:1.4;color:var(--text-dim);word-break:break-word;}
   .as-p .go{margin-top:7px;width:100%;padding:5px 8px;font-size:12px;}
   .as-hint{font-size:12.5px;color:var(--text-faint);margin:0 0 8px;}
   @media (max-width:640px){
@@ -1188,7 +1189,7 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-24 · ma10</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-24 · ma11</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
@@ -1201,6 +1202,7 @@
   .as-s .env{background:none;border:0;cursor:pointer;font-size:15px;padding:0 1px;line-height:1;}
   .as-s .snt{width:15px;height:15px;margin:0;accent-color:#5fbf7a;cursor:pointer;}
   .as-s .env:disabled,.as-s .snt:disabled{opacity:.28;filter:grayscale(1);cursor:default;}
+  .nti{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;border-radius:50%;border:1.5px solid var(--good);color:var(--good);font:800 10px/1 'Inter',sans-serif;font-style:normal;vertical-align:middle;cursor:help;flex:none;}
   .sm-g{display:flex;flex-direction:column;gap:10px;}
   .sm-r{border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:8px 10px;}
   .sm-r.f{border-color:var(--gold);} .sm-r.x{border-color:var(--danger);}
@@ -1245,6 +1247,7 @@
   function toast(msg, ok){ var t = $('toast'); t.textContent = msg; t.className = ok ? 'ok' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.style.display = 'none'; }, 4200); }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function tl(i){ return pad(Math.floor(i / 2)) + ':' + (i % 2 ? '30' : '00'); }
+  function nIco(r){ return r && r.note ? ' <span class="nti" title="Note: ' + esc(r.note) + '" aria-label="Has a note">i</span>' : ''; }
   function fmt(n){ return n == null ? '–' : Number(n).toLocaleString('en-US'); }
   var DAYS = [{k: '1', n: 'Monday', w: 'Construction', s: 'Mon'}, {k: '2', n: 'Tuesday', w: 'Research', s: 'Tue'}, {k: '3', n: 'Thursday', w: 'Troops', s: 'Thu'}];
   var VK = ['fc', 'fcr', 'fcs', 'sg', 'st', 'sc', 'sr', 'sl', 'sh'];
@@ -1344,7 +1347,7 @@
   
 
   /* ---------- overview (permission) ---------- */
-  var O = {events: [], evId: null, rows: [], tab: 'p', sk: 'name', sd: 1, al: '', q: '', fd: '', ft: '', sday: '1', hide: true, pop: false, open: {}, arm: null};
+  var O = {nt: false, events: [], evId: null, rows: [], tab: 'p', sk: 'name', sd: 1, al: '', q: '', fd: '', ft: '', sday: '1', hide: true, pop: false, open: {}, arm: null};
   function ovShell(){
     var ov = $('apOv'); ov.style.display = '';
     ov.innerHTML = '<h2>Overview <span class="ap-tag">authorised only</span></h2><p class="ap-sub">Everything people signed up with. Click a column to sort, click a row for all chosen times.</p>' +
@@ -1374,7 +1377,7 @@
   function ovFilters(){
     var tags = {}; O.rows.forEach(function(r){ if(r.tag) tags[r.tag] = 1; });
     var h = '<select class="ap-in" id="fAl" style="width:auto"><option value="">All alliances</option>' + Object.keys(tags).sort().map(function(t){ return '<option' + (t === O.al ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
-      '<input class="ap-in" id="fQ" style="width:170px" placeholder="Search name or ID" value="' + esc(O.q) + '">';
+      '<input class="ap-in" id="fQ" style="width:170px" placeholder="Search name or ID" value="' + esc(O.q) + '"><label class="ap-chk" style="margin:0"><input type="checkbox" id="fNt"' + (O.nt ? ' checked' : '') + '> only with note</label>';
     if(O.tab === 'p'){
       h += '<select class="ap-in" id="fD" style="width:auto"><option value="">Any day</option>' + DAYS.map(function(d){ return '<option value="' + d.k + '"' + (O.fd === d.k ? ' selected' : '') + '>' + d.n + '</option>'; }).join('') + '</select>';
       h += '<select class="ap-in" id="fT" style="width:auto"><option value="">Any time</option>' + Array.apply(null, Array(48)).map(function(_, i){ return '<option value="' + i + '"' + (O.ft === String(i) ? ' selected' : '') + '>' + tl(i) + '</option>'; }).join('') + '</select>';
@@ -1384,7 +1387,7 @@
     }
     $('oFl').innerHTML = h; $('apOv').querySelectorAll('.ap-tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-t') === O.tab); });
     var on = function(id, ev, fn){ if($(id)) $(id).addEventListener(ev, fn); };
-    on('fAl', 'change', function(){ O.al = this.value; ovDraw(); }); on('fQ', 'input', function(){ O.q = this.value; ovDraw(); });
+    on('fAl', 'change', function(){ O.al = this.value; ovDraw(); }); on('fNt', 'change', function(){ O.nt = this.checked; ovDraw(); }); on('fQ', 'input', function(){ O.q = this.value; ovDraw(); });
     on('fD', 'change', function(){ O.fd = this.value; ovDraw(); }); on('fT', 'change', function(){ O.ft = this.value; ovDraw(); });
     on('fSd', 'change', function(){ O.sday = this.value; ovDraw(); }); on('fHd', 'change', function(){ O.hide = this.checked; ovDraw(); }); on('fPo', 'change', function(){ O.pop = this.checked; ovDraw(); });
   }
@@ -1392,6 +1395,7 @@
     var q = O.q.trim().toLowerCase();
     return O.rows.filter(function(r){
       if(O.al && r.tag !== O.al) return false;
+      if(O.tab === 'p' && O.nt && !r.note) return false;
       if(q && (r.name || '').toLowerCase().indexOf(q) < 0 && String(r.pid).indexOf(q) < 0) return false;
       if(O.tab === 'p' && O.ft !== ''){ var days = O.fd ? [O.fd] : ['1', '2', '3']; if(!days.some(function(d){ return (r.slots[d] || []).indexOf(+O.ft) >= 0; })) return false; }
       return true;
@@ -1411,7 +1415,7 @@
     if(O.tab === 'p'){
       var h = '<div class="ap-tw"><table class="ap-tb"><thead><tr>' + COLS.map(function(c){ return '<th class="' + (c.c || '') + (c.g ? ' ' + c.g : '') + (O.sk === c.k ? ' on' : '') + '" data-k="' + c.k + '">' + c.l + (O.sk === c.k ? (O.sd > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
       sortRows(rows).forEach(function(r){
-        h += '<tr class="r" data-id="' + esc(r.id) + '"><td class="l nm">' + esc(r.name) + '</td><td class="l">' + (r.tag ? '<span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</td>' +
+        h += '<tr class="r" data-id="' + esc(r.id) + '"><td class="l nm">' + esc(r.name) + nIco(r) + '</td><td class="l">' + (r.tag ? '<span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</td>' +
           TK.map(function(k){ var v = r.vals ? r.vals[k] : null; return '<td class="' + GC[k] + '"' + (k.charAt(0) === 's' && v != null ? ' title="' + mins(v) + '"' : '') + '>' + fmt(v) + '</td>'; }).join('') +
           [1, 2, 3].map(function(d){ var f = (r.slots[d] || [])[0]; return '<td>' + (f == null ? '–' : tl(f)) + '</td>'; }).join('') + '<td class="l">' + fdate(r.updated_at) + '</td>' +
           '<td><button type="button" class="ap-x' + (O.arm === r.id ? ' arm' : '') + '" data-del="' + esc(r.id) + '">' + (O.arm === r.id ? 'Really?' : 'Delete') + '</button></td></tr>';
@@ -1428,7 +1432,7 @@
       rows.forEach(function(r){ (r.slots[d] || []).forEach(function(v, p){ (p === 0 ? slots[v].f : slots[v].a).push(r); }); });
       var list = slots.filter(function(s){ return !O.hide || s.f.length || s.a.length; });
       if(O.pop) list.sort(function(a, c){ return (c.f.length - a.f.length) || ((c.f.length + c.a.length) - (a.f.length + a.a.length)) || a.i - c.i; });
-      var nm = function(r){ return esc(r.name) + (r.tag ? ' <span class="al">(' + esc(r.tag) + ')</span>' : ''); };
+      var nm = function(r){ return esc(r.name) + nIco(r) + (r.tag ? ' <span class="al">(' + esc(r.tag) + ')</span>' : ''); };
       b.innerHTML = '<div class="ap-tw"><table class="ap-tb ap-slot"><thead><tr><th class="l" style="cursor:default">UTC</th><th class="l" style="cursor:default">First choice</th><th class="l" style="cursor:default">Alternatives</th></tr></thead><tbody>' +
         list.map(function(s){ return '<tr><td class="l nm">' + tl(s.i) + '</td><td class="s">' + (s.f.length ? '<span class="f1">' + s.f.length + '</span> · ' + s.f.map(nm).join(', ') : '–') + '</td><td class="s">' + (s.a.length ? s.a.length + ' · ' + s.a.map(nm).join(', ') : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' + (list.length ? '' : '<div class="ap-gate">No sign-ups match.</div>');
     }
@@ -1496,7 +1500,7 @@
     for(var i = 0; i < 48; i++){
       var pid = m.s[i], r = pid ? pm[pid] : null, cs = pid ? [] : cands(d, i, m), f = cs.filter(function(c){ return c.pos === 0; }).length;
       h += '<div class="as-s' + (A.slot === i ? ' sel' : '') + '" data-slot="' + i + '"><span class="t">' + tl(i) + '</span>' + msgCtl(pid) +
-        (pid ? '<span class="n"><b draggable="true" data-pid="' + esc(pid) + '" title="Drag to another slot to move">' + esc(r ? r.name : pid) + '</b>' + (r && r.tag ? ' <span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</span>' + rkTag(r, d, i) + '<button type="button" class="x" data-clr="' + i + '" title="Remove" aria-label="Remove">×</button>'
+        (pid ? '<span class="n"><b draggable="true" data-pid="' + esc(pid) + '" title="Drag to another slot to move">' + esc(r ? r.name : pid) + '</b>' + nIco(r) + (r && r.tag ? ' <span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</span>' + rkTag(r, d, i) + '<button type="button" class="x" data-clr="' + i + '" title="Remove" aria-label="Remove">×</button>'
              : '<span class="n free">free</span><span class="k">' + (cs.length ? '<b>' + f + '</b> first · ' + cs.length + ' total' : '–') + '</span>') + '</div>';
     }
     $('asSl').innerHTML = h;
@@ -1511,7 +1515,7 @@
     var srt = function(a, b){ if(A.sort === 'su') return relV(b.r) - relV(a.r) || (a.r.name || '').localeCompare(b.r.name || ''); if(A.sort === 'fc') return ((b.r.vals && b.r.vals.fc) || 0) - ((a.r.vals && a.r.vals.fc) || 0) || (a.r.name || '').localeCompare(b.r.name || ''); return (a.r.name || '').toLowerCase() < (b.r.name || '').toLowerCase() ? -1 : 1; };
     var cs = cands(d, A.slot, m).filter(fl), first = cs.filter(function(c){ return c.pos === 0; }).sort(srt), alt = cs.filter(function(c){ return c.pos > 0; }).sort(function(a, b){ return (a.pos - b.pos) || srt(a, b); });
     var h = '<div class="as-ph"><b>' + tl(A.slot) + ' UTC · ' + dy.n + ' · ' + dy.w + '</b><span class="sp" style="flex:1"></span><input class="ap-in" id="asQ" placeholder="Search name or ID" value="' + esc(A.q) + '" style="width:170px"><select class="ap-in" id="asSo"><option value="name"' + (A.sort === 'name' ? ' selected' : '') + '>Sort: name</option><option value="su"' + (A.sort === 'su' ? ' selected' : '') + '>Sort: ' + esc(dy.w) + ' speedups</option><option value="fc"' + (A.sort === 'fc' ? ' selected' : '') + '>Sort: FCs</option></select></div>';
-    if(cur) h += '<div class="as-cur"><span>Assigned:</span> <b>' + esc(cur.name) + '</b>' + (cur.tag ? ' <span class="ap-tag">' + esc(cur.tag) + '</span>' : '') + ' · ID ' + esc(cur.pid) + '<span style="flex:1"></span><button type="button" class="ap-x" data-rm="1">Remove</button></div>';
+    if(cur) h += '<div class="as-cur"><span>Assigned:</span> <b>' + esc(cur.name) + '</b>' + (cur.tag ? ' <span class="ap-tag">' + esc(cur.tag) + '</span>' : '') + ' · ID ' + esc(cur.pid) + '<span style="flex:1"></span><button type="button" class="ap-x" data-rm="1">Remove</button>' + (cur.note ? '<div class="nt" style="flex:1 1 100%"><b>Note:</b> ' + esc(cur.note) + '</div>' : '') + '</div>';
     function tile(c, fst){
       var r = c.r, v = r.vals || {};
       function st(l, k, rel){ var x = v[k]; return '<span' + (rel ? ' class="rel"' : '') + '>' + l + ' <b' + (x != null && /^s/.test(k) ? ' title="' + mins(x) + '"' : '') + '>' + (x == null ? '–' : fmt(x)) + '</b></span>'; }
@@ -1548,7 +1552,7 @@
       var i = (r.slots[d] || []).indexOf(s);
       if(i < 0) np.push({r: r, s: s}); else (g[i] = g[i] || []).push({r: r, s: s});
     });
-    function chip(x){ return '<button type="button" class="sm-c" data-jump="' + x.s + '" title="Show this slot">' + esc(x.r.name) + (x.r.tag ? ' <span class="ap-tag">' + esc(x.r.tag) + '</span>' : '') + ' <span class="sm-t">' + tl(x.s) + '</span></button>'; }
+    function chip(x){ return '<button type="button" class="sm-c" data-jump="' + x.s + '" title="Show this slot">' + esc(x.r.name) + nIco(x.r) + (x.r.tag ? ' <span class="ap-tag">' + esc(x.r.tag) + '</span>' : '') + ' <span class="sm-t">' + tl(x.s) + '</span></button>'; }
     function row(lbl, arr, cls){ arr.sort(function(a, b){ return a.s - b.s; }); return '<div class="sm-r ' + (cls || '') + '"><div class="sm-h"><b>' + lbl + '</b><span>' + arr.length + '</span></div><div class="sm-l">' + arr.map(chip).join('') + '</div></div>'; }
     var h = '<div class="as-sec">' + dn.n + ': ' + n + ' of 48 slots filled, ' + (48 - n) + ' free</div><div class="as-sec">Who got which choice (' + dn.w + ')</div><div class="sm-g">';
     var keys = Object.keys(g).map(Number).sort(function(a, b){ return a - b; });
