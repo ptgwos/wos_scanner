@@ -1188,7 +1188,7 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-21 · ma9</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-24 · ma10</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
@@ -1201,6 +1201,13 @@
   .as-s .env{background:none;border:0;cursor:pointer;font-size:15px;padding:0 1px;line-height:1;}
   .as-s .snt{width:15px;height:15px;margin:0;accent-color:#5fbf7a;cursor:pointer;}
   .as-s .env:disabled,.as-s .snt:disabled{opacity:.28;filter:grayscale(1);cursor:default;}
+  .sm-g{display:flex;flex-direction:column;gap:10px;}
+  .sm-r{border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:8px 10px;}
+  .sm-r.f{border-color:var(--gold);} .sm-r.x{border-color:var(--danger);}
+  .sm-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;} .sm-h b{color:var(--strong);font-size:13.5px;} .sm-r.f .sm-h b{color:var(--gold);} .sm-h span{font-size:12px;color:var(--text-faint);font-variant-numeric:tabular-nums;}
+  .sm-l{display:flex;flex-wrap:wrap;gap:6px;}
+  .sm-c{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;}
+  .sm-c:hover{border-color:var(--ice);} .sm-c .sm-t{font-size:11px;color:var(--text-faint);font-variant-numeric:tabular-nums;}
 </style>
 <script src="eventplan-config.js"></script>
 <script>
@@ -1464,13 +1471,13 @@
       var ev = e.target.closest('[data-env]'); if(ev){ e.stopPropagation(); if(!ev.disabled) openMsg(ev.getAttribute('data-env')); return; }
       var sn = e.target.closest('[data-snt]'); if(sn){ e.stopPropagation(); setSent(sn.getAttribute('data-snt'), sn.checked); asDraw(); return; }
       var x = e.target.closest('[data-clr]'); if(x){ e.stopPropagation(); asDo(api.asClear(code, O.evId, A.day, +x.getAttribute('data-clr'))); return; }
-      var s = e.target.closest('[data-slot]'); if(s){ A.slot = +s.getAttribute('data-slot'); asDraw(); }
+      var s = e.target.closest('[data-slot]'); if(s){ var n = +s.getAttribute('data-slot'); A.slot = A.slot === n ? null : n; asDraw(); }
     });
     var sl = $('asSl');
     sl.addEventListener('dragover', function(e){ var s = e.target.closest('[data-slot]'); if(!s || !A.drag) return; e.preventDefault(); sl.querySelectorAll('.ov').forEach(function(x){ x.classList.remove('ov'); }); s.classList.add('ov'); });
     sl.addEventListener('dragleave', function(e){ if(!sl.contains(e.relatedTarget)) sl.querySelectorAll('.ov').forEach(function(x){ x.classList.remove('ov'); }); });
     sl.addEventListener('drop', function(e){ var s = e.target.closest('[data-slot]'); if(!s || !A.drag) return; e.preventDefault(); var pid = A.drag; A.drag = null; sl.querySelectorAll('.ov').forEach(function(x){ x.classList.remove('ov'); }); A.slot = +s.getAttribute('data-slot'); asPut(pid, A.slot); });
-    $('asPl').addEventListener('click', function(e){ var b = e.target.closest('[data-go]'); if(b && A.slot != null) asPut(b.getAttribute('data-go'), A.slot); var c = e.target.closest('[data-rm]'); if(c) asDo(api.asClear(code, O.evId, A.day, A.slot)); });
+    $('asPl').addEventListener('click', function(e){ var jp = e.target.closest('[data-jump]'); if(jp){ A.slot = +jp.getAttribute('data-jump'); asDraw(); var el = $('asSl').querySelector('[data-slot="' + A.slot + '"]'); if(el && el.scrollIntoView) el.scrollIntoView({block: 'center'}); return; } var b = e.target.closest('[data-go]'); if(b && A.slot != null) asPut(b.getAttribute('data-go'), A.slot); var c = e.target.closest('[data-rm]'); if(c) asDo(api.asClear(code, O.evId, A.day, A.slot)); });
     if(!A.dl){ A.dl = 1;
     document.addEventListener('dragstart', function(e){ var t = e.target.closest && e.target.closest('[data-pid]'); if(!t || !$('apAs').contains(t)) return; A.drag = t.getAttribute('data-pid'); try { e.dataTransfer.setData('text/plain', A.drag); e.dataTransfer.effectAllowed = 'move'; } catch(x) {} });
     document.addEventListener('dragend', function(){ A.drag = null; }); }
@@ -1498,7 +1505,7 @@
   function relV(r){ return (r.vals && r.vals[REL[A.day]]) || 0; }
   function asPool(){
     var pl = $('asPl'), m = aMap(), pm = byPid(), d = A.day, dy = DAYS.filter(function(x){ return x.k === d; })[0];
-    if(A.slot == null){ pl.innerHTML = '<p class="as-hint">Pick a slot on the left to see the players who signed up for it. Then drag a player onto a slot, or press “Assign here”. Players that are placed disappear from all other slots of this day.</p>' + asSummary(m, pm); return; }
+    if(A.slot == null){ pl.innerHTML = '<p class="as-hint">Pick a slot on the left to see the players who signed up for it (click it again to come back to this overview). Then drag a player onto a slot, or press “Assign here”. Players that are placed disappear from all other slots of this day.</p>' + asSummary(m, pm); return; }
     var pid = m.s[A.slot], cur = pid ? pm[pid] : null, q = A.q.trim().toLowerCase();
     var fl = function(c){ return !q || (c.r.name || '').toLowerCase().indexOf(q) >= 0 || String(c.r.pid).indexOf(q) >= 0; };
     var srt = function(a, b){ if(A.sort === 'su') return relV(b.r) - relV(a.r) || (a.r.name || '').localeCompare(b.r.name || ''); if(A.sort === 'fc') return ((b.r.vals && b.r.vals.fc) || 0) - ((a.r.vals && a.r.vals.fc) || 0) || (a.r.name || '').localeCompare(b.r.name || ''); return (a.r.name || '').toLowerCase() < (b.r.name || '').toLowerCase() ? -1 : 1; };
@@ -1532,13 +1539,25 @@
     var i = (r.slots[d] || []).indexOf(slot);
     return '<span class="rkb' + (i === 0 ? ' f' : '') + '" title="Which choice of the player this is">' + (i === 0 ? '1st' : i === 1 ? '2nd' : i === 2 ? '3rd' : i > 2 ? (i + 1) + 'th' : 'not picked') + '</span>';
   }
+  function ordN(i){ return i === 0 ? '1st' : i === 1 ? '2nd' : i === 2 ? '3rd' : (i + 1) + 'th'; }
   function asSummary(m, pm){
-    var d = A.day, n = Object.keys(m.s).length, rk = [0, 0, 0, 0], un = [];
-    O.rows.forEach(function(r){ var s = m.p[r.pid]; if(s == null){ if((r.slots[d] || []).length) un.push(r); } else { var i = (r.slots[d] || []).indexOf(s); rk[i < 0 ? 3 : Math.min(i, 3)]++; } });
+    var d = A.day, n = Object.keys(m.s).length, g = {}, np = [], un = [], dn = DAYS.filter(function(x){ return x.k === d; })[0];
+    O.rows.forEach(function(r){
+      var s = m.p[r.pid];
+      if(s == null){ if((r.slots[d] || []).length) un.push(r); return; }
+      var i = (r.slots[d] || []).indexOf(s);
+      if(i < 0) np.push({r: r, s: s}); else (g[i] = g[i] || []).push({r: r, s: s});
+    });
+    function chip(x){ return '<button type="button" class="sm-c" data-jump="' + x.s + '" title="Show this slot">' + esc(x.r.name) + (x.r.tag ? ' <span class="ap-tag">' + esc(x.r.tag) + '</span>' : '') + ' <span class="sm-t">' + tl(x.s) + '</span></button>'; }
+    function row(lbl, arr, cls){ arr.sort(function(a, b){ return a.s - b.s; }); return '<div class="sm-r ' + (cls || '') + '"><div class="sm-h"><b>' + lbl + '</b><span>' + arr.length + '</span></div><div class="sm-l">' + arr.map(chip).join('') + '</div></div>'; }
+    var h = '<div class="as-sec">' + dn.n + ': ' + n + ' of 48 slots filled, ' + (48 - n) + ' free</div><div class="as-sec">Who got which choice (' + dn.w + ')</div><div class="sm-g">';
+    var keys = Object.keys(g).map(Number).sort(function(a, b){ return a - b; });
+    if(!keys.length && !np.length) h += '<p class="as-hint">Nobody is assigned on this day yet.</p>';
+    keys.forEach(function(i){ h += row(ordN(i) + ' choice', g[i], i === 0 ? 'f' : ''); });
+    if(np.length) h += row('Not one of their picks', np, 'x');
+    h += '</div><p class="as-hint" style="margin-top:8px">Click a name to jump to that slot.</p>';
     un.sort(function(a, b){ return (a.slots[d] || []).length - (b.slots[d] || []).length || (a.name || '').localeCompare(b.name || ''); });
-    return '<div class="as-sec">' + DAYS.filter(function(x){ return x.k === d; })[0].n + ': ' + n + ' of 48 slots filled, ' + (48 - n) + ' free</div>' +
-      '<p class="as-hint">Got their 1st choice: <b>' + rk[0] + '</b> · 2nd: <b>' + rk[1] + '</b> · 3rd: <b>' + rk[2] + '</b> · 4th or later / not picked: <b>' + rk[3] + '</b></p>' +
-      '<div class="as-sec">Players without a slot on this day (' + un.length + ')</div>' +
+    return h + '<div class="as-sec">Players without a slot on this day (' + un.length + ')</div>' +
       '<p class="as-hint">' + (un.length ? un.map(function(r){ return esc(r.name) + (r.tag ? ' (' + esc(r.tag) + ')' : '') + ' <span style="opacity:.6">· ' + (r.slots[d] || []).length + ' times</span>'; }).join(' &nbsp;|&nbsp; ') : 'nobody – everybody has a slot.') + '</p>';
   }
   // Discord: time and ID as inline code; characters that Discord would read as formatting or mentions in names are made harmless
