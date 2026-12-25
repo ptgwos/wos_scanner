@@ -1211,7 +1211,7 @@
   .tr-ban .btn{padding:5px 12px;font-size:11.5px;}
   .tr-tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel);}
   table.tr{border-collapse:collapse;width:100%;min-width:1150px;font-size:13px;}
-  table.tr select{min-width:118px;} table.tr td:nth-child(3){min-width:150px;} table.tr td:nth-child(2){min-width:140px;} table.tr td.tr-ts{white-space:nowrap;font-variant-numeric:tabular-nums;}
+  table.tr select{min-width:118px;} table.tr td:nth-child(3){min-width:150px;} table.tr td:nth-child(2){min-width:140px;} table.tr td.tr-ts{white-space:nowrap;font-variant-numeric:tabular-nums;} table.tr td.tr-tr{min-width:190px;}
   table.tr th{position:sticky;top:0;background:var(--panel-2);text-align:left;padding:9px 10px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;border-bottom:1px solid var(--border);}
   table.tr th.s{cursor:pointer;user-select:none;} table.tr th.s:hover{color:var(--text);} table.tr th.on{color:var(--gold);}
   table.tr tbody tr:hover td{background:rgba(110,231,255,.05);}
@@ -1232,6 +1232,8 @@
   .tr-rf{background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:5px;width:26px;height:26px;cursor:pointer;margin-left:6px;vertical-align:middle;font-size:14px;line-height:1;}
   .tr-rf:hover{color:var(--ice);border-color:var(--ice-dim);} .tr-rf:disabled{opacity:.4;cursor:default;}
   .tr-rf.spin{animation:trspin 1s linear infinite;} @keyframes trspin{to{transform:rotate(360deg);}}
+  .tr-trp{display:flex;gap:5px;} .tr-tb{display:inline-flex;flex-direction:column;align-items:center;min-width:44px;padding:3px 6px;border:1px solid var(--gold);border-radius:8px;background:rgba(214,160,50,.09);line-height:1.15;}
+  .tr-tb b{font-size:13px;font-weight:800;color:var(--gold);} .tr-tb i{font-style:normal;font-size:11px;color:var(--text-dim);} .tr-tb i.q{color:var(--text-faint);} .tr-tb.no{border-color:var(--border);background:transparent;} .tr-tb.no b{color:var(--text-faint);}
   .tr-ok{color:var(--good);} .tr-no{color:var(--danger);} .tr-dim{color:var(--text-faint);}
   select.st-transferred{color:var(--good);} select.st-declined,select.st-rejected{color:var(--danger);} select.st-confirmed{color:var(--ice);} select.st-invite_sent{color:var(--gold);}
   .tr-m{display:none;position:fixed;inset:0;background:rgba(3,6,12,.72);z-index:100;align-items:center;justify-content:center;padding:20px;}
@@ -1276,7 +1278,7 @@
     table.tr td:nth-child(2){grid-column:1 / -1;padding-right:34px;} table.tr td:nth-child(2)::before{display:none;}
     table.tr td:nth-child(4){grid-column:1 / -1;}
     table.tr td:nth-child(3){grid-column:1;grid-row:2;} table.tr td:nth-child(5){grid-column:2;grid-row:2;} table.tr td:nth-child(4){grid-row:3;}
-    table.tr td:nth-child(6){grid-column:1 / -1;grid-row:4;} table.tr td:nth-child(12){grid-column:1 / -1;}
+    table.tr td:nth-child(6){grid-column:1 / -1;grid-row:4;} table.tr td:nth-child(7){grid-column:1 / -1;grid-row:5;} table.tr td:nth-child(13){grid-column:1 / -1;}
     table.tr select,table.tr textarea{min-width:0;width:100%;}
     table.tr td:nth-child(3),table.tr td:nth-child(4){min-width:0;}
     table.tr textarea{height:44px;}
@@ -1317,7 +1319,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr5</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr6</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1369,6 +1371,14 @@
   function fmtDL(d){ if(!d) return ''; return fmtD(d) + ', ' + String(d).slice(0, 4); }
   function fmtT(t){ if(!t) return ''; var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'}) + ' UTC'; }
   function ago(t){ if(!t) return 'not checked yet'; var s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000); if(s < 60) return 'checked just now'; if(s < 3600) return 'checked ' + Math.round(s / 60) + ' min ago'; if(s < 86400) return 'checked ' + Math.round(s / 3600) + ' h ago'; return 'checked ' + Math.round(s / 86400) + ' d ago'; }
+  function tAgo(t){ if(!t) return ''; var s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000); if(s < 3600) return 'just now'; if(s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
+  var TCLS = ['Infantry', 'Lancer', 'Marksman'];
+  function troopsCell(p){
+    var t = p.troops; if(!t || !t.c) return '<span class="tr-dim">–</span>';
+    var boxes = [0, 1, 2].map(function(i){ var x = t.c[i]; if(!x) return '<span class="tr-tb no" title="' + TCLS[i] + ': unknown"><b>?</b><i>&nbsp;</i></span>';
+      return '<span class="tr-tb" title="' + TCLS[i] + ': T' + x.t + (x.fc == null ? ', FC unknown' : ', FC' + x.fc) + '"><b>T' + x.t + '</b><i' + (x.fc == null ? ' class="q"' : '') + '>' + (x.fc == null ? 'FC ?' : 'FC' + x.fc) + '</i></span>'; }).join('');
+    return '<div class="tr-trp">' + boxes + '</div><div class="tr-ago" title="' + esc((t.src === 'stats' ? 'Measured by Whiteoutstats' : 'From Oracle: tier only, FC only if it comes from a battle report') + (t.at ? ' · ' + fmtT(t.at) : '')) + '">' + (t.src === 'stats' ? 'Whiteoutstats' : 'Oracle') + (t.at ? ' · ' + tAgo(t.at) : '') + '</div>';
+  }
   function fc(l){ if(l == null) return '–'; return l >= 35 ? 'FC' + Math.floor((l - 30) / 5) : 'F' + l; }
   var ST = ['candidate', 'confirmed', 'invite_sent', 'transferred', 'declined', 'rejected'];
   var SL = {candidate: 'Candidate', confirmed: 'Confirmed', invite_sent: 'Invite Sent', transferred: 'Transferred', declined: 'Declined', rejected: 'Rejected'};
@@ -1386,7 +1396,7 @@
       var KEY = 'tr_mock_db';
       var now = function(){ return new Date().toISOString(); };
       function load(){ var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
-        if(!d){ var pl = function(pid, nm, os, pw, st, ex){ var o = {pid: String(pid), name: nm, avatar: null, origin_state: os, alliance_abbr: 'NVL', alliance_name: 'Neverland', power: pw, furnace: 80, transfer_score: (pw ? Math.round(pw / 330) : null), here: os === 646, status: st, recruiting: null, invite_type: null, borrowed_from: null, account_type: null, notes: null, target_window: null, added_by: 'Lucy', added_at: now(), refreshed_at: now(), updated_by: 'Lucy'}; for(var k in (ex || {})) o[k] = ex[k]; return o; };
+        if(!d){ var pl = function(pid, nm, os, pw, st, ex){ var o = {pid: String(pid), name: nm, avatar: null, origin_state: os, alliance_abbr: 'NVL', alliance_name: 'Neverland', power: pw, furnace: 80, transfer_score: (pw ? Math.round(pw / 330) : null), troops: (pid % 3 === 0 ? null : {src: pid % 2 ? 'stats' : 'oracle', at: new Date(Date.now() - (pid % 5) * 86400000 - 3600000).toISOString(), c: [{t: 12, fc: pid % 2 ? 10 : null}, {t: 12, fc: pid % 2 ? 10 : null}, {t: pid % 4 ? 11 : 12, fc: pid % 2 ? 9 : null}]}), here: os === 646, status: st, recruiting: null, invite_type: null, borrowed_from: null, account_type: null, notes: null, target_window: null, added_by: 'Lucy', added_at: now(), refreshed_at: now(), updated_by: 'Lucy'}; for(var k in (ex || {})) o[k] = ex[k]; return o; };
           d = {rounds: [{id: 'r1', title: 'Transfer 2026-12-06', power_limit: 1150000000, status: 'open', opened_at: now(), closed_at: null, n_total: null, n_carried: null}, {id: 'r0', title: 'Transfer 2026-11-08', power_limit: 1100000000, status: 'closed', opened_at: '2026-11-01T10:00:00Z', closed_at: '2026-11-09T10:00:00Z', n_total: 31, n_carried: 12}],
             players: {r1: [pl(26727059, 'Kaleb', 445, 1499958344, 'candidate', {account_type: 'Main'}), pl(68836163, 'Frostwolf', 554, 1010000000, 'confirmed', {recruiting: 'AIR', refreshed_at: '2026-12-25T08:00:00Z'}), pl(47470342, 'Ice Queen', 429, 1260000000, 'candidate', {recruiting: 'AIR', invite_type: 'Special'}), pl(79148519, 'Bear Hunter', 639, 1190000000, 'invite_sent', {recruiting: 'TBR', invite_type: 'Normal'}), pl(76134527, 'Far Away', 791, 900000000, 'candidate', {target_window: '2027-02-01'}), pl(32650102, 'Arrived One', 646, 1234383875, 'transferred', {recruiting: 'BLP', invite_type: 'Normal', notes: 'Transferred 2026-12-09', alliance_abbr: 'BLP'}), pl(105126806, 'Nobody', 677, 1500000000, 'declined', {notes: 'does not want to drop power'}), pl(80493981, 'Never Checked', 650, null, 'candidate', {name: null, refreshed_at: null, furnace: null})], r0: []},
             windows: [['2027-01-04', 469, 697, true], ['2027-01-18', 500, 754, false], ['2027-02-01', 536, 804, true], ['2027-02-15', 580, 848, false], ['2027-03-01', 617, 892, true], ['2027-03-14', 437, 657, false], ['2027-03-29', 469, 697, true]].map(function(w){ return {date: w[0], min: w[1], max: w[2], on_schedule: w[3]}; }), log: []};
@@ -1414,7 +1424,7 @@
           d.players[id] = d.players[o.id].filter(function(p){ return carry.indexOf(p.pid) >= 0 && p.status !== 'transferred' && !p.here; }).map(function(p){ var q = JSON.parse(JSON.stringify(p)); q.status = 'candidate'; q.invite_type = null; q.borrowed_from = null; q.target_window = null; q.added_by = me; q.added_at = now(); return q; }); o.n_carried = d.players[id].length; save(d); return {round_id: id, n_carried: o.n_carried, n_total: o.n_total}; }); },
         log: function(c, rid){ return wrap(function(){ if(!need(c)) throw new Error('Not allowed.'); return load().log.filter(function(l){ return l.round === rid; }).slice(0, 300); }); },
         refresh: function(c, rid, pid){ return wrap(function(){ var me = need(c); if(!me) throw new Error('Not allowed.'); var d = load(); openR(d, rid); var p = find(d, rid, pid); if(!p) throw new Error('This player is not in the current round.');
-          var arrived = false; p.name = p.name || ('Mock ' + pid); p.furnace = 80; p.transfer_score = Math.round((p.power || 1e9) / 330); p.alliance_abbr = p.alliance_abbr || 'NVL'; p.power = Math.round((p.power || 1000000000) * (0.97 + Math.random() * 0.04)); if(!p.origin_state) p.origin_state = 500;
+          var arrived = false; p.name = p.name || ('Mock ' + pid); p.furnace = 80; p.transfer_score = Math.round((p.power || 1e9) / 330); p.troops = {src: 'stats', at: now(), c: [{t: 12, fc: 10}, {t: 12, fc: 10}, {t: 12, fc: 10}]}; p.alliance_abbr = p.alliance_abbr || 'NVL'; p.power = Math.round((p.power || 1000000000) * (0.97 + Math.random() * 0.04)); if(!p.origin_state) p.origin_state = 500;
           if(Number(pid) % 7 === 0 && p.status !== 'transferred'){ p.here = true; p.status = 'transferred'; p.notes = (p.notes ? p.notes + '\n' : '') + 'Transferred ' + now().slice(0, 10); arrived = true; }
           p.refreshed_at = now(); save(d); return {ok: true, player: p, arrived: arrived, oracle_updated_at: now(), ms: 120}; }); }
       };
@@ -1521,6 +1531,7 @@
       '<td data-l="Power">' + powerCell(p) + '</td>' +
       '<td data-l="FC">' + esc(fc(p.furnace)) + '</td>' +
       '<td data-l="Transfer score" class="tr-ts">' + (p.transfer_score == null ? '<span class="tr-dim">–</span>' : fmtN(p.transfer_score)) + '</td>' +
+      '<td data-l="Troops" class="tr-tr">' + troopsCell(p) + '</td>' +
       '<td data-l="Status"><select class="st-' + p.status + '" data-f="status" data-p="' + p.pid + '"' + dis + '>' + ST.map(function(s){ return '<option value="' + s + '"' + (s === p.status ? ' selected' : '') + '>' + SL[s] + '</option>'; }).join('') + '</select></td>' +
       '<td data-l="Recruiting">' + sel(p, 'recruiting', TAGS, '–') + '</td>' +
       '<td data-l="Invite type">' + sel(p, 'invite_type', INV, '–') + '</td>' +
@@ -1532,7 +1543,7 @@
     var l = visible(), th = function(k, t){ return '<th class="s' + (S.sk === k ? ' on' : '') + '" data-sk="' + k + '">' + t + (S.sk === k ? (S.sd < 0 ? ' ▾' : ' ▴') : '') + '</th>'; };
     if(!l.length){ $('trTbl').innerHTML = '<div class="tr-gate">' + (S.players.length ? 'No players match.' : 'No players yet. Use “+ Add players”.') + '</div>'; return; }
     var all = l.every(function(p){ return S.sel[p.pid]; });
-    $('trTbl').innerHTML = '<table class="tr"><thead><tr><th style="width:30px"><input type="checkbox" id="trSelAll"' + (all ? ' checked' : '') + (S.ro ? ' disabled' : '') + ' aria-label="Select all shown"></th>' + th('name', 'Player') + th('origin', 'From') + th('power', 'Power') + '<th>FC</th>' + th('ts', 'Transfer score') + th('status', 'Status') + '<th>Recruiting</th><th>Invite type</th><th>Borrowed from</th><th>Account</th><th>Notes</th></tr></thead><tbody>' + l.map(rowHtml).join('') + '</tbody></table>';
+    $('trTbl').innerHTML = '<table class="tr"><thead><tr><th style="width:30px"><input type="checkbox" id="trSelAll"' + (all ? ' checked' : '') + (S.ro ? ' disabled' : '') + ' aria-label="Select all shown"></th>' + th('name', 'Player') + th('origin', 'From') + th('power', 'Power') + '<th>FC</th>' + th('ts', 'Transfer score') + '<th>Troops</th>' + th('status', 'Status') + '<th>Recruiting</th><th>Invite type</th><th>Borrowed from</th><th>Account</th><th>Notes</th></tr></thead><tbody>' + l.map(rowHtml).join('') + '</tbody></table>';
   }
   function selList(){ return Object.keys(S.sel).filter(function(k){ return S.sel[k]; }); }
   function drawBulk(){ var n = selList().length, b = $('trBulk'); b.classList.toggle('show', n > 0 && !S.ro); $('trBulkN').textContent = n + ' selected'; }
