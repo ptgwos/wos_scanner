@@ -1,18 +1,25 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-24",
- "count": 25,
+ "date": "2026-12-25",
+ "count": 29,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Officer Project",
+     "name": "Fortress Battles",
      "category": "Events",
-     "when": "23 Dec 00:00 – 24 Dec 24:00",
+     "when": "22 Dec 00:00 – 25 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798243200
+    },
+    {
+     "name": "Hero's Mission",
+     "category": "Events",
+     "when": "23 Dec 00:00 – 25 Dec 24:00",
      "begin_ts": 1797984000,
-     "end_ts": 1798156800
+     "end_ts": 1798243200
     },
     {
      "name": "Alliance Championship",
@@ -41,20 +48,6 @@
      "when": "21 Dec 00:00 – 27 Dec 24:00",
      "begin_ts": 1797811200,
      "end_ts": 1798416000
-    },
-    {
-     "name": "Fortress Battles",
-     "category": "Events",
-     "when": "22 Dec 00:00 – 25 Dec 24:00",
-     "begin_ts": 1797897600,
-     "end_ts": 1798243200
-    },
-    {
-     "name": "Hero's Mission",
-     "category": "Events",
-     "when": "23 Dec 00:00 – 25 Dec 24:00",
-     "begin_ts": 1797984000,
-     "end_ts": 1798243200
     },
     {
      "name": "Armament Competition",
@@ -90,6 +83,41 @@
      "when": "28 Dec 00:00 – 29 Dec 24:00",
      "begin_ts": 1798416000,
      "end_ts": 1798588800
+    },
+    {
+     "name": "Crazy Joe",
+     "category": "Events",
+     "when": "29 Dec 00:00 – 31 Dec 24:00",
+     "begin_ts": 1798502400,
+     "end_ts": 1798761600
+    },
+    {
+     "name": "Defeat nearby beasts",
+     "category": "Events",
+     "when": "29 Dec 00:00 – 30 Dec 24:00",
+     "begin_ts": 1798502400,
+     "end_ts": 1798675200
+    },
+    {
+     "name": "Fortress Battles",
+     "category": "Events",
+     "when": "29 Dec 2026 00:00 – 1 Jan 2027 24:00",
+     "begin_ts": 1798502400,
+     "end_ts": 1798848000
+    },
+    {
+     "name": "Frostfire Mine",
+     "category": "Events",
+     "when": "29 Dec 2026 00:00 – 24:00",
+     "begin_ts": 1798502400,
+     "end_ts": 1798588800
+    },
+    {
+     "name": "Lucky Wheel",
+     "category": "Events",
+     "when": "29 Dec 00:00 – 31 Dec 24:00",
+     "begin_ts": 1798502400,
+     "end_ts": 1798761600
     }
    ]
   },
@@ -122,6 +150,13 @@
   {
    "name": "Christmas Festival",
    "events": [
+    {
+     "name": "Lost Loot",
+     "category": "Christmas Festival",
+     "when": "23 Dec 00:00 – 25 Dec 24:00",
+     "begin_ts": 1797984000,
+     "end_ts": 1798243200
+    },
     {
      "name": "Find the Santa",
      "category": "Christmas Festival",
@@ -170,13 +205,6 @@
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
-    },
-    {
-     "name": "Lost Loot",
-     "category": "Christmas Festival",
-     "when": "23 Dec 00:00 – 25 Dec 24:00",
-     "begin_ts": 1797984000,
-     "end_ts": 1798243200
     }
    ]
   },
