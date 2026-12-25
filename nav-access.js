@@ -70,6 +70,7 @@
     shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
     stopwatch: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.2 7.2l1.6-1.6"/>',
     buff: '<circle cx="12" cy="12" r="8.5"/><path d="M12 16.5V8M8.5 11.5L12 8l3.5 3.5"/>',
+    swap: '<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',
     manage: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
     map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/>',
     wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3.5v7M12 13.5v7M3.5 12h7M13.5 12h7M6 6l4.9 4.9M13.1 13.1L18 18M18 6l-4.9 4.9M10.9 13.1L6 18"/>',
@@ -91,12 +92,12 @@
       ['rallyplan.html', 'Rally Planner', 'target', 'Rally slots, pets and Battle Buddies', 'm'],
       ['facilityplan.html', 'Facility Planning', 'map', 'Plan who takes which facility for an event, step by step', 'f'],
       ['rallytimer.html', 'Rally Timer', 'stopwatch', 'Countdown so all rallies land together (PIN)', 'f'],
-      ['sunfiresim.html', 'Sunfire Simulator', 'castle', 'Rally simulator for the Sunfire Castle: when must each rally start?', 'f'],
       ['pool.html', 'Rally Pool', 'waves', 'Pool of players for rallies', 'f'],
       ['assignfsh.html', 'Fortress/SH Plan', 'castle', 'Fortress and stronghold assignments', 'f'],
       ['buff_recipients.html', 'Buff Recipients', 'buff', 'Who gets the fortress buffs', 'f'],
       ['appointments.html', 'Appointments', 'clock', 'Sign up for minister office slots', 'f'],
       ['manageappt.html', 'Manage Appointments', 'manage', 'Sign-up overview, auto-fill and final assignment', 'm'],
+      ['transfers.html', 'Transfers', 'swap', 'Players who plan to move to state 646', 'm'],
       ['foundryplaner.html', 'Foundry/TAL Planner', 'grid', 'Team plan for the Foundry and TAL', 'f']]},
     {k: 'tool', l: 'Tools', s: 'Tools', items: [
       ['formations.html', 'Formations', 'shield', 'Hero formations for garrison and rally', 'f'],
@@ -113,6 +114,7 @@
   }
   function allowed(f, mm){
     if(f === 'rallyleads.html') return !!(mm && mm.rallyleads);
+    if(f === 'transfers.html') return !!(mm && (mm.role === 'super' || (mm.pages || []).indexOf('transfers') >= 0));
     if(f === 'manageappt.html') return !!(mm && (mm.role === 'super' || (mm.pages || []).indexOf('appointments') >= 0));
     if(f === 'access.html') return !!(mm && mm.role === 'super');
     return true;
