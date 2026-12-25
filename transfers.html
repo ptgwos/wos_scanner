@@ -1319,7 +1319,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr6</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr7</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1377,7 +1377,7 @@
     var t = p.troops; if(!t || !t.c) return '<span class="tr-dim">–</span>';
     var boxes = [0, 1, 2].map(function(i){ var x = t.c[i]; if(!x) return '<span class="tr-tb no" title="' + TCLS[i] + ': unknown"><b>?</b><i>&nbsp;</i></span>';
       return '<span class="tr-tb" title="' + TCLS[i] + ': T' + x.t + (x.fc == null ? ', FC unknown' : ', FC' + x.fc) + '"><b>T' + x.t + '</b><i' + (x.fc == null ? ' class="q"' : '') + '>' + (x.fc == null ? 'FC ?' : 'FC' + x.fc) + '</i></span>'; }).join('');
-    return '<div class="tr-trp">' + boxes + '</div><div class="tr-ago" title="' + esc((t.src === 'stats' ? 'Measured by Whiteoutstats' : 'From Oracle: tier only, FC only if it comes from a battle report') + (t.at ? ' · ' + fmtT(t.at) : '')) + '">' + (t.src === 'stats' ? 'Whiteoutstats' : 'Oracle') + (t.at ? ' · ' + tAgo(t.at) : '') + '</div>';
+    return '<div class="tr-trp">' + boxes + '</div><div class="tr-ago" title="' + esc((t.src === 'stats' ? 'Measured by Whiteoutstats' : 'From Oracle: tier only, FC only if it comes from a battle report') + (t.at ? ' · ' + fmtT(t.at) : '')) + '">' + (t.at ? tAgo(t.at) : '') + '</div>';
   }
   function fc(l){ if(l == null) return '–'; return l >= 35 ? 'FC' + Math.floor((l - 30) / 5) : 'F' + l; }
   var ST = ['candidate', 'confirmed', 'invite_sent', 'transferred', 'declined', 'rejected'];
