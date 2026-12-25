@@ -1172,42 +1172,49 @@
   }
   
   /* ---------- transfers (tr-) ---------- */
-  .tr-wrap{max-width:1500px;margin:0 auto;}
-  .tr-gate{padding:26px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);border-radius:8px;}
+  .tr-wrap{max-width:1380px;margin:0 auto;}
+  .tr-p{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px 18px 18px;margin:0 0 16px;}
+  .tr-p h2{font-size:17px;margin:0 0 4px;color:var(--ice);font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .tr-badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(120,140,190,.18);color:var(--text-dim);letter-spacing:.03em;}
+  .tr-sub{color:var(--text-faint);font-size:12.5px;margin:0 0 12px;line-height:1.45;}
+  .tr-gate{padding:26px;text-align:center;color:var(--text-dim);}
   .tr-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;}
   .tr-top .grow{flex:1;}
   .tr-top .btn{padding:8px 14px;font-size:12px;white-space:nowrap;width:auto;}
   .tr-lim .btn{width:auto;}
-  .tr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px;}
-  .tr-st{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 14px;}
-  .tr-st .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
-  .tr-st .v{font-size:24px;font-weight:700;color:var(--strong);margin-top:2px;}
-  .tr-st.warn .v{color:var(--gold);}
-  .tr-lim{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;}
+  .tr-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+  .tr-st{background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:6px 12px;display:flex;gap:9px;align-items:baseline;}
+  .tr-st .l{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-dim);}
+  .tr-st .v{font-size:16px;font-weight:700;color:var(--strong);}
+  .tr-st.warn{border-color:var(--gold);} .tr-st.warn .v{color:var(--gold);}
+  .tr-lim{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;}
+  .tr-lim .btn{padding:7px 14px;font-size:12px;}
   .tr-lim label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
   .tr-lim input{min-width:130px;width:150px;}
   .tr-lim .pre{color:var(--gold);font-weight:700;}
   .tr-brk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:12px;color:var(--text-dim);}
   .tr-chip{border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--text-faint);background:transparent;}
-  .tr-chip.on{border-color:var(--good);color:var(--good);}
-  .tr-chip.cur{border-color:var(--ice);color:var(--ice);font-weight:700;}
+  .tr-chip.on{border-color:var(--ice-dim);color:var(--text-dim);}
+  .tr-chip.cur{border-color:var(--gold);color:var(--gold);font-weight:700;}
   .tr-chip.alt{border-style:dashed;}
   .tr-leg{font-size:11.5px;color:var(--text-faint);margin:0 0 12px;}
   .tr-filt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center;}
-  .tr-filt button{background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);padding:6px 11px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:inherit;}
+  .tr-filt button{background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);padding:7px 14px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
   .tr-filt button b{margin-left:5px;color:var(--strong);}
-  .tr-filt button.on{border-color:var(--ice);color:var(--ice);background:rgba(111,227,255,.1);}
-  .tr-filt input{min-width:170px;padding:7px 10px;margin-left:auto;}
+  .tr-filt button.on{border-color:var(--gold);color:var(--gold);}
+  .tr-hide{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-dim);cursor:pointer;margin-left:8px;} .tr-hide input{accent-color:var(--gold);}
+  .tr-filt input[type=text]{min-width:170px;padding:7px 10px;margin-left:auto;}
   .tr-bulk{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--panel-2);border:1px solid var(--ice-dim);border-radius:8px;font-size:12.5px;}
   .tr-bulk.show{display:flex;}
   .tr-bulk .btn{padding:6px 12px;font-size:11.5px;}
   .tr-ban{margin:0 0 12px;padding:9px 14px;border:1px solid var(--gold);border-radius:8px;color:var(--gold);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   .tr-ban .btn{padding:5px 12px;font-size:11.5px;}
   .tr-tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel);}
-  table.tr{border-collapse:collapse;width:100%;min-width:1280px;font-size:13px;}
+  table.tr{border-collapse:collapse;width:100%;min-width:1150px;font-size:13px;}
   table.tr select{min-width:118px;} table.tr td:nth-child(3){min-width:150px;} table.tr td:nth-child(2){min-width:140px;}
   table.tr th{position:sticky;top:0;background:var(--panel-2);text-align:left;padding:9px 10px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;border-bottom:1px solid var(--border);}
-  table.tr th.s{cursor:pointer;} table.tr th.s:hover{color:var(--ice);}
+  table.tr th.s{cursor:pointer;user-select:none;} table.tr th.s:hover{color:var(--text);} table.tr th.on{color:var(--gold);}
+  table.tr tbody tr:hover td{background:rgba(110,231,255,.05);}
   table.tr td{padding:8px 10px;border-bottom:1px solid var(--border-soft);vertical-align:top;}
   table.tr tr.over td{background:rgba(255,93,115,.07);}
   table.tr tr.here td{background:rgba(67,230,160,.05);}
@@ -1215,7 +1222,7 @@
   table.tr textarea{background:var(--panel-2);border:1px solid var(--border);color:var(--text);border-radius:4px;font-family:'Inter',sans-serif;resize:none;height:32px;overflow:hidden;display:block;min-width:150px;}
   table.tr textarea:focus{height:78px;overflow:auto;outline:2px solid var(--ice-dim);}
   .tr-nm{font-weight:600;color:var(--strong);word-break:break-word;}
-  .tr-tag{display:inline-block;font-size:10.5px;font-weight:700;border:1px solid var(--border);border-radius:4px;padding:0 5px;margin-right:5px;color:var(--ice);}
+  .tr-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(120,140,190,.18);color:var(--text-dim);margin-right:6px;}
   .tr-id{font-size:11.5px;color:var(--text-faint);}
   .tr-pw{white-space:nowrap;font-weight:600;color:var(--strong);}
   .tr-pw .w{color:var(--gold);margin-left:4px;}
@@ -1226,8 +1233,7 @@
   .tr-rf:hover{color:var(--ice);border-color:var(--ice-dim);} .tr-rf:disabled{opacity:.4;cursor:default;}
   .tr-rf.spin{animation:trspin 1s linear infinite;} @keyframes trspin{to{transform:rotate(360deg);}}
   .tr-ok{color:var(--good);} .tr-no{color:var(--danger);} .tr-dim{color:var(--text-faint);}
-  select.st-candidate{color:var(--text);} select.st-confirmed{color:var(--ice);border-color:var(--ice-dim);} select.st-invite_sent{color:var(--gold);border-color:var(--gold);}
-  select.st-transferred{color:var(--good);border-color:var(--good);} select.st-declined,select.st-rejected{color:var(--danger);border-color:var(--danger);}
+  select.st-transferred{color:var(--good);} select.st-declined,select.st-rejected{color:var(--danger);} select.st-confirmed{color:var(--ice);} select.st-invite_sent{color:var(--gold);}
   .tr-m{display:none;position:fixed;inset:0;background:rgba(3,6,12,.72);z-index:100;align-items:center;justify-content:center;padding:20px;}
   .tr-m.open{display:flex;}
   .tr-mp{background:var(--panel);border:1px solid var(--border);border-radius:8px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
@@ -1249,6 +1255,7 @@
   .tr-pr{height:6px;border-radius:3px;background:var(--border);margin:10px 0 4px;overflow:hidden;} .tr-pr i{display:block;height:100%;width:0;background:var(--ice);transition:width .2s;}
   @media (max-width:820px){
     .tr-tw{border:0;background:transparent;overflow:visible;}
+    .tr-p{padding:14px 12px 16px;}
     table.tr{min-width:0;}
     .tr-top .btn{flex:1 1 44%;} .tr-top h2{flex:1 1 100%;} .tr-top .grow{display:none;}
     table.tr,table.tr tbody,table.tr tr,table.tr td{display:block;width:100%;box-sizing:border-box;}
@@ -1274,11 +1281,12 @@
   </header>
   <div class="divider"></div>
   <div class="tr-wrap">
-    <div class="tr-gate" id="trGate">Loading …</div>
-    <div id="trApp" style="display:none">
+    <div class="tr-p" id="trGateP"><div class="tr-gate" id="trGate">Loading …</div></div>
+    <div class="tr-p" id="trApp" style="display:none">
       <div class="tr-ban" id="trBan" style="display:none"><span></span><button type="button" class="btn btn-secondary" id="trBack">Back to current transfer</button></div>
+      <h2><span id="trTitle"></span><span class="tr-badge" id="trBadge">authorised only</span></h2>
+      <p class="tr-sub">Players who plan to move to State 646. Brackets are the origin state numbers that may move on that date. Above the power limit a player needs a Special invite or has to drop power.</p>
       <div class="tr-top">
-        <h2 style="margin:0;font-size:20px;color:var(--strong)" id="trTitle"></h2><span class="grow"></span>
         <button type="button" class="btn" id="trAdd">+ Add players</button>
         <button type="button" class="btn btn-secondary" id="trRefAll" title="Re-check the power of all active players, about one per second">↻ Refresh all</button>
         <button type="button" class="btn btn-secondary" id="trNew">New transfer</button>
@@ -1287,16 +1295,15 @@
         <button type="button" class="btn btn-secondary" id="trLog">Log</button>
       </div>
       <div class="tr-pr" id="trProg" style="display:none"><i></i><div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text-dim)"><span class="t"></span><button type="button" class="btn btn-secondary" id="trStop" style="padding:3px 10px;font-size:11px">Stop</button></div></div>
-      <div class="tr-lim"><label for="trLim">Power limit</label><input type="text" id="trLim" placeholder="e.g. 1.15B" inputmode="decimal"><button type="button" class="btn" id="trLimSave" style="padding:7px 14px;font-size:12px">Set</button><span class="pre" id="trLimPre"></span><span class="tr-dim" style="font-size:12px">Above the limit a player needs a Special invite or has to drop power.</span></div>
+      <div class="tr-lim"><label for="trLim">Power limit</label><input type="text" id="trLim" placeholder="e.g. 1.15B" inputmode="decimal"><button type="button" class="btn btn-secondary" id="trLimSave">Set</button><span class="pre" id="trLimPre"></span></div>
       <div class="tr-stats" id="trStats"></div>
       <div class="tr-brk" id="trBrk"></div>
-      <div class="tr-leg">Brackets are the origin state numbers that may move on that date.</div>
-      <div class="tr-filt"><span id="trFiltBtns" style="display:contents"></span><input type="text" id="trSearch" placeholder="Search name or ID" aria-label="Search"></div>
+      <div class="tr-filt"><span id="trFiltBtns" style="display:contents"></span><label class="tr-hide" title="Hide players whose origin state is outside the current bracket"><input type="checkbox" id="trHide"> Hide those who cannot come in the current window <span id="trHideN" class="tr-dim"></span></label><input type="text" id="trSearch" placeholder="Search name or ID" aria-label="Search"></div>
       <div class="tr-bulk" id="trBulk"><b id="trBulkN"></b><select id="trBulkSt" style="width:auto;min-width:140px"><option value="candidate">Candidate</option><option value="confirmed">Confirmed</option><option value="invite_sent">Invite Sent</option><option value="transferred">Transferred</option><option value="declined">Declined</option><option value="rejected">Rejected</option></select><button type="button" class="btn" id="trBulkGo">Set status</button><button type="button" class="btn btn-secondary danger" id="trBulkDel">Remove</button></div>
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr1</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr2</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1356,7 +1363,8 @@
   var ACC = ['Main', 'Alt', 'Farm'];
   var TAGS = ['3X7', 'AIR', 'BLP', 'BOB', 'EVL', 'GYN', 'HYg', 'PKB', 'SBN', 'TBR', 'TbR', 'osm'];
   var code = ''; try { code = localStorage.getItem('ep_code') || ''; } catch(e) {}
-  var S = {me: '', round: null, players: [], windows: [], rounds: [], filter: 'all', q: '', sel: {}, sk: 'power', sd: -1, ro: false, cur: null, busy: {}, stop: false, running: false};
+  var S = {me: '', round: null, players: [], windows: [], rounds: [], filter: 'all', q: '', hide: false, sel: {}, sk: 'power', sd: -1, ro: false, cur: null, busy: {}, stop: false, running: false};
+  try { S.hide = localStorage.getItem('tr_hide') === '1'; } catch(e) {}
 
   /* ---------- backend ---------- */
   var api = (function(){
@@ -1430,11 +1438,12 @@
   function warn(p){ return over(p) && !!ACTIVE[p.status]; }
 
   /* ---------- rendering ---------- */
-  function gate(msg){ $('trGate').style.display = ''; $('trGate').innerHTML = esc(msg); $('trApp').style.display = 'none'; }
-  function drawAll(){ $('trGate').style.display = 'none'; $('trApp').style.display = ''; drawTop(); drawStats(); drawBrk(); drawFilt(); drawBulk(); drawTable(); }
+  function gate(msg){ $('trGateP').style.display = ''; $('trGate').innerHTML = esc(msg); $('trApp').style.display = 'none'; }
+  function drawAll(){ $('trGateP').style.display = 'none'; $('trApp').style.display = ''; drawTop(); drawStats(); drawBrk(); drawFilt(); drawBulk(); drawTable(); }
   function drawTop(){
     var r = S.round;
-    $('trTitle').textContent = r ? r.title : '';
+    $('trTitle').textContent = r ? r.title : ''; $('trBadge').textContent = S.ro ? 'archived' : 'current';
+    $('trHide').checked = S.hide;
     $('trBan').style.display = S.ro ? '' : 'none';
     if(S.ro) $('trBan').querySelector('span').textContent = 'Viewing a past transfer: ' + r.title + ' (read only)';
     var lim = $('trLim'); if(document.activeElement !== lim) lim.value = r && r.power_limit ? fmtN(r.power_limit) : '';
@@ -1460,7 +1469,9 @@
   function counts(){ var c = {all: S.players.length}; ST.forEach(function(s){ c[s] = 0; }); S.players.forEach(function(p){ if(c[p.status] != null) c[p.status]++; }); return c; }
   function drawFilt(){ var c = counts(), h = ''; ['all'].concat(ST).forEach(function(s){ h += '<button type="button" data-fl="' + s + '" class="' + (S.filter === s ? 'on' : '') + '">' + (s === 'all' ? 'All' : SL[s]) + '<b>' + c[s] + '</b></button>'; }); $('trFiltBtns').innerHTML = h; }
   function visible(){
-    var l = S.players.filter(function(p){ return S.filter === 'all' || p.status === S.filter; });
+    var l = S.players.filter(function(p){ return S.filter === 'all' || p.status === S.filter; }), hn = 0;
+    if(S.hide && curWin()){ l = l.filter(function(p){ var out = !p.here && p.status !== 'transferred' && p.origin_state != null && !inCur(p); if(out) hn++; return !out; }); }
+    $('trHideN').textContent = S.hide && hn ? '(' + hn + ' hidden)' : '';
     if(S.q){ var q = S.q.toLowerCase(); l = l.filter(function(p){ return String(p.name || '').toLowerCase().indexOf(q) >= 0 || p.pid.indexOf(q) >= 0; }); }
     var k = S.sk, d = S.sd;
     l = l.slice().sort(function(a, b){ var x, y; if(k === 'name'){ x = String(a.name || '').toLowerCase(); y = String(b.name || '').toLowerCase(); return x < y ? -d : x > y ? d : 0; }
@@ -1501,7 +1512,7 @@
       '<td data-l="Notes"><textarea data-f="notes" data-p="' + p.pid + '" rows="1" maxlength="1000" placeholder="Notes"' + dis + '>' + esc(p.notes || '') + '</textarea></td></tr>';
   }
   function drawTable(){
-    var l = visible(), th = function(k, t){ return '<th class="s" data-sk="' + k + '">' + t + (S.sk === k ? (S.sd < 0 ? ' ▾' : ' ▴') : '') + '</th>'; };
+    var l = visible(), th = function(k, t){ return '<th class="s' + (S.sk === k ? ' on' : '') + '" data-sk="' + k + '">' + t + (S.sk === k ? (S.sd < 0 ? ' ▾' : ' ▴') : '') + '</th>'; };
     if(!l.length){ $('trTbl').innerHTML = '<div class="tr-gate">' + (S.players.length ? 'No players match.' : 'No players yet. Use “+ Add players”.') + '</div>'; return; }
     var all = l.every(function(p){ return S.sel[p.pid]; });
     $('trTbl').innerHTML = '<table class="tr"><thead><tr><th style="width:30px"><input type="checkbox" id="trSelAll"' + (all ? ' checked' : '') + (S.ro ? ' disabled' : '') + ' aria-label="Select all shown"></th>' + th('name', 'Player') + th('origin', 'From') + th('power', 'Power') + '<th>FC</th>' + th('status', 'Status') + '<th>Recruiting</th><th>Invite type</th><th>Borrowed from</th><th>Account</th><th>Notes</th></tr></thead><tbody>' + l.map(rowHtml).join('') + '</tbody></table>';
@@ -1625,6 +1636,7 @@
     if(t.hasAttribute && t.hasAttribute('data-cp')){ carry[t.getAttribute('data-cp')] = t.checked; cn(); return; }
     if(t.hasAttribute && t.hasAttribute('data-f') && t.hasAttribute('data-p') && !S.ro){ field(t.getAttribute('data-p'), t.getAttribute('data-f'), t.value); }
   });
+  $('trHide').addEventListener('change', function(){ S.hide = this.checked; try { localStorage.setItem('tr_hide', S.hide ? '1' : '0'); } catch(e) {} drawTable(); });
   $('trSearch').addEventListener('input', function(){ S.q = this.value.trim(); drawTable(); });
   $('trAdd').addEventListener('click', openAdd);
   $('trNew').addEventListener('click', openNew);
