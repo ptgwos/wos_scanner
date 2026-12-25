@@ -1253,20 +1253,34 @@
   .tr-wt{width:100%;border-collapse:collapse;font-size:13px;} .tr-wt td,.tr-wt th{padding:5px 6px;text-align:left;} .tr-wt input[type=text]{min-width:0;width:100%;padding:6px 8px;}
   .tr-lg{font-size:12.5px;line-height:1.5;color:var(--text-dim);} .tr-lg div{padding:4px 0;border-bottom:1px solid var(--border-soft);} .tr-lg b{color:var(--text);}
   .tr-pr{height:6px;border-radius:3px;background:var(--border);margin:10px 0 4px;overflow:hidden;} .tr-pr i{display:block;height:100%;width:0;background:var(--ice);transition:width .2s;}
+  .tr-hide input{width:auto;min-width:0;flex:none;margin:0;}
   @media (max-width:820px){
-    .tr-tw{border:0;background:transparent;overflow:visible;}
     .tr-p{padding:14px 12px 16px;}
+    .tr-top .btn{flex:1 1 44%;} .tr-top .grow{display:none;}
+    .tr-lim input{flex:1;min-width:0;width:auto;}
+    .tr-filt{gap:5px;} .tr-filt button{padding:5px 9px;font-size:12px;}
+    .tr-filt input[type=text]{margin-left:0;width:100%;flex:1 1 100%;}
+    .tr-hide{flex:1 1 100%;margin-left:0;order:5;} .tr-filt input[type=text]{order:6;}
+    .tr-brk{font-size:11.5px;} .tr-chip{padding:2px 7px;font-size:11.5px;}
+    .tr-tw{border:0;background:transparent;overflow:visible;}
     table.tr{min-width:0;}
-    .tr-top .btn{flex:1 1 44%;} .tr-top h2{flex:1 1 100%;} .tr-top .grow{display:none;}
     table.tr,table.tr tbody,table.tr tr,table.tr td{display:block;width:100%;box-sizing:border-box;}
     table.tr thead{display:none;}
-    table.tr tr{background:var(--panel);border:1px solid var(--border);border-radius:8px;margin:0 0 10px;padding:8px 6px;}
-    table.tr td{border:0;padding:5px 8px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;}
-    table.tr td::before{content:attr(data-l);flex:0 0 92px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);padding-top:8px;}
-    table.tr td.cn{display:block;} table.tr td.cn::before{display:none;}
-    table.tr td > *{flex:1;min-width:0;} table.tr td .tr-rf{flex:0 0 26px;}
+    table.tr tr{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;margin:0 0 10px;padding:10px 12px;}
+    table.tr tr.over{background:rgba(255,93,115,.09);border-color:rgba(255,93,115,.4);}
+    table.tr tr.here{background:rgba(67,230,160,.07);}
+    table.tr tr td,table.tr tr.over td,table.tr tr.here td,table.tr tbody tr:hover td{background:transparent;}
+    table.tr td{border:0;padding:0;display:block;min-width:0;}
+    table.tr td::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);margin:0 0 3px;padding:0;flex:none;}
+    table.tr td.cn{position:absolute;top:10px;right:12px;width:auto;} table.tr td.cn::before{display:none;}
+    table.tr td:nth-child(2){grid-column:1 / -1;padding-right:34px;} table.tr td:nth-child(2)::before{display:none;}
+    table.tr td:nth-child(4){grid-column:1 / -1;}
+    table.tr td:nth-child(3){grid-column:1;grid-row:2;} table.tr td:nth-child(5){grid-column:2;grid-row:2;} table.tr td:nth-child(4){grid-row:3;}
+    table.tr td:nth-child(11){grid-column:1 / -1;}
+    table.tr select,table.tr textarea{min-width:0;width:100%;}
+    table.tr td:nth-child(3),table.tr td:nth-child(4){min-width:0;}
     table.tr textarea{height:44px;}
-    .tr-filt input{margin-left:0;width:100%;}
+    .tr-bar{min-width:0;}
   }
   </style>
 <body>
@@ -1303,7 +1317,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr2</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr3</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
