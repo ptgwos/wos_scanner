@@ -50,7 +50,7 @@
       '.sitenav .na-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b3b;margin-left:5px;vertical-align:super;box-shadow:0 0 0 2px rgba(255,59,59,.25)}' +
       '.sitenav.na-g .na-login{margin-left:auto;color:var(--gold);background:rgba(255,180,0,.12)}' +
       '.sitenav.na-g .na-login:hover{background:rgba(255,180,0,.22);color:var(--gold)}' +
-      '@media (max-width:640px){.sitenav.na-g{gap:1px;padding:3px}.sitenav.na-g .na-b{padding:7px 9px;gap:4px;font-size:13px}.sitenav.na-g .na-login{margin-left:0}.sitenav.na-g .na-dd,.sitenav.na-g .na-dd.r{position:fixed;left:8px;right:8px;top:var(--na-top,120px);min-width:0;max-width:none;max-height:calc(100vh - var(--na-top,120px) - 12px);overflow-y:auto}.sitenav.na-g .na-grp{position:static}}';
+      '@media (max-width:640px){.sitenav.na-g{gap:1px;padding:3px}.sitenav.na-g .na-b{padding:7px 9px;gap:4px;font-size:13px}.sitenav.na-g .na-login{margin-left:0}.sitenav.na-g .na-dd,.sitenav.na-g .na-dd.r{position:fixed;left:8px;right:8px;top:var(--na-top,120px);min-width:0;max-width:none;max-height:calc(100vh - var(--na-top,120px) - 12px);overflow-y:auto}.sitenav.na-g .na-grp{position:static}.sitenav.na-g .na-dd,.sitenav.na-g .na-grp.open > .na-dd{display:none!important}}' + OVCSS;
     document.head.appendChild(s);
   }
   // icons: small line symbols (24x24, stroke = currentColor)
@@ -92,6 +92,7 @@
       ['rallyplan.html', 'Rally Planner', 'target', 'Rally slots, pets and Battle Buddies', 'm'],
       ['facilityplan.html', 'Facility Planning', 'map', 'Plan who takes which facility for an event, step by step', 'f'],
       ['rallytimer.html', 'Rally Timer', 'stopwatch', 'Countdown so all rallies land together (PIN)', 'f'],
+      ['sunfiresim.html', 'Sunfire Simulator', 'castle', 'Rally simulator for the Sunfire Castle: when must each rally start?', 'f'],
       ['pool.html', 'Rally Pool', 'waves', 'Pool of players for rallies', 'f'],
       ['assignfsh.html', 'Fortress/SH Plan', 'castle', 'Fortress and stronghold assignments', 'f'],
       ['buff_recipients.html', 'Buff Recipients', 'buff', 'Who gets the fortress buffs', 'f'],
@@ -131,11 +132,72 @@
     if(dot){ var d = document.createElement('span'); d.className = 'na-dot'; d.title = dot; el.appendChild(d); }
     return el;
   }
+
+  // ---- phone menu: full-screen icon grid (overlay). Groups here are only for the phone grid; the desktop drop-downs keep GROUPS. ----
+  var OVL = {'rallyleads.html': 'L', 'buff_recipients.html': 'L', 'manageappt.html': 'L', 'transfers.html': 'L', 'eventcal.html': 'I'};   // page -> letter, default by GROUPS group (info I, plan P, tool T)
+  var OVG = [{l: 'I', t: 'Information', c: '#6fe3ff'}, {l: 'P', t: 'Planning', c: '#43e6a0'}, {l: 'L', t: 'Leadership', c: '#a99cff'}, {l: 'T', t: 'Tools', c: '#ffb400'}, {l: 'A', t: 'Admin', c: '#9fb2cc'}];
+  var OVF = {info: 'I', plan: 'P', tool: 'T'};   // tapped group button -> section to scroll to
+  var OVCSS = '#naOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:200;background:var(--bg,#070b15);display:none;flex-direction:column}#naOv.open{display:flex}' +
+    '.na-ovh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border,#1f2c47);flex:none}.na-ovh b{font-size:17px;font-weight:700;color:var(--strong,#fff)}' +
+    '.na-ovx{width:38px;height:38px;border-radius:50%;border:1px solid var(--border,#1f2c47);background:var(--panel,#0f1626);color:var(--text,#e7edf7);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.na-ovx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}' +
+    '.na-ovs{position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding:0 14px 36px}' +
+    '.na-ovg h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint,#5b6c8c);margin:20px 4px 10px;font-weight:700;display:flex;align-items:center;gap:8px}.na-ovg h3::after{content:"";flex:1;height:1px;background:var(--border,#1f2c47)}' +
+    '.na-ovgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}' +
+    '.na-ot{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--text,#e7edf7);position:relative;-webkit-tap-highlight-color:transparent}' +
+    '.na-oi{width:64px;height:64px;border-radius:17px;background:var(--panel,#0f1626);border:1px solid var(--border,#1f2c47);display:flex;align-items:center;justify-content:center}.na-oi svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}' +
+    '.na-ot:active .na-oi{background:var(--panel-2,#141d33)}.na-ot b{font-weight:500;font-size:12px;line-height:1.2;text-align:center;max-width:96px;word-break:break-word}' +
+    '.na-ot.cur .na-oi{border-color:var(--gold,#ffb400);box-shadow:0 0 0 1px var(--gold,#ffb400)}.na-ot.cur b{color:var(--gold,#ffb400)}' +
+    '.na-ot.off .na-oi{opacity:.4}.na-ot.off b{color:var(--text-faint,#5b6c8c)}.na-ot.off{cursor:pointer}' +
+    '.na-olk{position:absolute;top:-5px;left:calc(50% + 14px);width:20px;height:20px;border-radius:50%;background:var(--bg,#070b15);border:1px solid var(--border,#1f2c47);display:flex;align-items:center;justify-content:center;color:var(--text-dim,#8a9bbd)}.na-olk svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.na-olg{margin:14px 4px 0;padding:11px 14px;border-radius:12px;background:rgba(255,180,0,.12);color:var(--gold,#ffb400);font-weight:600;font-size:14px;text-align:center;display:block;text-decoration:none}';
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var curMM = null;
+  function isPhone(){ return !!(window.matchMedia && window.matchMedia('(max-width:640px)').matches); }
+  function ovItems(mm){
+    var by = {I: [], P: [], L: [], T: [], A: []};
+    GROUPS.forEach(function(g){
+      if(!g.items) return;
+      g.items.forEach(function(it){ var L = OVL[it[0]] || OVF[g.k] || 'T'; by[L].push(it); });
+    });
+    by.A.push(['access.html', 'Admin Panel', 'manage', '', '']);
+    return by;
+  }
+  function closeOv(){
+    var o = document.getElementById('naOv'); if(!o) return;
+    o.classList.remove('open'); document.documentElement.style.overflow = ''; o.parentNode.removeChild(o);
+  }
+  function openOv(focusKey){
+    closeOv(); closeAll(); css();
+    var mm = curMM, by = ovItems(mm), o = document.createElement('div');
+    o.id = 'naOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Menu');
+    var h = '<div class="na-ovh"><b>State 646</b><button type="button" class="na-ovx" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="na-ovs">';
+    if(!mm && window.EP_CONFIG && window.EP_CONFIG.url) h += '<a href="#" class="na-olg" data-na="dclogin">Log in with Discord</a>';
+    OVG.forEach(function(g){
+      var list = by[g.l]; if(!list.length) return;
+      if(g.l === 'A' && !(mm && mm.role === 'super')) return;   // Admin only for the super admin, as in the drop-down it would be greyed out
+      h += '<div class="na-ovg" data-ov="' + g.l + '"><h3>' + g.t + '</h3><div class="na-ovgr">';
+      list.forEach(function(it, i){
+        var f = it[0], ok = allowed(f, mm), cur = f === hereF;
+        h += '<' + (ok && !cur ? 'a href="' + f + '"' : 'div') + ' class="na-ot' + (cur ? ' cur' : '') + (ok ? '' : ' off') + '" data-na="' + f + '"' + (ok ? '' : ' data-off="1"') + (cur ? ' aria-current="page"' : '') + '>' +
+          '<span class="na-oi" style="color:' + g.c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[it[2]] || '') + '</svg></span>' + (ok ? '' : '<span class="na-olk">' + LOCK + '</span>') + '<b>' + it[1] + '</b></' + (ok && !cur ? 'a' : 'div') + '>';
+      });
+      h += '</div></div>';
+    });
+    o.innerHTML = h + '</div>';
+    document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; o.classList.add('open');
+    o.querySelector('.na-ovx').addEventListener('click', closeOv);
+    var lg = o.querySelector('[data-na="dclogin"]'); if(lg) lg.addEventListener('click', function(e){ e.preventDefault(); window.EPDiscord.start(); });
+    var offs = o.querySelectorAll('[data-off]');
+    for(var i = 0; i < offs.length; i++) (function(el){ el.addEventListener('click', function(){ note(offMsg(el.getAttribute('data-na'), mm)); }); })(offs[i]);
+    var sc = o.querySelector('.na-ovs'), L = OVF[focusKey], tgt = L && o.querySelector('[data-ov="' + L + '"]');
+    if(tgt) sc.scrollTop = Math.max(0, tgt.offsetTop - 8);
+  }
   function publish(mm){   // lets the page know what the logged-in person may see (e.g. the Lucy tab in svslb.html)
     window.NAV_ME = mm || null;
     try { window.dispatchEvent(new CustomEvent('na:me', {detail: mm || null})); } catch(e) {}
   }
   function apply(mm){
+    curMM = mm;
     publish(mm);
     css();
     var nav = document.querySelector('.sitenav'); if(!nav) return;
@@ -167,7 +229,7 @@
         btn.setAttribute('aria-expanded', v ? 'true' : 'false');
       }
       var tOpen = 0;
-      btn.addEventListener('click', function(e){ e.stopPropagation(); if(Date.now() - tOpen < 600) return; setOpen(!wrap.classList.contains('open')); });
+      btn.addEventListener('click', function(e){ e.stopPropagation(); if(isPhone()){ openOv(g.k); return; } if(Date.now() - tOpen < 600) return; setOpen(!wrap.classList.contains('open')); });
       var ht = null, fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
       if(fine){ wrap.addEventListener('mouseenter', function(){ clearTimeout(ht); if(!wrap.classList.contains('open')) tOpen = Date.now(); setOpen(true); }); wrap.addEventListener('mouseleave', function(){ clearTimeout(ht); ht = setTimeout(function(){ setOpen(false); }, 180); }); }
       if(open === g.k) setOpen(true);
@@ -180,7 +242,8 @@
   }
   if(!window.__naBound){ window.__naBound = 1;
     document.addEventListener('click', function(e){ if(!e.target.closest || !e.target.closest('.sitenav .na-grp')) closeAll(); });
-    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeAll(); closeOv(); } });
+    window.addEventListener('resize', function(){ if(!isPhone()) closeOv(); });
     window.addEventListener('scroll', function(){ if(window.matchMedia && window.matchMedia('(max-width:640px)').matches) closeAll(); }, {passive: true});
   }
   function loginItem(show){
