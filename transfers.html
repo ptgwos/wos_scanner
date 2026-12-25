@@ -1317,7 +1317,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr4</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr5</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1468,9 +1468,11 @@
   function drawStats(){
     var pl = S.players, sum = function(f){ return pl.filter(f).reduce(function(a, p){ return a + (p.power || 0); }, 0); };
     var cand = pl.filter(function(p){ return p.status === 'candidate'; }), ov = pl.filter(warn).length;
+    var conf = pl.filter(function(p){ return p.status === 'confirmed'; }), cts = conf.reduce(function(a, p){ return a + (p.transfer_score || 0); }, 0), cmiss = conf.filter(function(p){ return p.transfer_score == null; }).length;
     $('trStats').innerHTML = '<div class="tr-st"><div class="l">Candidates</div><div class="v">' + cand.length + '</div></div>' +
       '<div class="tr-st"><div class="l">Pipeline power</div><div class="v">' + pretty(sum(function(p){ return !!ACTIVE[p.status]; })) + '</div></div>' +
       '<div class="tr-st"><div class="l">Confirmed power</div><div class="v">' + pretty(sum(function(p){ return p.status === 'confirmed'; })) + '</div></div>' +
+      '<div class="tr-st" title="' + esc(fmtN(cts) + (cmiss ? ' · ' + cmiss + ' confirmed without score (use refresh)' : '')) + '"><div class="l">Confirmed transfer score</div><div class="v">' + pretty(cts) + (cmiss ? ' <span class="tr-dim">(' + cmiss + ' missing)</span>' : '') + '</div></div>' +
       '<div class="tr-st' + (ov ? ' warn' : '') + '"><div class="l">Over limit</div><div class="v">' + ov + (ov ? ' ⚠' : '') + '</div></div>';
   }
   function drawBrk(){
