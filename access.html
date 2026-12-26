@@ -1090,6 +1090,17 @@
     table.ad-users td:first-child{display:block;padding-bottom:6px;} table.ad-users td:first-child::before{display:none;}
     table.ad-users td.ad-dc{display:block;} table.ad-users .dq-set{display:flex;} table.ad-users .dq-set input{flex:1;width:auto;} table.ad-users td.ad-dc::before{display:block;margin-bottom:3px;}
   }
+  /* Desktop: Kopfzeile bleibt oben, die Namensspalte bleibt links stehen (Tabelle scrollt in ihrem Rahmen) */
+  @media (min-width:1081px){
+    .ad-boxu{max-height:calc(100vh - 70px);}
+    table.ad-users{border-collapse:separate;border-spacing:0;}
+    table.ad-users th{position:sticky;top:0;z-index:3;background:var(--panel-2);}
+    table.ad-users th:first-child,table.ad-users td:first-child{position:sticky;left:0;}
+    table.ad-users td:first-child{z-index:2;background:var(--panel);}
+    table.ad-users th:first-child{z-index:4;}
+    table.ad-users th:first-child,table.ad-users td:first-child{box-shadow:1px 0 0 var(--border),8px 0 8px -8px rgba(0,0,0,.5);}
+    table.ad-users tr.off td:first-child{opacity:1;} table.ad-users tr.off td:first-child > *{opacity:.5;}
+  }
   table.ad td.c,table.ad th.c{text-align:center;}
   table.ad input[type=checkbox]{width:18px;height:18px;accent-color:var(--good);cursor:pointer;}
   table.ad input[type=checkbox]:disabled{cursor:default;opacity:.6;}
@@ -1117,7 +1128,7 @@
   </header>
   <div class="divider"></div>
   <div class="panel" id="adm"><div class="rl-empty">Loading …</div></div>
-  <footer id="foot">State 646 · Admin — data: Supabase · build 2026-12-25 · a29</footer>
+  <footer id="foot">State 646 · Admin — data: Supabase · build 2026-12-26 · a30</footer>
 </div>
 <div id="toast"></div>
 <script src="eventplan-config.js"></script>
@@ -1227,7 +1238,7 @@
   var RN = {super: 'Super admin', admin: 'Admin', editor: 'Editor'};
   function draw(){
     var pre = {usage: usageHtml(), al: alHtml(), ld: ldHtml(), rq: reqHtml() + newUserHtml()}, h = '<details class="ad-how"><summary>How do these rights work?</summary><p class="ad-note"><b>Rally Leads:</b> tick who may open it (read and edit). The super admin always may; an admin of the Event Planner does <b>not</b> automatically see Rally Leads. <b>Rally Planner:</b> “Read” = may open the plans but not change them, “Read + write” = may also edit. Without a right the page says “No access”. Admins always have read + write. <b>Lucy:</b> tick who sees the Lucy tab (alliance ranking and chest distribution) in the SvS Leaderboards; for everybody else the tab does not exist. The super admin always sees it, an Event Planner admin only when ticked. <b>Fortress/SH Plan and Buff Recipients</b> are separate rights: Buff Recipients can be given to many players without letting them change the Fortress/SH Plan; whoever may edit the Fortress/SH Plan may always edit Buff Recipients too. <b>Manage Appointments:</b> everybody may sign up on the Appointments page; tick who may open the “Manage” page (overview of all sign-ups, auto-fill and final slot assignment). Those people also get a “Manage” button on the Appointments page (admins may create the weeks). Changes are saved immediately. <b>Facility Map:</b> everybody can look at the map and the list; tick who may enter the alliance and the connected alliances of each facility. <b>Event Planner:</b> change a role or block a user (the change is also written to the Event Planner log). New users, alliances and personal links are still managed in the <a class="ad-lnk" href="eventplan.html">Event Planner</a> (users view).</p></details>' +
-      '<div class="ad-box"><table class="ad ad-users"><thead><tr><th>Name</th><th>Event Planner<br><span class="ad-sh">role (edit)</span></th><th>Alliances<br><span class="ad-sh">editors only</span></th><th class="c">Rally Planner<br><span class="ad-sh">none / read / read + write</span></th><th class="c">Rally Leads<br><span class="ad-sh">see + edit</span></th><th class="c">Fortress/SH Plan<br><span class="ad-sh">edit</span></th><th class="c">Buff Recipients<br><span class="ad-sh">edit</span></th><th class="c">Manage Appointments<br><span class="ad-sh">manageappt page</span></th><th class="c">Facility Map<br><span class="ad-sh">edit</span></th><th class="c">Facility Planning<br><span class="ad-sh">edit</span></th><th class="c">Transfers<br><span class="ad-sh">view + edit</span></th><th class="c">Lucy<br><span class="ad-sh">SvS tab</span></th><th class="c">Active<br><span class="ad-sh">untick = blocked</span></th><th>Discord<br><span class="ad-sh">last login</span></th></tr></thead><tbody>';
+      '<div class="ad-box ad-boxu"><table class="ad ad-users"><thead><tr><th>Name</th><th>Event Planner<br><span class="ad-sh">role (edit)</span></th><th>Alliances<br><span class="ad-sh">editors only</span></th><th class="c">Rally Planner<br><span class="ad-sh">none / read / read + write</span></th><th class="c">Rally Leads<br><span class="ad-sh">see + edit</span></th><th class="c">Fortress/SH Plan<br><span class="ad-sh">edit</span></th><th class="c">Buff Recipients<br><span class="ad-sh">edit</span></th><th class="c">Manage Appointments<br><span class="ad-sh">manageappt page</span></th><th class="c">Facility Map<br><span class="ad-sh">edit</span></th><th class="c">Facility Planning<br><span class="ad-sh">edit</span></th><th class="c">Transfers<br><span class="ad-sh">view + edit</span></th><th class="c">Lucy<br><span class="ad-sh">SvS tab</span></th><th class="c">Active<br><span class="ad-sh">untick = blocked</span></th><th>Discord<br><span class="ad-sh">last login</span></th></tr></thead><tbody>';
     st.users.forEach(function(u){
       var sup = u.role === 'super', adm = u.role === 'admin', on = sup || (u.pages || []).indexOf('rallyleads') >= 0, rpw = sup || adm || (u.pages || []).indexOf('rallyplan') >= 0, rpr = (u.pages || []).indexOf('rallyplan_view') >= 0, rpv = rpw ? 'w' : rpr ? 'r' : 'n';
       var ro = sup ? ' disabled title="The super admin cannot be changed here"' : '';
