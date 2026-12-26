@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-25",
- "fetched_at": "2026-12-25T06:25:41Z",
- "count": 29,
+ "api_date": "2026-12-26",
+ "fetched_at": "2026-12-26T06:12:44Z",
+ "count": 26,
  "events": [
   {
    "name": "Journey Treasures",
@@ -68,24 +68,6 @@
    "end_ts": 1798502400
   },
   {
-   "name": "Fishing Tournament",
-   "category": "Fishing Tournament",
-   "when": "22 Dec 00:00 – 24 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-25T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798156800
-  },
-  {
-   "name": "Fortress Battles",
-   "category": "Events",
-   "when": "22 Dec 00:00 – 25 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-26T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798243200
-  },
-  {
    "name": "Holiday Greetings",
    "category": "Christmas Festival",
    "when": "22 Dec 00:00 – 28 Dec 24:00",
@@ -138,15 +120,6 @@
    "end": "2026-12-29T00:00:00Z",
    "begin_ts": 1797897600,
    "end_ts": 1798502400
-  },
-  {
-   "name": "Hero's Mission",
-   "category": "Events",
-   "when": "23 Dec 00:00 – 25 Dec 24:00",
-   "begin": "2026-12-23T00:00:00Z",
-   "end": "2026-12-26T00:00:00Z",
-   "begin_ts": 1797984000,
-   "end_ts": 1798243200
   },
   {
    "name": "Lost Loot",
