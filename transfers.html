@@ -1210,7 +1210,7 @@
   .tr-ban{margin:0 0 12px;padding:9px 14px;border:1px solid var(--gold);border-radius:8px;color:var(--gold);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   .tr-ban .btn{padding:5px 12px;font-size:11.5px;}
   .tr-tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel);}
-  table.tr{border-collapse:collapse;width:100%;min-width:1150px;font-size:13px;}
+  table.tr{border-collapse:separate;border-spacing:0;width:100%;min-width:1150px;font-size:13px;}
   table.tr select{min-width:118px;} table.tr td:nth-child(3){min-width:150px;} table.tr td:nth-child(2){min-width:140px;} table.tr td.tr-ts{white-space:nowrap;font-variant-numeric:tabular-nums;} table.tr td.tr-tr{min-width:190px;}
   table.tr th{position:sticky;top:0;background:var(--panel-2);text-align:left;padding:9px 10px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;border-bottom:1px solid var(--border);}
   table.tr th.s{cursor:pointer;user-select:none;} table.tr th.s:hover{color:var(--text);} table.tr th.on{color:var(--gold);}
@@ -1284,6 +1284,20 @@
     table.tr textarea{height:44px;}
     .tr-bar{min-width:0;}
   }
+
+  /* Desktop: Kopfzeile bleibt oben, Checkbox + Name bleiben links stehen (Tabelle scrollt in ihrem Rahmen) */
+  @media (min-width:641px){
+    .tr-tw{max-height:calc(100vh - 70px);overflow:auto;}
+    table.tr th{z-index:3;}
+    table.tr th:nth-child(1),table.tr td:nth-child(1){position:sticky;left:0;width:40px;min-width:40px;max-width:40px;box-sizing:border-box;padding-left:10px;padding-right:4px;}
+    table.tr th:nth-child(2),table.tr td:nth-child(2){position:sticky;left:40px;}
+    table.tr td:nth-child(1),table.tr td:nth-child(2){z-index:2;background-color:var(--panel);}
+    table.tr th:nth-child(1),table.tr th:nth-child(2){z-index:4;}
+    table.tr th:nth-child(2),table.tr td:nth-child(2){box-shadow:1px 0 0 var(--border),8px 0 8px -8px rgba(0,0,0,.5);}
+    table.tr tr.over td:nth-child(-n+2){background-color:var(--panel);background-image:linear-gradient(rgba(255,93,115,.07),rgba(255,93,115,.07));}
+    table.tr tr.here td:nth-child(-n+2){background-color:var(--panel);background-image:linear-gradient(rgba(67,230,160,.05),rgba(67,230,160,.05));}
+    table.tr tbody tr:hover td:nth-child(-n+2){background-color:var(--panel);background-image:linear-gradient(rgba(110,231,255,.05),rgba(110,231,255,.05));}
+  }
   </style>
 <body>
 <div class="wrap">
@@ -1319,7 +1333,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-25 · tr7</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr8</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
