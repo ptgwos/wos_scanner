@@ -1249,6 +1249,14 @@
   .tr-cr{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--border-soft);font-size:13px;cursor:pointer;}
   .tr-cr input{margin-top:3px;accent-color:var(--ice);}
   .tr-cr .s{color:var(--text-faint);font-size:11.5px;}
+  .tr-cnt{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:9px;background:var(--ice-dim);color:var(--ice);font-size:11px;font-weight:700;text-align:center;} .tr-cnt:empty{display:none;}
+  .tr-iv{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--border-soft);font-size:14px;}
+  .tr-iv .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600;} .tr-iv.sent .nm{color:var(--text-faint);font-weight:400;}
+  .tr-iv .id{flex:0 0 auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel-2);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .tr-iv .id:hover{border-color:var(--ice-dim);} .tr-iv .id.ok{border-color:var(--good);color:var(--good);}
+  .tr-iv label{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);cursor:pointer;white-space:nowrap;}
+  .tr-iv input[type=checkbox]{width:20px;height:20px;accent-color:var(--good);cursor:pointer;} .tr-iv input[type=checkbox]:disabled{cursor:default;opacity:.6;}
+  @media (max-width:640px){ .tr-iv{flex-wrap:wrap;gap:8px 12px;} .tr-iv .nm{flex:1 1 100%;} }
   .tr-cl{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:2px 8px;margin:8px 0;}
   .tr-rl{display:flex;justify-content:space-between;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border-soft);cursor:pointer;font-size:13px;}
   .tr-rl:hover{background:var(--panel-2);} .tr-rl .s{color:var(--text-faint);font-size:11.5px;}
@@ -1321,6 +1329,7 @@
         <button type="button" class="btn btn-secondary" id="trRefAll" title="Re-check the power of all active players, about one per second">↻ Refresh all</button>
         <button type="button" class="btn btn-secondary" id="trNew">New transfer</button>
         <button type="button" class="btn btn-secondary" id="trPast">Past transfers</button>
+        <button type="button" class="btn btn-secondary" id="trInv" title="Confirmed players: copy IDs and tick when the invite is sent">Invites <span class="tr-cnt" id="trInvN"></span></button>
         <button type="button" class="btn btn-secondary" id="trWin">Windows</button>
         <button type="button" class="btn btn-secondary" id="trLog">Log</button>
       </div>
@@ -1333,7 +1342,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr8</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr9</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1489,7 +1498,7 @@
     ['trAdd', 'trRefAll', 'trNew', 'trLimSave', 'trWin'].forEach(function(id){ $(id).disabled = S.ro || S.running && id === 'trRefAll'; });
     $('trLim').disabled = S.ro;
   }
-  function drawStats(){
+  function drawStats(){ drawInvBtn();
     var pl = S.players, sum = function(f){ return pl.filter(f).reduce(function(a, p){ return a + (p.power || 0); }, 0); };
     var cand = pl.filter(function(p){ return p.status === 'candidate'; }), ov = pl.filter(warn).length;
     var conf = pl.filter(function(p){ return p.status === 'confirmed'; }), cts = conf.reduce(function(a, p){ return a + (p.transfer_score || 0); }, 0), cmiss = conf.filter(function(p){ return p.transfer_score == null; }).length;
@@ -1599,6 +1608,25 @@
   }
 
   /* ---------- modals ---------- */
+  /* ---------- invites popup (confirmed players: copy ID, tick "Invite sent") ---------- */
+  function copyTxt(txt){
+    function legacy(){ var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); var ok = false; try { ok = document.execCommand('copy'); } catch(e) {} document.body.removeChild(ta); return ok; }
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){ return navigator.clipboard.writeText(txt).then(function(){ return true; }, function(){ return legacy(); }); }
+    return Promise.resolve(legacy());
+  }
+  function invList(){ return S.players.filter(function(p){ return p.status === 'confirmed' || p.status === 'invite_sent'; }).sort(function(a, b){ return String(a.name || '~').toLowerCase().localeCompare(String(b.name || '~').toLowerCase()) || (a.pid < b.pid ? -1 : 1); }); }
+  function drawInvBtn(){ var n = S.players.filter(function(p){ return p.status === 'confirmed'; }).length; $('trInvN').textContent = n ? String(n) : ''; }
+  function invHtml(){
+    var l = invList(), sent = l.filter(function(p){ return p.status === 'invite_sent'; }).length;
+    return '<h3>Invites</h3><p><b>' + sent + '</b> of <b>' + l.length + '</b> invites sent. Tap an ID to copy it. Ticking a box sets the status to “Invite Sent”, unticking sets it back to “Confirmed”.</p>' +
+      '<div class="tr-cl" style="max-height:60vh">' + (l.length ? l.map(function(p){ var on = p.status === 'invite_sent';
+        return '<div class="tr-iv' + (on ? ' sent' : '') + '"><span class="nm">' + (p.name ? esc(p.name) : '<span class="tr-dim">(no name)</span>') + '</span>' +
+          '<span class="id" data-copy="' + esc(p.pid) + '" title="Click to copy">' + esc(p.pid) + '</span>' +
+          '<label><input type="checkbox" data-iv="' + esc(p.pid) + '"' + (on ? ' checked' : '') + (S.ro ? ' disabled' : '') + '> Invite sent</label></div>'; }).join('') : '<p style="margin:12px 4px">Nobody is confirmed yet.</p>') + '</div>' +
+      '<div class="row"><button type="button" class="btn btn-secondary" data-x="close">Close</button></div>';
+  }
+  function openInv(){ modal(invHtml()); }
+  function redrawInv(){ var mp = $('trMp'), l = mp.querySelector('.tr-cl'), top = l ? l.scrollTop : 0; if(!mp.querySelector('[data-iv], .tr-cl') || !/Invites/.test((mp.querySelector('h3') || {}).textContent || '')) return; mp.innerHTML = invHtml(); var l2 = mp.querySelector('.tr-cl'); if(l2) l2.scrollTop = top; }
   function modal(html){ $('trMp').innerHTML = html; $('trM').classList.add('open'); }
   function closeM(){ $('trM').classList.remove('open'); $('trMp').innerHTML = ''; }
   function openAdd(){
@@ -1653,6 +1681,7 @@
   var armed = null;
   document.addEventListener('click', function(e){
     var t = e.target, b;
+    if((b = t.closest('[data-copy]'))){ var v = b.getAttribute('data-copy'); copyTxt(v).then(function(ok){ if(ok){ b.classList.add('ok'); setTimeout(function(){ b.classList.remove('ok'); }, 900); toast('Copied: ' + v, true); } else toast('Could not copy. Please select the ID manually.'); }); return; }
     if((b = t.closest('[data-x]'))){ var x = b.getAttribute('data-x');
       if(x === 'close') closeM();
       else if(x === 'all' || x === 'none'){ Object.keys(carry).forEach(function(k){ carry[k] = x === 'all'; }); document.querySelectorAll('[data-cp]').forEach(function(c){ c.checked = x === 'all'; }); cn(); }
@@ -1674,6 +1703,7 @@
   });
   document.addEventListener('change', function(e){
     var t = e.target;
+    if(t.hasAttribute && t.hasAttribute('data-iv') && !S.ro){ var pid = t.getAttribute('data-iv'); field(pid, 'status', t.checked ? 'invite_sent' : 'confirmed').then(redrawInv); return; }
     if(t.classList && t.classList.contains('tr-ck')){ S.sel[t.getAttribute('data-p')] = t.checked; drawBulk(); return; }
     if(t.hasAttribute && t.hasAttribute('data-cp')){ carry[t.getAttribute('data-cp')] = t.checked; cn(); return; }
     if(t.hasAttribute && t.hasAttribute('data-f') && t.hasAttribute('data-p') && !S.ro){ field(t.getAttribute('data-p'), t.getAttribute('data-f'), t.value); }
@@ -1683,6 +1713,7 @@
   $('trAdd').addEventListener('click', openAdd);
   $('trNew').addEventListener('click', openNew);
   $('trPast').addEventListener('click', openRounds);
+  $('trInv').addEventListener('click', openInv);
   $('trWin').addEventListener('click', openWin);
   $('trLog').addEventListener('click', openLog);
   $('trBack').addEventListener('click', function(){ load(null).catch(function(e){ toast(e.message); }); });
