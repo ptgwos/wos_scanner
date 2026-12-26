@@ -1192,7 +1192,7 @@
   .tr-lim label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
   .tr-lim input{min-width:130px;width:150px;}
   .tr-lim .pre{color:var(--gold);font-weight:700;}
-  .tr-slot{margin-left:10px;cursor:pointer;} .tr-slot .v{font-size:15px;} .tr-slot.full .v{color:var(--good);} .tr-slot.warn .v{color:var(--gold);}
+  .tr-slot{margin-left:10px;cursor:pointer;} .tr-slot .v{font-size:15px;} .tr-slot.full .v{color:var(--good);} .tr-slot.bad{border-color:var(--danger);background:rgba(220,60,60,.12);} .tr-slot.bad .v,.tr-slot.bad .l{color:var(--danger);}
   .tr-lim .tr-slotb{padding:6px 10px;font-size:11px;}
   .tr-brk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:12px;color:var(--text-dim);}
   .tr-chip{border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--text-faint);background:transparent;}
@@ -1344,7 +1344,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr10</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr11</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1505,13 +1505,13 @@
   }
   /* invite slots: Special / normal invites the server may send in this phase; counted = confirmed, invite sent, transferred */
   var USED = {confirmed: 1, invite_sent: 1, transferred: 1};
-  function slotUse(){ var sp = 0, nm = 0; S.players.forEach(function(p){ if(!USED[p.status]) return; if(p.invite_type === 'Special') sp++; else if(!p.invite_type || p.invite_type === 'Normal') nm++; }); return {sp: sp, nm: nm}; }
+  function slotUse(){ var sp = 0, nm = 0, lim = S.round && S.round.power_limit; S.players.forEach(function(p){ if(!USED[p.status]) return; if(p.invite_type === 'Special' || (lim && p.power != null && p.power > lim)) sp++; else if(!p.invite_type || p.invite_type === 'Normal') nm++; }); return {sp: sp, nm: nm}; }
   function drawSlots(){
     var r = S.round, el = $('trSlots'); if(!r){ el.innerHTML = ''; return; }
     var u = slotUse();
-    function tile(l, n, cap, tip){ var cls = cap != null && n > cap ? ' warn' : (cap != null && n === cap ? ' full' : ''); return '<div class="tr-st tr-slot' + cls + '" data-x="slots" title="' + esc(tip) + '"><div class="l">' + l + '</div><div class="v">' + n + ' / ' + (cap == null ? '–' : cap) + '</div></div>'; }
-    el.innerHTML = tile('Special', u.sp, r.inv_special, 'Special invites used / available in this phase. Counts players with invite type Special and status Confirmed, Invite Sent or Transferred.') +
-      tile('Invites', u.nm, r.inv_normal, 'Normal invites used / available in this phase. Counts players with invite type Normal (or none) and status Confirmed, Invite Sent or Transferred.') +
+    function tile(l, n, cap, tip){ var bad = cap != null && n > cap, cls = bad ? ' bad' : (cap != null && n === cap ? ' full' : ''); return '<div class="tr-st tr-slot' + cls + '" data-x="slots" title="' + esc(tip + (bad ? ' TOO MANY: ' + (n - cap) + ' more than available.' : '')) + '"><div class="l">' + l + '</div><div class="v">' + n + ' / ' + (cap == null ? '–' : cap) + (bad ? ' <span aria-label="too many">⚠</span>' : '') + '</div></div>'; }
+    el.innerHTML = tile('Special', u.sp, r.inv_special, 'Special invites used / available in this phase. Counts players above the power limit or with invite type Special and status Confirmed, Invite Sent or Transferred.') +
+      tile('Invites', u.nm, r.inv_normal, 'Normal invites used / available in this phase. Counts players within the power limit with invite type Normal (or none) and status Confirmed, Invite Sent or Transferred.') +
       (S.ro ? '' : '<button type="button" class="btn btn-secondary tr-slotb" data-x="slots" title="Set the number of invites for this phase">Edit</button>');
   }
   function openSlots(){
