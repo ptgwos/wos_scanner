@@ -1192,6 +1192,8 @@
   .tr-lim label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
   .tr-lim input{min-width:130px;width:150px;}
   .tr-lim .pre{color:var(--gold);font-weight:700;}
+  .tr-slot{margin-left:10px;cursor:pointer;} .tr-slot .v{font-size:15px;} .tr-slot.full .v{color:var(--good);} .tr-slot.warn .v{color:var(--gold);}
+  .tr-lim .tr-slotb{padding:6px 10px;font-size:11px;}
   .tr-brk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:12px;color:var(--text-dim);}
   .tr-chip{border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--text-faint);background:transparent;}
   .tr-chip.on{border-color:var(--ice-dim);color:var(--text-dim);}
@@ -1334,7 +1336,7 @@
         <button type="button" class="btn btn-secondary" id="trLog">Log</button>
       </div>
       <div class="tr-pr" id="trProg" style="display:none"><i></i><div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text-dim)"><span class="t"></span><button type="button" class="btn btn-secondary" id="trStop" style="padding:3px 10px;font-size:11px">Stop</button></div></div>
-      <div class="tr-lim"><label for="trLim">Power limit</label><input type="text" id="trLim" placeholder="e.g. 1.15B" inputmode="decimal"><button type="button" class="btn btn-secondary" id="trLimSave">Set</button><span class="pre" id="trLimPre"></span></div>
+      <div class="tr-lim"><label for="trLim">Power limit</label><input type="text" id="trLim" placeholder="e.g. 1.15B" inputmode="decimal"><button type="button" class="btn btn-secondary" id="trLimSave">Set</button><span class="pre" id="trLimPre"></span><span id="trSlots" style="display:contents"></span></div>
       <div class="tr-stats" id="trStats"></div>
       <div class="tr-brk" id="trBrk"></div>
       <div class="tr-filt"><span id="trFiltBtns" style="display:contents"></span><label class="tr-hide" title="Hide players whose origin state is outside the current bracket"><input type="checkbox" id="trHide"> Hide those who cannot come in the current window <span id="trHideN" class="tr-dim"></span></label><input type="text" id="trSearch" placeholder="Search name or ID" aria-label="Search"></div>
@@ -1342,7 +1344,7 @@
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr9</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-26 · tr10</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1441,9 +1443,10 @@
         bulk: function(c, rid, pids, st){ return wrap(function(){ var me = need(c); if(!me) throw new Error('Not allowed.'); var d = load(); openR(d, rid); var n = 0; pids.forEach(function(x){ var p = find(d, rid, x); if(p && p.status !== st){ lg(d, rid, x, me, 'status', p.status, st); p.status = st; n++; } }); save(d); return n; }); },
         del: function(c, rid, pids){ return wrap(function(){ var me = need(c); if(!me) throw new Error('Not allowed.'); var d = load(); openR(d, rid); d.players[rid] = d.players[rid].filter(function(p){ return pids.indexOf(p.pid) < 0; }); pids.forEach(function(x){ lg(d, rid, x, me, 'removed'); }); save(d); return pids.length; }); },
         limit: function(c, rid, v){ return wrap(function(){ if(!need(c)) throw new Error('Not allowed.'); var d = load(); openR(d, rid).power_limit = v; save(d); return v; }); },
+        slots: function(c, rid, sp, nm){ return wrap(function(){ if(!need(c)) throw new Error('Not allowed.'); var d = load(), r = openR(d, rid); r.inv_special = sp; r.inv_normal = nm; save(d); return {inv_special: sp, inv_normal: nm}; }); },
         winSave: function(c, list){ return wrap(function(){ if(!need(c)) throw new Error('Not allowed.'); var d = load(); d.windows = list.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; }); save(d); return list.length; }); },
         newRound: function(c, title, limit, carry){ return wrap(function(){ var me = need(c); if(!me) throw new Error('Not allowed.'); var d = load(), o = d.rounds.filter(function(x){ return x.status === 'open'; })[0]; if(!String(title || '').trim()) throw new Error('Please give the new transfer a title.');
-          o.status = 'closed'; o.closed_at = now(); o.n_total = d.players[o.id].length; var id = 'r' + Date.now(); var nr = {id: id, title: String(title).trim(), power_limit: limit || o.power_limit, status: 'open', opened_at: now(), closed_at: null, n_total: null, n_carried: null}; d.rounds.unshift(nr);
+          o.status = 'closed'; o.closed_at = now(); o.n_total = d.players[o.id].length; var id = 'r' + Date.now(); var nr = {id: id, title: String(title).trim(), power_limit: limit || o.power_limit, inv_special: o.inv_special, inv_normal: o.inv_normal, status: 'open', opened_at: now(), closed_at: null, n_total: null, n_carried: null}; d.rounds.unshift(nr);
           d.players[id] = d.players[o.id].filter(function(p){ return carry.indexOf(p.pid) >= 0 && p.status !== 'transferred' && !p.here; }).map(function(p){ var q = JSON.parse(JSON.stringify(p)); q.status = 'candidate'; q.invite_type = null; q.borrowed_from = null; q.target_window = null; q.added_by = me; q.added_at = now(); return q; }); o.n_carried = d.players[id].length; save(d); return {round_id: id, n_carried: o.n_carried, n_total: o.n_total}; }); },
         log: function(c, rid){ return wrap(function(){ if(!need(c)) throw new Error('Not allowed.'); return load().log.filter(function(l){ return l.round === rid; }).slice(0, 300); }); },
         refresh: function(c, rid, pid){ return wrap(function(){ var me = need(c); if(!me) throw new Error('Not allowed.'); var d = load(); openR(d, rid); var p = find(d, rid, pid); if(!p) throw new Error('This player is not in the current round.');
@@ -1468,6 +1471,7 @@
       bulk: function(c, rid, pids, st){ return rpc('tf_bulk_status', {p_code: c, p_round: rid, p_pids: nums(pids), p_status: st}); },
       del: function(c, rid, pids){ return rpc('tf_delete', {p_code: c, p_round: rid, p_pids: nums(pids)}); },
       limit: function(c, rid, v){ return rpc('tf_limit', {p_code: c, p_round: rid, p_limit: v}); },
+      slots: function(c, rid, sp, nm){ return rpc('tf_inv_limits', {p_code: c, p_round: rid, p_special: sp, p_normal: nm}); },
       winSave: function(c, list){ return rpc('tf_windows_save', {p_code: c, p_windows: list}); },
       newRound: function(c, title, limit, carry){ return rpc('tf_new_round', {p_code: c, p_title: title, p_limit: limit, p_carry: nums(carry)}); },
       log: function(c, rid){ return rpc('tf_log_list', {p_code: c, p_round: rid, p_pid: null}); },
@@ -1497,8 +1501,33 @@
     $('trLimPre').textContent = r && r.power_limit ? pretty(r.power_limit) : 'no limit';
     ['trAdd', 'trRefAll', 'trNew', 'trLimSave', 'trWin'].forEach(function(id){ $(id).disabled = S.ro || S.running && id === 'trRefAll'; });
     $('trLim').disabled = S.ro;
+    drawSlots();
   }
-  function drawStats(){ drawInvBtn();
+  /* invite slots: Special / normal invites the server may send in this phase; counted = confirmed, invite sent, transferred */
+  var USED = {confirmed: 1, invite_sent: 1, transferred: 1};
+  function slotUse(){ var sp = 0, nm = 0; S.players.forEach(function(p){ if(!USED[p.status]) return; if(p.invite_type === 'Special') sp++; else if(!p.invite_type || p.invite_type === 'Normal') nm++; }); return {sp: sp, nm: nm}; }
+  function drawSlots(){
+    var r = S.round, el = $('trSlots'); if(!r){ el.innerHTML = ''; return; }
+    var u = slotUse();
+    function tile(l, n, cap, tip){ var cls = cap != null && n > cap ? ' warn' : (cap != null && n === cap ? ' full' : ''); return '<div class="tr-st tr-slot' + cls + '" data-x="slots" title="' + esc(tip) + '"><div class="l">' + l + '</div><div class="v">' + n + ' / ' + (cap == null ? '–' : cap) + '</div></div>'; }
+    el.innerHTML = tile('Special', u.sp, r.inv_special, 'Special invites used / available in this phase. Counts players with invite type Special and status Confirmed, Invite Sent or Transferred.') +
+      tile('Invites', u.nm, r.inv_normal, 'Normal invites used / available in this phase. Counts players with invite type Normal (or none) and status Confirmed, Invite Sent or Transferred.') +
+      (S.ro ? '' : '<button type="button" class="btn btn-secondary tr-slotb" data-x="slots" title="Set the number of invites for this phase">Edit</button>');
+  }
+  function openSlots(){
+    var r = S.round; if(!r || S.ro) return;
+    modal('<h3>Invites in this phase</h3><p>How many invites the server may send in this transfer phase. Players count as soon as they are set to Confirmed. Leave a field empty for “no limit set”.</p>' +
+      '<div class="fl"><label for="trSp">Special invites</label><input type="text" id="trSp" inputmode="numeric" maxlength="4" value="' + (r.inv_special == null ? '' : r.inv_special) + '"></div>' +
+      '<div class="fl"><label for="trNm">Invites (normal)</label><input type="text" id="trNm" inputmode="numeric" maxlength="4" value="' + (r.inv_normal == null ? '' : r.inv_normal) + '"></div>' +
+      '<div class="row"><button type="button" class="btn btn-secondary" data-x="close">Cancel</button><button type="button" class="btn" data-x="slotsave">Save</button></div>');
+    setTimeout(function(){ var i = $('trSp'); if(i) i.focus(); }, 30);
+  }
+  function saveSlots(){
+    function g(id){ var s = $(id).value.trim(); if(s === '') return null; if(!/^\d{1,4}$/.test(s)) return NaN; return parseInt(s, 10); }
+    var sp = g('trSp'), nm = g('trNm'); if(sp !== sp || nm !== nm){ toast('Please enter whole numbers only.'); return; }
+    api.slots(code, S.round.id, sp, nm).then(function(){ S.round.inv_special = sp; S.round.inv_normal = nm; closeM(); drawSlots(); toast('Invites saved', true); }).catch(function(e){ toast(e.message); });
+  }
+  function drawStats(){ drawInvBtn(); if(S.round) drawSlots();
     var pl = S.players, sum = function(f){ return pl.filter(f).reduce(function(a, p){ return a + (p.power || 0); }, 0); };
     var cand = pl.filter(function(p){ return p.status === 'candidate'; }), ov = pl.filter(warn).length;
     var conf = pl.filter(function(p){ return p.status === 'confirmed'; }), cts = conf.reduce(function(a, p){ return a + (p.transfer_score || 0); }, 0), cmiss = conf.filter(function(p){ return p.transfer_score == null; }).length;
@@ -1684,6 +1713,8 @@
     if((b = t.closest('[data-copy]'))){ var v = b.getAttribute('data-copy'); copyTxt(v).then(function(ok){ if(ok){ b.classList.add('ok'); setTimeout(function(){ b.classList.remove('ok'); }, 900); toast('Copied: ' + v, true); } else toast('Could not copy. Please select the ID manually.'); }); return; }
     if((b = t.closest('[data-x]'))){ var x = b.getAttribute('data-x');
       if(x === 'close') closeM();
+      else if(x === 'slots') openSlots();
+      else if(x === 'slotsave') saveSlots();
       else if(x === 'all' || x === 'none'){ Object.keys(carry).forEach(function(k){ carry[k] = x === 'all'; }); document.querySelectorAll('[data-cp]').forEach(function(c){ c.checked = x === 'all'; }); cn(); }
       else if(x === 'wadd'){ var tb = $('trWB'), tmp = document.createElement('tbody'); tmp.innerHTML = openWin.row({on_schedule: true}); tb.appendChild(tmp.firstChild); }
       else if(x === 'wdel'){ var tr = b.closest('tr'); tr.parentNode.removeChild(tr); }
