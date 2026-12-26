@@ -1136,7 +1136,7 @@
   .as-top .btn{width:auto;padding:7px 14px;} .as-top .sp{flex:1;}
   .as-dt{background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);border-radius:6px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .as-dt.on{color:var(--gold);border-color:var(--gold);}
-  .as-g{display:grid;grid-template-columns:330px 1fr;gap:14px;flex:1;min-height:0;}
+  .as-g{display:grid;grid-template-columns:390px 1fr;gap:14px;flex:1;min-height:0;}
   .as-c{min-height:0;overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);padding:8px;}
   .as-s{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--panel);margin-bottom:5px;cursor:pointer;min-height:20px;}
   .as-s:hover{border-color:var(--ice);} .as-s.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;}
@@ -1189,13 +1189,15 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-24 · ma11</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-26 · ma12</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
 <div class="ap-m" id="apAs"><div class="ap-mp ap-big" id="apAsp"></div></div>
 <div class="ap-m" id="apMsg" style="z-index:120"><div class="ap-mp" id="apMsgP"></div></div>
 <style>
+  .as-s .idc{flex:none;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);border-radius:5px;font:800 10px/1 'Inter',sans-serif;letter-spacing:.04em;padding:5px 6px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .as-s .idc:hover{color:var(--ice);border-color:var(--ice);} .as-s .idc.ok{color:var(--good);border-color:var(--good);}
   .as-s .rkb{font-size:10px;color:var(--text-faint);flex:none;white-space:nowrap;} .as-s .rkb.f{color:var(--gold);font-weight:700;}
   .as-top .btn{white-space:nowrap;}
   .as-s .mc{display:inline-flex;align-items:center;gap:7px;flex:none;}
@@ -1472,6 +1474,7 @@
     $('asCd').addEventListener('click', function(){ clipText(asText([A.day]), 'Copied. Paste it into Discord.'); });
     $('asCa').addEventListener('click', function(){ clipText(asText(['1', '2', '3']), 'Copied. Paste it into Discord.'); });
     $('asSl').addEventListener('click', function(e){
+      var ic = e.target.closest('[data-idc]'); if(ic){ e.stopPropagation(); var ip = ic.getAttribute('data-idc'); clipText(ip, 'ID copied: ' + ip); ic.classList.add('ok'); setTimeout(function(){ ic.classList.remove('ok'); }, 900); return; }
       var ev = e.target.closest('[data-env]'); if(ev){ e.stopPropagation(); if(!ev.disabled) openMsg(ev.getAttribute('data-env')); return; }
       var sn = e.target.closest('[data-snt]'); if(sn){ e.stopPropagation(); setSent(sn.getAttribute('data-snt'), sn.checked); asDraw(); return; }
       var x = e.target.closest('[data-clr]'); if(x){ e.stopPropagation(); asDo(api.asClear(code, O.evId, A.day, +x.getAttribute('data-clr'))); return; }
@@ -1500,7 +1503,7 @@
     for(var i = 0; i < 48; i++){
       var pid = m.s[i], r = pid ? pm[pid] : null, cs = pid ? [] : cands(d, i, m), f = cs.filter(function(c){ return c.pos === 0; }).length;
       h += '<div class="as-s' + (A.slot === i ? ' sel' : '') + '" data-slot="' + i + '"><span class="t">' + tl(i) + '</span>' + msgCtl(pid) +
-        (pid ? '<span class="n"><b draggable="true" data-pid="' + esc(pid) + '" title="Drag to another slot to move">' + esc(r ? r.name : pid) + '</b>' + nIco(r) + (r && r.tag ? ' <span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</span>' + rkTag(r, d, i) + '<button type="button" class="x" data-clr="' + i + '" title="Remove" aria-label="Remove">×</button>'
+        (pid ? '<span class="n"><b draggable="true" data-pid="' + esc(pid) + '" title="Drag to another slot to move">' + esc(r ? r.name : pid) + '</b>' + nIco(r) + (r && r.tag ? ' <span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</span>' + rkTag(r, d, i) + '<button type="button" class="idc" data-idc="' + esc(pid) + '" title="Copy player ID ' + esc(pid) + '" aria-label="Copy player ID">ID</button><button type="button" class="x" data-clr="' + i + '" title="Remove" aria-label="Remove">×</button>'
              : '<span class="n free">free</span><span class="k">' + (cs.length ? '<b>' + f + '</b> first · ' + cs.length + ' total' : '–') + '</span>') + '</div>';
     }
     $('asSl').innerHTML = h;
@@ -1748,9 +1751,10 @@
     mp.innerHTML = '<h3>Message for ' + esc(r ? r.name : pid) + (r && r.tag ? ' (' + esc(r.tag) + ')' : '') + '</h3>' +
       '<textarea class="ap-in" id="msT" rows="7" readonly style="width:100%;resize:vertical;font-family:inherit;line-height:1.5"></textarea>' +
       '<label class="ap-chk" style="margin-top:10px"><input type="checkbox" id="msS"> Message sent</label><p class="ap-note" id="msI" style="margin:4px 0 0"></p>' +
-      '<div class="ap-ma"><button type="button" class="btn btn-secondary" id="msX">Close</button><button type="button" class="btn" id="msC">Copy</button></div>';
+      '<div class="ap-ma"><button type="button" class="btn btn-secondary" id="msX">Close</button><button type="button" class="btn btn-secondary" id="msI2" title="Copy the player ID (to search the player in the game)">Copy ID</button><button type="button" class="btn" id="msC">Copy</button></div>';
     $('msT').value = msgText(pid); $('msS').checked = isSent(pid); $('msI').textContent = sentInfo(pid);
     $('msC').addEventListener('click', function(){ clipText($('msT').value, 'Copied. Paste it into the game.'); });
+    $('msI2').addEventListener('click', function(){ clipText(String(pid), 'ID copied: ' + pid); });
     $('msS').addEventListener('change', function(){ setSent(pid, this.checked); $('msI').textContent = sentInfo(pid); });
     $('msX').addEventListener('click', function(){ m.classList.remove('open'); });
     m.classList.add('open'); $('msT').focus(); $('msT').select();
