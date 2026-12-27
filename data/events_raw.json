@@ -1,33 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-26",
- "count": 26,
+ "date": "2026-12-27",
+ "count": 24,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Alliance Mobilization",
-     "category": "Events",
-     "when": "21 Dec 00:00 – 26 Dec 24:00",
-     "begin_ts": 1797811200,
-     "end_ts": 1798329600
-    },
-    {
-     "name": "Canyon Clash",
-     "category": "Events",
-     "when": "21 Dec 00:00 – 26 Dec 24:00",
-     "begin_ts": 1797811200,
-     "end_ts": 1798329600
-    },
-    {
-     "name": "Armament Competition",
-     "category": "Events",
-     "when": "25 Dec 00:00 – 26 Dec 24:00",
-     "begin_ts": 1798156800,
-     "end_ts": 1798329600
-    },
     {
      "name": "Alliance Championship",
      "category": "Events",
@@ -45,9 +24,9 @@
     {
      "name": "State of Power",
      "category": "Events",
-     "when": "26 Dec 00:00 – 27 Dec 24:00",
+     "when": "26 Dec 2026 00:00 – 4 Jan 2027 24:00",
      "begin_ts": 1798243200,
-     "end_ts": 1798416000
+     "end_ts": 1799107200
     },
     {
      "name": "Officer Project",
@@ -104,6 +83,13 @@
      "when": "29 Dec 00:00 – 31 Dec 24:00",
      "begin_ts": 1798502400,
      "end_ts": 1798761600
+    },
+    {
+     "name": "Alliance Mobilization",
+     "category": "Events",
+     "when": "21 Dec 00:00 – 26 Dec 24:00",
+     "begin_ts": 1797811200,
+     "end_ts": 1798329600
     }
    ]
   },
@@ -130,67 +116,67 @@
      "when": "27 Dec 00:00 – 29 Dec 24:00",
      "begin_ts": 1798329600,
      "end_ts": 1798588800
+    },
+    {
+     "name": "Vault of Enigma",
+     "category": "Deals",
+     "when": "28 Dec 2026 00:00 – 3 Jan 2027 24:00",
+     "begin_ts": 1798416000,
+     "end_ts": 1799020800
     }
    ]
   },
   {
-   "name": "Christmas Festival",
+   "name": "Wintertide Celebration",
    "events": [
     {
+     "name": "Chiefs of Wintertide",
+     "category": "Wintertide Celebration",
+     "when": "22 Dec 00:00 – 28 Dec 24:00",
+     "begin_ts": 1797897600,
+     "end_ts": 1798502400
+    },
+    {
      "name": "Find the Santa",
-     "category": "Christmas Festival",
+     "category": "Wintertide Celebration",
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
     },
     {
      "name": "Holiday Greetings",
-     "category": "Christmas Festival",
+     "category": "Wintertide Celebration",
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
     },
     {
      "name": "Ice Bomb Frenzy",
-     "category": "Christmas Festival",
-     "when": "22 Dec 00:00 – 28 Dec 24:00",
-     "begin_ts": 1797897600,
-     "end_ts": 1798502400
-    },
-    {
-     "name": "King of the Frost",
-     "category": "Christmas Festival",
+     "category": "Wintertide Celebration",
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
     },
     {
      "name": "Penguin Park",
-     "category": "Christmas Festival",
+     "category": "Wintertide Celebration",
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
     },
     {
      "name": "Penguin Shop",
-     "category": "Christmas Festival",
+     "category": "Wintertide Celebration",
      "when": "22 Dec 00:00 – 29 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798588800
     },
     {
      "name": "Top-up Benefits",
-     "category": "Christmas Festival",
+     "category": "Wintertide Celebration",
      "when": "22 Dec 00:00 – 28 Dec 24:00",
      "begin_ts": 1797897600,
      "end_ts": 1798502400
-    },
-    {
-     "name": "Lost Loot",
-     "category": "Christmas Festival",
-     "when": "23 Dec 00:00 – 25 Dec 24:00",
-     "begin_ts": 1797984000,
-     "end_ts": 1798243200
     }
    ]
   },
