@@ -1194,7 +1194,8 @@
   .tr-lim .pre{color:var(--gold);font-weight:700;}
   .tr-slot{margin-left:10px;cursor:pointer;} .tr-slot .v{font-size:15px;} .tr-slot.full .v{color:var(--good);} .tr-slot.bad{border-color:var(--danger);background:rgba(220,60,60,.12);} .tr-slot.bad .v,.tr-slot.bad .l{color:var(--danger);}
   .tr-lim .tr-slotb{padding:6px 10px;font-size:11px;}
-  .tr-brk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font-size:12px;color:var(--text-dim);}
+  .tr-frame{min-width:0;margin:0 0 10px;padding:10px 12px 2px;border:1px solid var(--border);border-radius:8px;} .tr-frame legend{padding:0 7px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);} .tr-frame.f legend{color:var(--gold);} .tr-frame .tr-stats,.tr-frame .tr-filt{margin:0 0 10px;}
+  .tr-brk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px;color:var(--text-dim);}
   .tr-chip{border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--text-faint);background:transparent;}
   .tr-chip.on{border-color:var(--ice-dim);color:var(--text-dim);}
   .tr-chip.cur{border-color:var(--gold);color:var(--gold);font-weight:700;}
@@ -1273,6 +1274,7 @@
     .tr-filt{gap:5px;} .tr-filt button{padding:5px 9px;font-size:12px;}
     .tr-filt input[type=text]{margin-left:0;width:100%;flex:1 1 100%;}
     .tr-hide{flex:1 1 100%;margin-left:0;order:5;} .tr-filt input[type=text]{order:6;}
+    .tr-frame{padding:8px 8px 0;} .tr-frame .tr-stats,.tr-frame .tr-filt{margin:0 0 8px;}
     .tr-brk{font-size:11.5px;} .tr-chip{padding:2px 7px;font-size:11.5px;}
     .tr-tw{border:0;background:transparent;overflow:visible;}
     table.tr{min-width:0;}
@@ -1337,14 +1339,14 @@
       </div>
       <div class="tr-pr" id="trProg" style="display:none"><i></i><div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text-dim)"><span class="t"></span><button type="button" class="btn btn-secondary" id="trStop" style="padding:3px 10px;font-size:11px">Stop</button></div></div>
       <div class="tr-lim"><label for="trLim">Power limit</label><input type="text" id="trLim" placeholder="e.g. 1.15B" inputmode="decimal"><button type="button" class="btn btn-secondary" id="trLimSave">Set</button><span class="pre" id="trLimPre"></span><span id="trSlots" style="display:contents"></span></div>
-      <div class="tr-stats" id="trStats"></div>
       <div class="tr-brk" id="trBrk"></div>
-      <div class="tr-filt"><span id="trFiltBtns" style="display:contents"></span><label class="tr-hide" title="Hide players whose origin state is outside the current bracket"><input type="checkbox" id="trHide"> Hide those who cannot come in the current window <span id="trHideN" class="tr-dim"></span></label><input type="text" id="trSearch" placeholder="Search name or ID" aria-label="Search"></div>
+      <fieldset class="tr-frame" id="trFrame"><legend id="trFrameL">Total</legend><div class="tr-stats" id="trStats"></div><div class="tr-filt" id="trFiltBtns"></div></fieldset>
+      <div class="tr-filt tr-filt2"><label class="tr-hide" title="Hide players whose origin state is outside the current bracket"><input type="checkbox" id="trHide"> Hide those who cannot come in the current window <span id="trHideN" class="tr-dim"></span></label><input type="text" id="trSearch" placeholder="Search name or ID" aria-label="Search"></div>
       <div class="tr-bulk" id="trBulk"><b id="trBulkN"></b><select id="trBulkSt" style="width:auto;min-width:140px"><option value="candidate">Candidate</option><option value="confirmed">Confirmed</option><option value="invite_sent">Invite Sent</option><option value="transferred">Transferred</option><option value="declined">Declined</option><option value="rejected">Rejected</option></select><button type="button" class="btn" id="trBulkGo">Set status</button><button type="button" class="btn btn-secondary danger" id="trBulkDel">Remove</button></div>
       <div class="tr-tw" id="trTbl"></div>
     </div>
   </div>
-  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-27 · tr13</footer>
+  <footer id="foot">State 646 · Transfers — data: Supabase · build 2026-12-27 · tr14</footer>
 </div>
 <div id="toast"></div>
 <div class="tr-m" id="trM"><div class="tr-mp" id="trMp"></div></div>
@@ -1528,14 +1530,15 @@
     api.slots(code, S.round.id, sp, nm).then(function(){ S.round.inv_special = sp; S.round.inv_normal = nm; closeM(); drawSlots(); toast('Invites saved', true); }).catch(function(e){ toast(e.message); });
   }
   function drawStats(){ drawInvBtn(); if(S.round) drawSlots();
-    var pl = S.players, sum = function(f){ return pl.filter(f).reduce(function(a, p){ return a + (p.power || 0); }, 0); };
-    var cand = pl.filter(function(p){ return p.status === 'candidate'; }), ovAll = pl.filter(warn).length, ov = pl.filter(function(p){ return warn(p) && !hiddenOut(p); }).length;
+    var flt = !!S.hide && !!curWin(); $('trFrameL').textContent = flt ? 'Filtered' : 'Total'; $('trFrame').classList.toggle('f', flt);
+    var pl = S.players.filter(function(p){ return !hiddenOut(p); }), sum = function(f){ return pl.filter(f).reduce(function(a, p){ return a + (p.power || 0); }, 0); };
+    var cand = pl.filter(function(p){ return p.status === 'candidate'; }), ov = pl.filter(warn).length;
     var conf = pl.filter(function(p){ return p.status === 'confirmed'; }), cts = conf.reduce(function(a, p){ return a + (p.transfer_score || 0); }, 0), cmiss = conf.filter(function(p){ return p.transfer_score == null; }).length;
     $('trStats').innerHTML = '<div class="tr-st"><div class="l">Candidates</div><div class="v">' + cand.length + '</div></div>' +
       '<div class="tr-st"><div class="l">Pipeline power</div><div class="v">' + pretty(sum(function(p){ return !!ACTIVE[p.status]; })) + '</div></div>' +
       '<div class="tr-st"><div class="l">Confirmed power</div><div class="v">' + pretty(sum(function(p){ return p.status === 'confirmed'; })) + '</div></div>' +
       '<div class="tr-st" title="' + esc(fmtN(cts) + (cmiss ? ' · ' + cmiss + ' confirmed without score (use refresh)' : '')) + '"><div class="l">Confirmed transfer score</div><div class="v">' + pretty(cts) + (cmiss ? ' <span class="tr-dim">(' + cmiss + ' missing)</span>' : '') + '</div></div>' +
-      '<div class="tr-st' + (ov ? ' warn' : '') + '"' + (ovAll !== ov ? ' title="' + (ovAll - ov) + ' more over the limit, hidden by the filter (' + ovAll + ' in total)"' : '') + '><div class="l">Over limit</div><div class="v">' + ov + (ov ? ' ⚠' : '') + '</div></div>';
+      '<div class="tr-st' + (ov ? ' warn' : '') + '"><div class="l">Over limit</div><div class="v">' + ov + (ov ? ' ⚠' : '') + '</div></div>';
   }
   function drawBrk(){
     var u = upcoming(), c = curWin(), h = '';
@@ -1544,7 +1547,7 @@
     u.filter(function(w){ return w !== c; }).forEach(function(w){ h += '<span class="tr-chip ' + (w.on_schedule ? 'on' : 'alt') + '" title="' + (w.on_schedule ? 'most likely' : 'alternate, only if the schedule shifts') + '">' + w.min + '–' + w.max + ' · ' + fmtD(w.date) + '</span>'; });
     $('trBrk').innerHTML = h;
   }
-  function counts(){ var c = {all: S.players.length}; ST.forEach(function(s){ c[s] = 0; }); S.players.forEach(function(p){ if(c[p.status] != null) c[p.status]++; }); return c; }
+  function counts(){ var c = {all: 0}; ST.forEach(function(s){ c[s] = 0; }); S.players.forEach(function(p){ if(hiddenOut(p)) return; c.all++; if(c[p.status] != null) c[p.status]++; }); return c; }
   function drawFilt(){ var c = counts(), h = ''; ['all'].concat(ST).forEach(function(s){ h += '<button type="button" data-fl="' + s + '" class="' + (S.filter === s ? 'on' : '') + '">' + (s === 'all' ? 'All' : SL[s]) + '<b>' + c[s] + '</b></button>'; }); $('trFiltBtns').innerHTML = h; }
   /* hidden by the checkbox "Hide those who cannot come in the current window" */
   function hiddenOut(p){ return !!S.hide && !!curWin() && !p.here && p.status !== 'transferred' && p.origin_state != null && !inCur(p); }
@@ -1741,7 +1744,7 @@
     if(t.hasAttribute && t.hasAttribute('data-cp')){ carry[t.getAttribute('data-cp')] = t.checked; cn(); return; }
     if(t.hasAttribute && t.hasAttribute('data-f') && t.hasAttribute('data-p') && !S.ro){ field(t.getAttribute('data-p'), t.getAttribute('data-f'), t.value); }
   });
-  $('trHide').addEventListener('change', function(){ S.hide = this.checked; try { localStorage.setItem('tr_hide', S.hide ? '1' : '0'); } catch(e) {} drawStats(); drawTable(); });
+  $('trHide').addEventListener('change', function(){ S.hide = this.checked; try { localStorage.setItem('tr_hide', S.hide ? '1' : '0'); } catch(e) {} drawStats(); drawFilt(); drawTable(); });
   $('trSearch').addEventListener('input', function(){ S.q = this.value.trim(); drawTable(); });
   $('trAdd').addEventListener('click', openAdd);
   $('trNew').addEventListener('click', openNew);
