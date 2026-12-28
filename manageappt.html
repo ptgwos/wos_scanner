@@ -1163,6 +1163,14 @@
   .as-cur .nt{padding:5px 8px;border-left:2px solid var(--ice-dim);background:rgba(111,227,255,.06);border-radius:0 4px 4px 0;font-size:12px;line-height:1.4;color:var(--text-dim);word-break:break-word;}
   .as-p .go{margin-top:7px;width:100%;padding:5px 8px;font-size:12px;}
   .as-hint{font-size:12.5px;color:var(--text-faint);margin:0 0 8px;}
+  /* players without a slot: red frame, names light up their picked times on the left */
+  .as-un{border:2px solid var(--danger);border-radius:8px;padding:2px 12px 12px;margin-top:14px;background:rgba(255,90,90,.07);} .as-un .as-sec{color:var(--danger);margin-top:10px;}
+  .un-l{display:flex;flex-wrap:wrap;gap:6px;}
+  .un-c{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;} .un-c:hover{border-color:var(--ice);} .un-c.on{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice) inset;font-weight:700;}
+  .un-c .sm-t{font-size:11px;color:var(--text-faint);font-variant-numeric:tabular-nums;} .un-c.tk{opacity:.6;}
+  .un-d{margin-top:10px;padding-top:8px;border-top:1px solid var(--border);} .un-d .h{font-size:12.5px;color:var(--text-dim);margin-bottom:6px;} .un-d .h b{color:var(--strong);}
+  .as-s.wish{border-color:var(--ice);background:rgba(111,227,255,.14);box-shadow:0 0 0 1px var(--ice) inset;} .as-s.wish.w1{box-shadow:0 0 0 2px var(--ice) inset;} .as-s.sel.wish{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;}
+  .wb{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--ice);color:var(--panel);flex:none;} .wb.f{background:var(--gold);}
   @media (max-width:640px){
     .ap-big{height:96vh;max-height:96vh;padding:10px;} .as-g{grid-template-columns:1fr;grid-template-rows:38% 1fr;gap:8px;} .as-pl{grid-template-columns:1fr;}
   }
@@ -1189,7 +1197,7 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-26 · ma12</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-28 · ma13</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
@@ -1452,20 +1460,20 @@
   }
 
   /* ---------- final assignment ---------- */
-  var A = {day: '1', slot: null, asg: [], q: '', all: false, sort: 'name', drag: null};
+  var A = {day: '1', slot: null, un: null, asg: [], q: '', all: false, sort: 'name', drag: null};
   function evInfo(){ return O.events.filter(function(e){ return e.id === O.evId; })[0] || {}; }
   function aMap(){ var s = {}, p = {}; A.asg.forEach(function(a){ if(a.day === A.day){ s[a.slot] = a.pid; p[a.pid] = a.slot; } }); return {s: s, p: p}; }
   function byPid(){ var m = {}; O.rows.forEach(function(r){ m[r.pid] = r; }); return m; }
   var REL = {'1': 'sc', '2': 'sr', '3': 'st'};
   function openAs(){
     if(!O.evId){ toast('There is no week yet.'); return; }
-    A.slot = null; $('apAs').classList.add('open'); $('apAsp').innerHTML = '<div class="ap-gate">Loading …</div>';
+    A.slot = null; A.un = null; $('apAs').classList.add('open'); $('apAsp').innerHTML = '<div class="ap-gate">Loading …</div>';
     Promise.all([api.list(code, O.evId), api.asList(code, O.evId), api.sentList(code, O.evId)]).then(function(r){ O.rows = r[0] || []; A.asg = r[1] || []; sentLoad(r[2]); asShell(); startPoll(); }).catch(function(e){ $('apAsp').innerHTML = '<div class="ap-gate">' + esc(e.message) + '</div><div class="ap-ma"><button type="button" class="btn btn-secondary" id="asX">Close</button></div>'; $('asX').addEventListener('click', function(){ $('apAs').classList.remove('open'); }); });
   }
   function asShell(){
     $('apAsp').innerHTML = '<div class="as-top"><h3>Assign slots</h3>' + DAYS.map(function(d){ return '<button type="button" class="as-dt" data-day="' + d.k + '">' + d.s + ' · ' + d.w + '</button>'; }).join('') + '<span class="sp"></span><button type="button" class="btn btn-secondary" id="asRl" title="Choose which rules the auto-fill uses and in which order">Auto-fill rules</button><button type="button" class="btn" id="asAf" title="Fills the free slots automatically (existing assignments stay)">Auto-fill this day</button><button type="button" class="btn" id="asAfA" title="Fills the free slots of all three days">Auto-fill all days</button><button type="button" class="btn btn-secondary" id="asCl" title="Removes all assignments of this day">Clear day</button><button type="button" class="btn btn-secondary" id="asCd">Copy this day</button><button type="button" class="btn btn-secondary" id="asCa">Copy all days</button><button type="button" class="btn btn-secondary" id="asX">Close</button></div>' +
       '<div class="as-g"><div class="as-c" id="asSl"></div><div class="as-c" id="asPl"></div></div>';
-    $('apAsp').querySelectorAll('.as-dt').forEach(function(b){ b.addEventListener('click', function(){ A.day = b.getAttribute('data-day'); A.slot = null; asDraw(); }); });
+    $('apAsp').querySelectorAll('.as-dt').forEach(function(b){ b.addEventListener('click', function(){ A.day = b.getAttribute('data-day'); A.slot = null; A.un = null; asDraw(); }); });
     $('asX').addEventListener('click', function(){ $('apAs').classList.remove('open'); });
     $('asRl').addEventListener('click', openRules);
     $('asAf').addEventListener('click', function(){ afRun([A.day]); });
@@ -1484,7 +1492,7 @@
     sl.addEventListener('dragover', function(e){ var s = e.target.closest('[data-slot]'); if(!s || !A.drag) return; e.preventDefault(); sl.querySelectorAll('.ov').forEach(function(x){ x.classList.remove('ov'); }); s.classList.add('ov'); });
     sl.addEventListener('dragleave', function(e){ if(!sl.contains(e.relatedTarget)) sl.querySelectorAll('.ov').forEach(function(x){ x.classList.remove('ov'); }); });
     sl.addEventListener('drop', function(e){ var s = e.target.closest('[data-slot]'); if(!s || !A.drag) return; e.preventDefault(); var pid = A.drag; A.drag = null; sl.querySelectorAll('.ov').forEach(function(x){ x.classList.remove('ov'); }); A.slot = +s.getAttribute('data-slot'); asPut(pid, A.slot); });
-    $('asPl').addEventListener('click', function(e){ var jp = e.target.closest('[data-jump]'); if(jp){ A.slot = +jp.getAttribute('data-jump'); asDraw(); var el = $('asSl').querySelector('[data-slot="' + A.slot + '"]'); if(el && el.scrollIntoView) el.scrollIntoView({block: 'center'}); return; } var b = e.target.closest('[data-go]'); if(b && A.slot != null) asPut(b.getAttribute('data-go'), A.slot); var c = e.target.closest('[data-rm]'); if(c) asDo(api.asClear(code, O.evId, A.day, A.slot)); });
+    $('asPl').addEventListener('click', function(e){ var un = e.target.closest('[data-un]'); if(un){ var up = un.getAttribute('data-un'); A.un = A.un === up ? null : up; asDraw(); if(A.un){ var ur = byPid()[A.un], us = ur && (ur.slots[A.day] || [])[0], ue = us != null && $('asSl').querySelector('[data-slot="' + us + '"]'); if(ue && ue.scrollIntoView) ue.scrollIntoView({block: 'center'}); } return; } var jp = e.target.closest('[data-jump]'); if(jp){ A.slot = +jp.getAttribute('data-jump'); asDraw(); var el = $('asSl').querySelector('[data-slot="' + A.slot + '"]'); if(el && el.scrollIntoView) el.scrollIntoView({block: 'center'}); return; } var b = e.target.closest('[data-go]'); if(b && A.slot != null) asPut(b.getAttribute('data-go'), A.slot); var c = e.target.closest('[data-rm]'); if(c) asDo(api.asClear(code, O.evId, A.day, A.slot)); });
     if(!A.dl){ A.dl = 1;
     document.addEventListener('dragstart', function(e){ var t = e.target.closest && e.target.closest('[data-pid]'); if(!t || !$('apAs').contains(t)) return; A.drag = t.getAttribute('data-pid'); try { e.dataTransfer.setData('text/plain', A.drag); e.dataTransfer.effectAllowed = 'move'; } catch(x) {} });
     document.addEventListener('dragend', function(){ A.drag = null; }); }
@@ -1498,11 +1506,12 @@
     return out;
   }
   function asDraw(){
-    var m = aMap(), pm = byPid(), d = A.day, h = '';
+    var m = aMap(), pm = byPid(), d = A.day, h = '', wm = {};
+    if(A.un){ var wr = pm[A.un]; if(wr && m.p[A.un] == null) (wr.slots[d] || []).forEach(function(x, k){ wm[x] = k; }); else A.un = null; }   // picked times of the clicked unplaced player
     $('apAsp').querySelectorAll('.as-dt').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-day') === d); });
     for(var i = 0; i < 48; i++){
-      var pid = m.s[i], r = pid ? pm[pid] : null, cs = pid ? [] : cands(d, i, m), f = cs.filter(function(c){ return c.pos === 0; }).length;
-      h += '<div class="as-s' + (A.slot === i ? ' sel' : '') + '" data-slot="' + i + '"><span class="t">' + tl(i) + '</span>' + msgCtl(pid) +
+      var pid = m.s[i], r = pid ? pm[pid] : null, cs = pid ? [] : cands(d, i, m), f = cs.filter(function(c){ return c.pos === 0; }).length, wk = wm[i];
+      h += '<div class="as-s' + (A.slot === i ? ' sel' : '') + (wk != null ? ' wish' + (wk === 0 ? ' w1' : '') : '') + '" data-slot="' + i + '"><span class="t">' + tl(i) + '</span>' + msgCtl(pid) + (wk != null ? '<span class="wb' + (wk === 0 ? ' f' : '') + '" title="Picked by ' + esc(pm[A.un].name) + '">' + ordN(wk) + '</span>' : '') +
         (pid ? '<span class="n"><b draggable="true" data-pid="' + esc(pid) + '" title="Drag to another slot to move">' + esc(r ? r.name : pid) + '</b>' + nIco(r) + (r && r.tag ? ' <span class="ap-tag">' + esc(r.tag) + '</span>' : '') + '</span>' + rkTag(r, d, i) + '<button type="button" class="idc" data-idc="' + esc(pid) + '" title="Copy player ID ' + esc(pid) + '" aria-label="Copy player ID">ID</button><button type="button" class="x" data-clr="' + i + '" title="Remove" aria-label="Remove">×</button>'
              : '<span class="n free">free</span><span class="k">' + (cs.length ? '<b>' + f + '</b> first · ' + cs.length + ' total' : '–') + '</span>') + '</div>';
     }
@@ -1564,8 +1573,14 @@
     if(np.length) h += row('Not one of their picks', np, 'x');
     h += '</div><p class="as-hint" style="margin-top:8px">Click a name to jump to that slot.</p>';
     un.sort(function(a, b){ return (a.slots[d] || []).length - (b.slots[d] || []).length || (a.name || '').localeCompare(b.name || ''); });
-    return h + '<div class="as-sec">Players without a slot on this day (' + un.length + ')</div>' +
-      '<p class="as-hint">' + (un.length ? un.map(function(r){ return esc(r.name) + (r.tag ? ' (' + esc(r.tag) + ')' : '') + ' <span style="opacity:.6">· ' + (r.slots[d] || []).length + ' times</span>'; }).join(' &nbsp;|&nbsp; ') : 'nobody – everybody has a slot.') + '</p>';
+    if(A.un && !un.some(function(r){ return r.pid === A.un; })) A.un = null;
+    if(!un.length) return h + '<div class="as-sec">Players without a slot on this day (0)</div><p class="as-hint">nobody – everybody has a slot.</p>';
+    var sel = A.un ? un.filter(function(r){ return r.pid === A.un; })[0] : null;
+    function uc(r){ return '<button type="button" class="un-c' + (r.pid === A.un ? ' on' : '') + '" data-un="' + esc(r.pid) + '" title="Show the times this player picked">' + esc(r.name) + nIco(r) + (r.tag ? ' <span class="ap-tag">' + esc(r.tag) + '</span>' : '') + ' <span class="sm-t">· ' + (r.slots[d] || []).length + ' times</span></button>'; }
+    function ut(sl, k){ var o = m.s[sl], orr = o ? pm[o] : null; return '<button type="button" class="un-c un-t' + (o ? ' tk' : '') + '" data-jump="' + sl + '" title="' + (o ? 'Already taken by ' + esc(orr ? orr.name : o) : 'Free – click to select this slot') + '"><b>' + tl(sl) + '</b> <span class="sm-t">' + ordN(k) + (o ? ' · taken' : '') + '</span></button>'; }
+    return h + '<div class="as-un"><div class="as-sec">⚠ Players without a slot on this day (' + un.length + ')</div>' +
+      '<p class="as-hint">Click a name: the times they picked light up in the list on the left.</p><div class="un-l">' + un.map(uc).join('') + '</div>' +
+      (sel ? '<div class="un-d"><div class="h"><b>' + esc(sel.name) + '</b> picked (best first):</div><div class="un-l">' + (sel.slots[d] || []).map(ut).join('') + '</div></div>' : '') + '</div>';
   }
   // Discord: time and ID as inline code; characters that Discord would read as formatting or mentions in names are made harmless
   function dcEsc(t){ return String(t == null ? '' : t).replace(/[\\*_~|`<>]/g, '\\$&').replace(/@/g, '@\u200b'); }
