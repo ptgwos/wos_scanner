@@ -1197,7 +1197,7 @@
     <div class="ap-p" id="apEv"><div class="ap-gate">Loading …</div></div>
     <div class="ap-p" id="apOv" style="display:none"></div>
   </div>
-  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-28 · ma13</footer>
+  <footer id="foot">State 646 · Manage Appointments — data: Supabase · build 2026-12-28 · ma14</footer>
 </div>
 <div id="toast"></div>
 <div class="ap-m" id="apM"><div class="ap-mp" id="apMp"></div></div>
@@ -1471,7 +1471,7 @@
     Promise.all([api.list(code, O.evId), api.asList(code, O.evId), api.sentList(code, O.evId)]).then(function(r){ O.rows = r[0] || []; A.asg = r[1] || []; sentLoad(r[2]); asShell(); startPoll(); }).catch(function(e){ $('apAsp').innerHTML = '<div class="ap-gate">' + esc(e.message) + '</div><div class="ap-ma"><button type="button" class="btn btn-secondary" id="asX">Close</button></div>'; $('asX').addEventListener('click', function(){ $('apAs').classList.remove('open'); }); });
   }
   function asShell(){
-    $('apAsp').innerHTML = '<div class="as-top"><h3>Assign slots</h3>' + DAYS.map(function(d){ return '<button type="button" class="as-dt" data-day="' + d.k + '">' + d.s + ' · ' + d.w + '</button>'; }).join('') + '<span class="sp"></span><button type="button" class="btn btn-secondary" id="asRl" title="Choose which rules the auto-fill uses and in which order">Auto-fill rules</button><button type="button" class="btn" id="asAf" title="Fills the free slots automatically (existing assignments stay)">Auto-fill this day</button><button type="button" class="btn" id="asAfA" title="Fills the free slots of all three days">Auto-fill all days</button><button type="button" class="btn btn-secondary" id="asCl" title="Removes all assignments of this day">Clear day</button><button type="button" class="btn btn-secondary" id="asCd">Copy this day</button><button type="button" class="btn btn-secondary" id="asCa">Copy all days</button><button type="button" class="btn btn-secondary" id="asX">Close</button></div>' +
+    $('apAsp').innerHTML = '<div class="as-top"><h3>Assign slots</h3>' + DAYS.map(function(d){ return '<button type="button" class="as-dt" data-day="' + d.k + '">' + d.s + ' · ' + d.w + '</button>'; }).join('') + '<span class="sp"></span><button type="button" class="btn btn-secondary" id="asRl" title="Choose which rules the auto-fill uses and in which order">Auto-fill rules</button><button type="button" class="btn" id="asAf" title="Fills the free slots automatically (existing assignments stay)">Auto-fill this day</button><button type="button" class="btn" id="asAfA" title="Fills the free slots of all three days">Auto-fill all days</button><button type="button" class="btn btn-secondary" id="asCl" title="Removes all assignments of this day">Clear day</button><button type="button" class="btn btn-secondary" id="asCd">Copy this day</button><button type="button" class="btn btn-secondary" id="asCa">Copy all days</button><button type="button" class="btn btn-secondary" id="asCf" title="Copies a list of the free times of this day for Discord">Copy free spots</button><button type="button" class="btn btn-secondary" id="asX">Close</button></div>' +
       '<div class="as-g"><div class="as-c" id="asSl"></div><div class="as-c" id="asPl"></div></div>';
     $('apAsp').querySelectorAll('.as-dt').forEach(function(b){ b.addEventListener('click', function(){ A.day = b.getAttribute('data-day'); A.slot = null; A.un = null; asDraw(); }); });
     $('asX').addEventListener('click', function(){ $('apAs').classList.remove('open'); });
@@ -1481,6 +1481,7 @@
     $('asCl').addEventListener('click', clearDay);
     $('asCd').addEventListener('click', function(){ clipText(asText([A.day]), 'Copied. Paste it into Discord.'); });
     $('asCa').addEventListener('click', function(){ clipText(asText(['1', '2', '3']), 'Copied. Paste it into Discord.'); });
+    $('asCf').addEventListener('click', function(){ var t = freeText(A.day); if(!t){ toast('No free slots on this day.'); return; } clipText(t, 'Free spots copied. Paste it into Discord.'); });
     $('asSl').addEventListener('click', function(e){
       var ic = e.target.closest('[data-idc]'); if(ic){ e.stopPropagation(); var ip = ic.getAttribute('data-idc'); clipText(ip, 'ID copied: ' + ip); ic.classList.add('ok'); setTimeout(function(){ ic.classList.remove('ok'); }, 900); return; }
       var ev = e.target.closest('[data-env]'); if(ev){ e.stopPropagation(); if(!ev.disabled) openMsg(ev.getAttribute('data-env')); return; }
@@ -1594,6 +1595,15 @@
       out.push('');
     });
     return out.join('\n').replace(/\n+$/, '');
+  }
+  // Discord post: the free times of one day (UTC), one per line, same look as the full list
+  function freeText(k){
+    var dy = DAYS.filter(function(x){ return x.k === k; })[0], m = {}, ev = evInfo(), fr = [];
+    A.asg.forEach(function(a){ if(a.day === k) m[a.slot] = a.pid; });
+    for(var i = 0; i < 48; i++) if(!m[i]) fr.push('`' + tl(i) + '`');
+    if(!fr.length) return '';
+    var dt = dateOf2(ev['d' + k]);
+    return dy.w.toUpperCase() + (dt ? ' (' + dt + ')' : '') + ' - FREE SLOTS, UTC (' + fr.length + ')\n\n' + fr.join('\n');
   }
   function dateOf2(d){ if(!d) return ''; var x = new Date(d + 'T00:00:00Z'); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}); }
   $('apAs').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('open'); });
