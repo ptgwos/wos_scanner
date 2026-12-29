@@ -1,8 +1,8 @@
 {
  "kid": 646,
- "api_date": "2026-12-28",
- "fetched_at": "2026-12-28T06:56:08Z",
- "count": 22,
+ "api_date": "2026-12-29",
+ "fetched_at": "2026-12-29T07:23:53Z",
+ "count": 17,
  "events": [
   {
    "name": "Journey Treasures",
@@ -32,42 +32,6 @@
    "end_ts": 1798502400
   },
   {
-   "name": "Find the Santa",
-   "category": "Wintertide Celebration",
-   "when": "22 Dec 00:00 – 28 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-29T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798502400
-  },
-  {
-   "name": "Holiday Greetings",
-   "category": "Wintertide Celebration",
-   "when": "22 Dec 00:00 – 28 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-29T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798502400
-  },
-  {
-   "name": "Ice Bomb Frenzy",
-   "category": "Wintertide Celebration",
-   "when": "22 Dec 00:00 – 28 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-29T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798502400
-  },
-  {
-   "name": "Penguin Park",
-   "category": "Wintertide Celebration",
-   "when": "22 Dec 00:00 – 28 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-29T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798502400
-  },
-  {
    "name": "Penguin Shop",
    "category": "Wintertide Celebration",
    "when": "22 Dec 00:00 – 29 Dec 24:00",
@@ -75,15 +39,6 @@
    "end": "2026-12-30T00:00:00Z",
    "begin_ts": 1797897600,
    "end_ts": 1798588800
-  },
-  {
-   "name": "Top-up Benefits",
-   "category": "Wintertide Celebration",
-   "when": "22 Dec 00:00 – 28 Dec 24:00",
-   "begin": "2026-12-22T00:00:00Z",
-   "end": "2026-12-29T00:00:00Z",
-   "begin_ts": 1797897600,
-   "end_ts": 1798502400
   },
   {
    "name": "State of Power",
@@ -102,15 +57,6 @@
    "end": "2026-12-30T00:00:00Z",
    "begin_ts": 1798329600,
    "end_ts": 1798588800
-  },
-  {
-   "name": "Officer Project",
-   "category": "Events",
-   "when": "27 Dec 00:00 – 28 Dec 24:00",
-   "begin": "2026-12-27T00:00:00Z",
-   "end": "2026-12-29T00:00:00Z",
-   "begin_ts": 1798329600,
-   "end_ts": 1798502400
   },
   {
    "name": "Alliance Championship",
@@ -201,6 +147,15 @@
    "end": "2027-01-04T00:00:00Z",
    "begin_ts": 1798761600,
    "end_ts": 1799020800
+  },
+  {
+   "name": "Castle Battle",
+   "category": "Events",
+   "when": "2 Jan 2027 12:00 – 17:00",
+   "begin": "2027-01-02T12:00:00Z",
+   "end": "2027-01-02T17:00:00Z",
+   "begin_ts": 1798891200,
+   "end_ts": 1798909200
   }
  ]
 }
