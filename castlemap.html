@@ -979,6 +979,11 @@
   #cmInfo{min-height:20px;margin:10px 0 0;font-size:13px;color:var(--text-dim);}
   #cmEmpty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--text-dim);font-size:14px;}
   @media (max-width:640px){ .cm-bar .btn{flex:1 1 auto;} #cmT{text-align:left;min-width:0;width:100%;} #cmWrap{height:58vh;} }
+  .cm-rz{fill:#e24b4a;fill-opacity:.12;stroke:#e24b4a;stroke-opacity:.5;stroke-width:1;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none;}
+  .cm-gl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);align-self:center;margin:0 2px 0 4px;}
+  #cmSvg .cm-ls{display:block;fill:var(--gold);}
+  #cmLeg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:12px;color:var(--text-dim);}
+  #cmLeg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
 </style>
 </head>
 <body>
@@ -1009,26 +1014,28 @@
       <div id="cmEmpty">No snapshots yet. The map fills as soon as the first scan of the castle area is uploaded.</div>
       <div class="cm-ctl"><button type="button" id="cmIn" aria-label="Zoom in">+</button><button type="button" id="cmOut" aria-label="Zoom out">−</button><button type="button" id="cmFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
     </div>
+    <div id="cmLeg"><span><i style="background:#2563eb"></i>State 646</span><span><i style="background:#dc2626"></i>State 638</span><span><i style="background:#7d8aa5"></i>Unknown</span><span><i style="background:#e24b4a;opacity:.35"></i>Red zone</span></div>
     <div id="cmInfo">Hover (or tap) a city for details. Drag to move, mouse wheel or two fingers to zoom.</div>
   </div>
 
-  <footer id="foot">State 646 · Castle Map — data: Oracle map scans · build 2026-12-30 · cm1</footer>
+  <footer id="foot">State 646 · Castle Map — data: Oracle map scans · build 2026-12-30 · cm2</footer>
 </div>
 <script>
 (function(){
   'use strict';
   var A = 14, B = 10, NS = 'http://www.w3.org/2000/svg';
-  var DATA = {snapshots: []}, COL = {}, idx = 0, hidden = {}, query = '', timer = null, followLast = true, userView = false, first = true;
+  var DATA = {snapshots: []}, idx = 0, hidden = {}, query = '', timer = null, followLast = true, userView = false, first = true;
   var vb = {x: 0, y: 0, w: 100, h: 100};
   function $(i){ return document.getElementById(i); }
   var svg = $('cmSvg'), world = $('cmWorld'), wrap = $('cmWrap');
-  var FALLBACK = {TBR: '#1e8449', TbR: '#86e3a1', tbr: '#86e3a1', AIR: '#2563eb', BLP: '#b8283a', OMG: '#ffe55c', BOB: '#5a3f8d', '3X7': '#ffe55c', PKB: '#f2b705', GYN: '#f2b705', osm: '#ff8f8f'};
-  function colorOf(tag){
-    if(!tag) return '#7d8aa5';
-    if(COL[tag]) return COL[tag];
-    if(FALLBACK[tag]) return FALLBACK[tag];
-    var h = 0; for(var i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) % 360;
-    return 'hsl(' + h + ',55%,52%)';
+  var BLUES = ['#2563eb', '#60a5fa', '#1d4ed8', '#38bdf8', '#4f46e5', '#93c5fd'], REDS = ['#dc2626', '#f87171', '#b91c1c', '#fb7185', '#e11d48', '#fca5a5'];
+  var RZ = {x0: 586, y0: 586, x1: 614, y1: 614};
+  var NAMES = {'597,597': ['Sunfire', 'Castle'], '604,604': ['Northground', 'Turret'], '604,594': ['Eastcourt', 'Turret'], '594,594': ['Southwing', 'Turret'], '594,604': ['Westplain', 'Turret']};
+  function colorOf(tag, st){
+    var ramp = st === '646' ? BLUES : st === '638' ? REDS : null;
+    if(!ramp) return '#7d8aa5';
+    var h = 0, s = tag || ''; for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+    return ramp[h % ramp.length];
   }
   function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
   function P(u, v){ return [(u - v) * A, -(u + v) * B]; }
@@ -1052,7 +1059,7 @@
   }
   function fit(){
     var s = snap(); if(!s || !s.entities.length) return;
-    var b = bbox(s.entities), pad = Math.max((b.x1 - b.x0), (b.y1 - b.y0)) * 0.05 + 10;
+    var b = bbox(s.entities.concat([{x: RZ.x0, y: RZ.y0, fp: RZ.x1 - RZ.x0}])), pad = Math.max((b.x1 - b.x0), (b.y1 - b.y0)) * 0.05 + 10;
     var w = b.x1 - b.x0 + pad * 2, h = b.y1 - b.y0 + pad * 2;
     var ar = Math.max(1, wrap.clientWidth) / Math.max(1, wrap.clientHeight);
     if(w / h < ar){ var nw = h * ar; vb.x = b.x0 - pad - (nw - w) / 2; vb.w = nw; vb.y = b.y0 - pad; vb.h = h; }
@@ -1072,8 +1079,8 @@
   function info(e){
     var t = e.type === 'map_capital' ? 'Castle' : e.type === 'map_tower' ? 'Tower' : e.type;
     $('cmInfo').textContent = e.type === 'city'
-      ? (e.name || '?') + (e.alliance ? ' [' + e.alliance + ']' : '') + '  ·  ' + e.x + ' / ' + e.y + '  ·  Power ' + num(e.power) + '  ·  Furnace ' + (e.furnace != null ? e.furnace : '–') + (e.id ? '  ·  ID ' + e.id : '') + (e.unconfirmed ? '  ·  unconfirmed' : '')
-      : t + '  ·  ' + e.x + ' / ' + e.y + (e.alliance ? '  ·  held by ' + e.alliance : '');
+      ? (e.name || '?') + (e.alliance ? ' [' + e.alliance + ']' : '') + (e.state ? '  ·  State ' + e.state : '') + '  ·  ' + e.x + ' / ' + e.y + '  ·  Power ' + num(e.power) + '  ·  Furnace ' + (e.furnace != null ? e.furnace : '–') + (e.id ? '  ·  ID ' + e.id : '') + (e.unconfirmed ? '  ·  unconfirmed' : '')
+      : (NAMES[e.x + ',' + e.y] ? NAMES[e.x + ',' + e.y].join(' ') : t) + '  ·  ' + e.x + ' / ' + e.y + (e.alliance ? '  ·  held by ' + e.alliance : '');
   }
   function render(){
     var s = snap();
@@ -1085,30 +1092,41 @@
     $('cmSl').max = Math.max(0, DATA.snapshots.length - 1); $('cmSl').value = idx; $('cmSl').disabled = DATA.snapshots.length < 2;
     $('cmT').textContent = fmtT(s.t) + '  (' + (idx + 1) + ' / ' + DATA.snapshots.length + ')';
     var counts = {}, cities = 0;
-    s.entities.forEach(function(e){ if(e.type === 'city'){ cities++; var k = e.alliance || ''; counts[k] = (counts[k] || 0) + 1; } });
-    $('cmStat').textContent = cities + ' players in the area · ' + Object.keys(counts).length + ' alliances';
-    Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; }).forEach(function(k){
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'cm-chip' + (hidden[k] ? ' off' : '');
-      var i = document.createElement('i'); i.style.background = colorOf(k); b.appendChild(i);
-      b.appendChild(document.createTextNode(k || 'no alliance')); var c = document.createElement('b'); c.textContent = counts[k]; b.appendChild(c);
-      b.addEventListener('click', function(){ hidden[k] = !hidden[k]; render(); });
-      $('cmChips').appendChild(b);
+    s.entities.forEach(function(e){ if(e.type === 'city'){ cities++; var k = (e.state || '') + '|' + (e.alliance || ''); counts[k] = (counts[k] || 0) + 1; } });
+    var n646 = 0, n638 = 0; Object.keys(counts).forEach(function(k){ if(k.indexOf('646|') === 0) n646 += counts[k]; else if(k.indexOf('638|') === 0) n638 += counts[k]; });
+    $('cmStat').textContent = cities + ' players in the area  ·  State 646: ' + n646 + '  ·  State 638: ' + n638 + (cities - n646 - n638 ? '  ·  unknown: ' + (cities - n646 - n638) : '');
+    ['646', '638', ''].forEach(function(st){
+      var ks = Object.keys(counts).filter(function(k){ return k.split('|')[0] === st; }).sort(function(a, b){ return counts[b] - counts[a]; });
+      if(!ks.length) return;
+      var gl = document.createElement('span'); gl.className = 'cm-gl'; gl.textContent = st ? 'State ' + st : 'Unknown'; $('cmChips').appendChild(gl);
+      ks.forEach(function(k){
+        var tag = k.split('|')[1];
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'cm-chip' + (hidden[k] ? ' off' : '');
+        var i = document.createElement('i'); i.style.background = colorOf(tag, st); b.appendChild(i);
+        b.appendChild(document.createTextNode(tag || 'no alliance')); var c = document.createElement('b'); c.textContent = counts[k]; b.appendChild(c);
+        b.addEventListener('click', function(){ hidden[k] = !hidden[k]; render(); });
+        $('cmChips').appendChild(b);
+      });
     });
+    var rzp = [P(RZ.x0, RZ.y0), P(RZ.x1, RZ.y0), P(RZ.x1, RZ.y1), P(RZ.x0, RZ.y1)].map(function(q){ return q.join(','); }).join(' ');
+    el('polygon', {points: rzp, 'class': 'cm-rz'}, world);
     var anyHit = false;
     var list = s.entities.slice().sort(function(a, b){ return (b.x + b.y) - (a.x + a.y); });
     var hits = [];
     list.forEach(function(e){
-      if(e.type === 'city' && hidden[e.alliance || '']) return;
+      if(e.type === 'city' && hidden[(e.state || '') + '|' + (e.alliance || '')]) return;
       var fp = e.fp || 2, hit = matches(e); if(hit){ anyHit = true; hits.push(e); }
       var g = el('g', {'class': 'cm-e' + (hit ? ' hit' : '') + (e.unconfirmed ? ' unc' : ''), tabindex: '0', 'data-h': hit ? '1' : '0'}, world);
       var pts = [P(e.x, e.y), P(e.x + fp, e.y), P(e.x + fp, e.y + fp), P(e.x, e.y + fp)].map(function(q){ return q.join(','); }).join(' ');
       var col, op = '.7', stroke;
-      if(e.type === 'city'){ col = colorOf(e.alliance); stroke = col; }
+      if(e.type === 'city'){ col = colorOf(e.alliance, e.state); stroke = col; }
       else if(e.type === 'map_capital'){ col = '#f2b705'; op = '.35'; stroke = '#f2b705'; }
       else { col = '#7d8aa5'; op = '.45'; stroke = '#a8b3c9'; }
       el('polygon', {points: pts, fill: col, 'fill-opacity': op, stroke: stroke}, g);
-      var m = P(e.x + fp / 2, e.y + fp / 2), tx = el('text', {x: m[0], y: m[1], 'class': 'cm-l'}, g);
-      tx.textContent = e.type === 'city' ? (e.name || '') : e.type === 'map_capital' ? 'CASTLE' : e.type === 'map_tower' ? 'Tower' : e.type;
+      var m = P(e.x + fp / 2, e.y + fp / 2), nm = e.type !== 'city' ? NAMES[e.x + ',' + e.y] : null;
+      var tx = el('text', {x: m[0], y: m[1], 'class': 'cm-l' + (e.type !== 'city' ? ' cm-ls' : '')}, g);
+      if(nm){ var t1 = el('tspan', {x: m[0], dy: '-.6em'}, tx); t1.textContent = nm[0]; var t2 = el('tspan', {x: m[0], dy: '1.2em'}, tx); t2.textContent = nm[1]; }
+      else tx.textContent = e.type === 'city' ? (e.name || '') : e.type === 'map_capital' ? 'Castle' : e.type === 'map_tower' ? 'Tower' : e.type;
       var show = function(){ info(e); }; g.addEventListener('mouseenter', show); g.addEventListener('focus', show); g.addEventListener('click', show);
     });
     if(query){ world.querySelectorAll('.cm-e').forEach(function(g){ if(g.getAttribute('data-h') !== '1' && anyHit) g.classList.add('dim'); }); }
@@ -1138,18 +1156,18 @@
   function load(){
     if(loading) return; loading = true;
     var b = $('refreshBtn'); if(b) b.classList.add('spin');
-    var feed = first ? fetch('data/alliances.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(f){ if(f && f.colors) COL = f.colors; }).catch(function(){}) : Promise.resolve();
+    var feed = Promise.resolve();
     feed.then(function(){ return fetch('data/castle.json', {cache: 'no-cache'}); })
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(j){
         var snaps = (j && Array.isArray(j.snapshots)) ? j.snapshots.filter(function(s){ return s && Array.isArray(s.entities); }) : [];
         snaps.sort(function(a, b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
         var prevT = snap() ? snap().t : null;
-        DATA = {snapshots: snaps, updated: j && j.updated};
+        DATA = {snapshots: snaps, updated: j && j.updated, kid: j && j.kid};
         if(first || followLast) idx = Math.max(0, snaps.length - 1);
         else { var k = snaps.findIndex(function(s){ return s.t === prevT; }); idx = k >= 0 ? k : Math.min(idx, snaps.length - 1); }
         first = false;
-        $('cmSub').textContent = snaps.length ? 'Snapshots of the castle area · times in UTC · last update ' + fmtT(snaps[snaps.length - 1].t) : 'No snapshots yet.';
+        $('cmSub').textContent = snaps.length ? 'Snapshots of the castle area' + (DATA.kid ? ' (map of State ' + DATA.kid + ')' : '') + ' · times in UTC · last update ' + fmtT(snaps[snaps.length - 1].t) : 'No snapshots yet.';
         render();
       })
       .catch(function(){ $('cmSub').textContent = 'No data available yet.'; DATA = {snapshots: []}; render(); })
