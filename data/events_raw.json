@@ -1,25 +1,18 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2026-12-29",
- "count": 17,
+ "date": "2026-12-30",
+ "count": 14,
  "categories": [
   {
    "name": "Events",
    "events": [
     {
-     "name": "Flame and Fangs",
+     "name": "Defeat nearby beasts",
      "category": "Events",
-     "when": "28 Dec 00:00 – 29 Dec 24:00",
-     "begin_ts": 1798416000,
-     "end_ts": 1798588800
-    },
-    {
-     "name": "Frostfire Mine",
-     "category": "Events",
-     "when": "29 Dec 2026 00:00 – 24:00",
+     "when": "29 Dec 00:00 – 30 Dec 24:00",
      "begin_ts": 1798502400,
-     "end_ts": 1798588800
+     "end_ts": 1798675200
     },
     {
      "name": "State of Power",
@@ -43,13 +36,6 @@
      "end_ts": 1798761600
     },
     {
-     "name": "Defeat nearby beasts",
-     "category": "Events",
-     "when": "29 Dec 00:00 – 30 Dec 24:00",
-     "begin_ts": 1798502400,
-     "end_ts": 1798675200
-    },
-    {
      "name": "Fortress Battles",
      "category": "Events",
      "when": "29 Dec 2026 00:00 – 1 Jan 2027 24:00",
@@ -69,19 +55,19 @@
      "when": "2 Jan 2027 12:00 – 17:00",
      "begin_ts": 1798891200,
      "end_ts": 1798909200
+    },
+    {
+     "name": "Flame and Fangs",
+     "category": "Events",
+     "when": "28 Dec 00:00 – 29 Dec 24:00",
+     "begin_ts": 1798416000,
+     "end_ts": 1798588800
     }
    ]
   },
   {
    "name": "Deals",
    "events": [
-    {
-     "name": "Hall of Heroes",
-     "category": "Deals",
-     "when": "27 Dec 00:00 – 29 Dec 24:00",
-     "begin_ts": 1798329600,
-     "end_ts": 1798588800
-    },
     {
      "name": "Journey Treasures",
      "category": "Deals",
@@ -102,6 +88,13 @@
      "when": "28 Dec 2026 00:00 – 3 Jan 2027 24:00",
      "begin_ts": 1798416000,
      "end_ts": 1799020800
+    },
+    {
+     "name": "Hall of Heroes",
+     "category": "Deals",
+     "when": "3 Jan 00:00 – 5 Jan 24:00",
+     "begin_ts": 1798934400,
+     "end_ts": 1799193600
     }
    ]
   },
@@ -114,25 +107,6 @@
      "when": "1 Jan 00:00 – 3 Jan 24:00",
      "begin_ts": 1798761600,
      "end_ts": 1799020800
-    }
-   ]
-  },
-  {
-   "name": "Wintertide Celebration",
-   "events": [
-    {
-     "name": "Penguin Shop",
-     "category": "Wintertide Celebration",
-     "when": "22 Dec 00:00 – 29 Dec 24:00",
-     "begin_ts": 1797897600,
-     "end_ts": 1798588800
-    },
-    {
-     "name": "Chiefs of Wintertide",
-     "category": "Wintertide Celebration",
-     "when": "22 Dec 00:00 – 28 Dec 24:00",
-     "begin_ts": 1797897600,
-     "end_ts": 1798502400
     }
    ]
   },
