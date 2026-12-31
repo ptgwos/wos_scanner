@@ -984,6 +984,8 @@
   #cmSvg .cm-ls{display:block;fill:var(--gold);}
   #cmLeg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:12px;color:var(--text-dim);}
   #cmLeg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+  #cmToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92vw;background:var(--panel);border:1px solid var(--danger,#e24b4a);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;}
+  #cmToast.on{opacity:1;} #cmToast.ok{border-color:#2fbf71;}
 </style>
 </head>
 <body>
@@ -1005,20 +1007,21 @@
       <div class="field"><label for="cq">Search</label><span class="rq-box"><input type="text" id="cq" placeholder="Player name, ID or alliance …" autocomplete="off"><button type="button" class="rq-x" id="cqx" aria-label="Clear the search" title="Clear the search" hidden>×</button></span></div>
       <button type="button" class="btn" id="cmPlay">▶ Play</button>
       <button type="button" class="btn" id="cmLast">Latest</button>
+      <button type="button" class="btn" id="cmScan" hidden title="Scan the castle area now (Super-Admin only)">↻ Scan now</button>
     </div>
     <div class="cm-time"><input type="range" id="cmSl" min="0" max="0" value="0" step="1" aria-label="Snapshot in time"><span id="cmT"></span></div>
     <div id="cmStat"></div>
     <div id="cmChips"></div>
     <div id="cmWrap">
       <svg id="cmSvg" role="img" aria-label="Map of the castle area with the players" viewBox="0 0 100 100"><g id="cmWorld"></g></svg>
-      <div id="cmEmpty">No snapshots yet. The map fills as soon as the first scan of the castle area is uploaded.</div>
+      <div id="cmEmpty">No snapshots yet. The map fills as soon as the first scan of the castle area has been made.</div>
       <div class="cm-ctl"><button type="button" id="cmIn" aria-label="Zoom in">+</button><button type="button" id="cmOut" aria-label="Zoom out">−</button><button type="button" id="cmFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
     </div>
     <div id="cmLeg"><span><i style="background:#2563eb"></i>State 646</span><span><i style="background:#dc2626"></i>State 638</span><span><i style="background:#7d8aa5"></i>Unknown</span><span><i style="background:#e24b4a;opacity:.35"></i>Red zone</span></div>
     <div id="cmInfo">Hover (or tap) a city for details. Drag to move, mouse wheel or two fingers to zoom.</div>
   </div>
 
-  <footer id="foot">State 646 · Castle Map — data: Oracle map scans · build 2026-12-30 · cm2</footer>
+  <footer id="foot">State 646 · Castle Map — data: Oracle map scans (area X 570–630 / Y 570–630) · build 2026-12-31 · cm3</footer>
 </div>
 <script>
 (function(){
@@ -1152,27 +1155,87 @@
     $('cmPlay').textContent = '❚❚ Pause';
     timer = setInterval(function(){ if(idx >= DATA.snapshots.length - 1){ stop(); followLast = true; return; } setIdx(idx + 1, true); }, 700);
   }
-  var loading = false;
+  var loading = false, KID = +((location.search.match(/[?&]kid=(\d+)/) || [])[1]) || 638, RAW = {}, ALLI = {}, PL = null, lastT = null, CFGOK = null, SUPER = false;
+  function cfgReady(){
+    if(CFGOK) return CFGOK;
+    CFGOK = new Promise(function(res){
+      if(window.EP_CONFIG) return res();
+      var sc = document.createElement('script'); sc.src = 'eventplan-config.js'; sc.onload = function(){ res(); }; sc.onerror = function(){ res(); }; document.head.appendChild(sc);
+    });
+    return CFGOK;
+  }
+  function hdrs(){ var C = window.EP_CONFIG, H = {apikey: C.key, 'Content-Type': 'application/json'}; if(/^eyJ/.test(C.key)) H.Authorization = 'Bearer ' + C.key; return H; }
+  function post(path, body, ms){
+    var C = window.EP_CONFIG; if(!C || !C.url) return Promise.reject(new Error('No connection settings.'));
+    var ac = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ if(ac) ac.abort(); }, ms || 25000);
+    return fetch(C.url.replace(/\/+$/, '') + path, {method: 'POST', headers: hdrs(), body: JSON.stringify(body || {}), cache: 'no-store', signal: ac ? ac.signal : undefined}).then(function(r){
+      clearTimeout(tm);
+      return r.text().then(function(t){ var j = null; try { j = t ? JSON.parse(t) : null; } catch(e) {} if(!r.ok) throw new Error((j && (j.error || j.message || j.hint)) || ('HTTP ' + r.status)); return j; });
+    }, function(e){ clearTimeout(tm); throw new Error(e && e.name === 'AbortError' ? 'The server did not answer in time.' : 'No connection.'); });
+  }
+  function rpc(fn, args){ return post('/rest/v1/rpc/' + fn, args, 20000); }
+  function players(){
+    if(PL) return Promise.resolve(PL);
+    return fetch('data/players.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(j){ PL = (j && j.players) || {}; return PL; }, function(){ PL = {}; return PL; });
+  }
+  function stateOf(c){
+    if(c.id && PL && PL[c.id]) return '646';
+    var s = c.ai != null ? ALLI[String(c.ai)] : null;
+    return (s === 646 || s === 638) ? String(s) : '';
+  }
+  function build(){
+    var ts = Object.keys(RAW).sort();
+    return ts.map(function(t){
+      return {t: t, entities: RAW[t].map(function(c){
+        if(c.k === 'c') return {type: 'city', x: c.x, y: c.y, fp: c.fp || 2, name: c.n, alliance: c.a, state: stateOf(c), power: c.p, furnace: c.f, id: c.id, unconfirmed: !!c.uc};
+        return {type: c.k === 'p' ? 'map_capital' : 'map_tower', x: c.x, y: c.y, fp: c.fp, alliance: c.a};
+      })};
+    });
+  }
   function load(){
     if(loading) return; loading = true;
     var b = $('refreshBtn'); if(b) b.classList.add('spin');
-    var feed = Promise.resolve();
-    feed.then(function(){ return fetch('data/castle.json', {cache: 'no-cache'}); })
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    Promise.all([players(), cfgReady()])
+      .then(function(){ return rpc('cm_list', {p_kid: KID, p_after: lastT}); })
       .then(function(j){
-        var snaps = (j && Array.isArray(j.snapshots)) ? j.snapshots.filter(function(s){ return s && Array.isArray(s.entities); }) : [];
-        snaps.sort(function(a, b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+        ALLI = (j && j.alli) || {};
+        ((j && j.snaps) || []).forEach(function(s){ if(s && s.t && Array.isArray(s.d)){ RAW[s.t] = s.d; if(!lastT || s.t > lastT) lastT = s.t; } });
+        var snaps = build();
         var prevT = snap() ? snap().t : null;
-        DATA = {snapshots: snaps, updated: j && j.updated, kid: j && j.kid};
+        DATA = {snapshots: snaps, updated: snaps.length ? snaps[snaps.length - 1].t : null, kid: KID};
         if(first || followLast) idx = Math.max(0, snaps.length - 1);
         else { var k = snaps.findIndex(function(s){ return s.t === prevT; }); idx = k >= 0 ? k : Math.min(idx, snaps.length - 1); }
         first = false;
         $('cmSub').textContent = snaps.length ? 'Snapshots of the castle area' + (DATA.kid ? ' (map of State ' + DATA.kid + ')' : '') + ' · times in UTC · last update ' + fmtT(snaps[snaps.length - 1].t) : 'No snapshots yet.';
         render();
       })
-      .catch(function(){ $('cmSub').textContent = 'No data available yet.'; DATA = {snapshots: []}; render(); })
+      .catch(function(e){ $('cmSub').textContent = 'No data available (' + (e && e.message || 'error') + ').'; DATA = {snapshots: []}; render(); })
       .then(function(){ loading = false; if(b) b.classList.remove('spin'); });
   }
+  // ---- Super-Admin: scan now ----
+  function toast(m, ok){ var t = $('cmToast'); t.textContent = m; t.className = 'on' + (ok ? ' ok' : ''); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.className = ''; }, 6000); }
+  function myCode(){ try { return localStorage.getItem('ep_code') || ''; } catch(e) { return ''; } }
+  function setSuper(m){ SUPER = !!(m && m.role === 'super'); $('cmScan').hidden = !SUPER; }
+  function checkSuper(){
+    var code = myCode(); if(!code){ setSuper(null); return; }
+    var c = null; try { c = JSON.parse(sessionStorage.getItem('na_m') || 'null'); } catch(e) {}
+    if(c && c.c === code && c.m){ setSuper(c.m); return; }
+    cfgReady().then(function(){ return rpc('sa_me', {p_code: code}); }).then(setSuper, function(){});
+  }
+  $('cmScan').addEventListener('click', function(){
+    var code = myCode(), b = $('cmScan'); if(!SUPER || !code || b.disabled) return;
+    b.disabled = true; b.textContent = 'Scanning …';
+    cfgReady().then(function(){ return post('/functions/v1/castle-scan', {code: code, kid: KID}, 100000); })
+      .then(function(r){
+        var q = r.quota ? ' · scans left: ' + r.quota.remaining_hour + '/' + r.quota.limit_hour + ' per hour, ' + r.quota.remaining_day + '/' + r.quota.limit_day + ' today' : '';
+        var al = r.unresolved ? ' · ' + r.unresolved + ' alliances not assigned to a state yet (scan again)' : '';
+        if(r.inserted) toast('Scan done: ' + r.players + ' players' + q + al, true);
+        else toast('No new scan: the last scan is less than 15 minutes old (' + r.players + ' players)' + q + al, false);
+        followLast = true; load();
+      })
+      .catch(function(e){ toast(e.message); })
+      .then(function(){ b.disabled = false; b.textContent = '↻ Scan now'; });
+  });
   svg.addEventListener('wheel', function(ev){ ev.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(ev.deltaY < 0 ? 1.2 : 1 / 1.2, (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); }, {passive: false});
   var ptrs = {}, lastD = 0;
   svg.addEventListener('pointerdown', function(ev){ ptrs[ev.pointerId] = {x: ev.clientX, y: ev.clientY}; svg.classList.add('drag'); try{ svg.setPointerCapture(ev.pointerId); }catch(e){} lastD = 0; });
@@ -1212,9 +1275,11 @@
       try { document.cookie = 'svs_theme=' + next + '; max-age=31536000; path=/; SameSite=Lax'; } catch(e) {}
     });
   })();
+  checkSuper();
   load();
 })();
 </script>
+<div id="cmToast" role="status"></div>
 <script src="nav-access.js" defer></script>
 </body>
 </html>
