@@ -992,6 +992,8 @@
   #cmFsBar input[type=range]{flex:1 1 120px;min-width:80px;}
   #cmFsBar .fsb{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:14px;cursor:pointer;flex:0 0 auto;}
   #cmFsT{white-space:nowrap;}
+  .cm-ctl button{font-size:16px;}
+  .cm-ctl #cmFs,.cm-ctl #cmIn,.cm-ctl #cmOut,.cm-ctl #cmFit{font-size:18px;}
   body.cm-full #cmToast{bottom:auto;top:56px;}
   #cmToast{z-index:200;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92vw;background:var(--panel);border:1px solid var(--danger,#e24b4a);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;}
   #cmToast.on{opacity:1;} #cmToast.ok{border-color:#2fbf71;}
@@ -1016,6 +1018,8 @@
       <div class="field"><label for="cq">Search</label><span class="rq-box"><input type="text" id="cq" placeholder="Player name, ID or alliance …" autocomplete="off"><button type="button" class="rq-x" id="cqx" aria-label="Clear the search" title="Clear the search" hidden>×</button></span></div>
       <button type="button" class="btn" id="cmPlay">▶ Play</button>
       <button type="button" class="btn" id="cmLast">Latest</button>
+      <button type="button" class="btn" id="cmPic" title="Copy the current view as a picture">Share pic</button>
+      <button type="button" class="btn" id="cmPl" title="Copy the list of players, grouped by state">Share players</button>
       <button type="button" class="btn" id="cmScan" hidden title="Scan the castle area now (Super-Admin only)">↻ Scan now</button>
     </div>
     <div class="cm-time"><input type="range" id="cmSl" min="0" max="0" value="0" step="1" aria-label="Snapshot in time"><span id="cmT"></span></div>
@@ -1027,13 +1031,13 @@
       <div id="cmFsStat"></div>
       <div id="cmFsBar"><button type="button" class="fsb" id="cmFsScan" hidden title="Scan now">↻</button><button type="button" class="fsb" id="cmFsPrev" aria-label="Previous snapshot">◀</button><input type="range" id="cmFsSl" min="0" max="0" value="0" step="1" aria-label="Snapshot in time"><button type="button" class="fsb" id="cmFsNext" aria-label="Next snapshot">▶</button><span id="cmFsT"></span></div>
       <div id="cmToast" role="status"></div>
-      <div class="cm-ctl"><button type="button" id="cmFs" title="Full screen" aria-label="Full screen">⛶</button><button type="button" id="cmIn" aria-label="Zoom in">+</button><button type="button" id="cmOut" aria-label="Zoom out">−</button><button type="button" id="cmFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
+      <div class="cm-ctl"><button type="button" id="cmPicI" title="Share pic: copy the current view as a picture" aria-label="Share pic">📷</button><button type="button" id="cmPlI" title="Share players: copy the player list, grouped by state" aria-label="Share players">👥</button><button type="button" id="cmFs" title="Full screen" aria-label="Full screen">⛶</button><button type="button" id="cmIn" aria-label="Zoom in">+</button><button type="button" id="cmOut" aria-label="Zoom out">−</button><button type="button" id="cmFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
     </div>
     <div id="cmLeg"><span><i style="background:#2563eb"></i>State 646</span><span><i style="background:#dc2626"></i>State 638</span><span><i style="background:#7d8aa5"></i>Unknown</span><span><i style="background:#e24b4a;opacity:.35"></i>Red zone</span></div>
     <div id="cmInfo">Hover (or tap) a city for details. Drag to move, mouse wheel or two fingers to zoom.</div>
   </div>
 
-  <footer id="foot">State 646 · Castle Map — data: Oracle map scans (area X 570–630 / Y 570–630) · build 2027-01-01 · cm4</footer>
+  <footer id="foot">State 646 · Castle Map — data: Oracle map scans (area X 570–630 / Y 570–630) · build 2027-01-01 · cm5</footer>
 </div>
 <script>
 (function(){
@@ -1308,6 +1312,64 @@
   $('cmFsPrev').addEventListener('click', function(){ stop(); setIdx(Math.max(0, idx - 1), true); });
   $('cmFsNext').addEventListener('click', function(){ stop(); setIdx(Math.min(DATA.snapshots.length - 1, idx + 1), true); });
   $('cmFsScan').addEventListener('click', function(){ $('cmScan').click(); });
+  // ---- Share pic / Share players ----
+  function sharePlayersText(){
+    var s = snap(); if(!s) return '';
+    var groups = {'646': [], '638': [], '': []};
+    s.entities.forEach(function(e){
+      if(e.type !== 'city' || hidden[(e.state || '') + '|' + (e.alliance || '')]) return;
+      (groups[e.state] || groups['']).push(e);
+    });
+    var out = ['Castle Battle · ' + fmtT(s.t)];
+    [['646', 'STATE 646'], ['638', 'STATE 638'], ['', 'UNKNOWN STATE']].forEach(function(g){
+      var L = groups[g[0]]; if(!L.length) return;
+      L.sort(function(a, b){ return (a.alliance || '~').toLowerCase() < (b.alliance || '~').toLowerCase() ? -1 : (a.alliance || '~').toLowerCase() > (b.alliance || '~').toLowerCase() ? 1 : (a.name || '').toLowerCase() < (b.name || '').toLowerCase() ? -1 : 1; });
+      out.push('', g[1] + ' (' + L.length + ')');
+      L.forEach(function(e){ out.push((e.name || '?') + (e.alliance ? ' [' + e.alliance + ']' : '') + ' | ' + e.x + '/' + e.y); });
+    });
+    return out.join('\n');
+  }
+  function copyText(txt, okMsg){
+    function fb(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e) {} document.body.removeChild(ta); toast(ok ? okMsg : 'Copy failed', ok); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(okMsg, true); }, fb); else fb();
+  }
+  function sharePlayers(){
+    var t = sharePlayersText(); if(!t){ toast('No snapshot yet.'); return; }
+    var n = t.split('\n').filter(function(l){ return l.indexOf(' | ') > 0; }).length;
+    copyText(t, 'Player list copied (' + n + ' players)');
+  }
+  var PROPS = ['fill','fill-opacity','stroke','stroke-opacity','stroke-width','stroke-dasharray','opacity','font-size','font-family','font-weight','text-anchor','dominant-baseline','paint-order','stroke-linejoin','display','visibility'];
+  function makeBlob(){
+    return new Promise(function(res, rej){
+      var W = wrap.clientWidth, H = wrap.clientHeight, c = svg.cloneNode(true);
+      var s = svg.querySelectorAll('*'), d = c.querySelectorAll('*');
+      for(var i = 0; i < s.length; i++){ var cs = getComputedStyle(s[i]); for(var k = 0; k < PROPS.length; k++) d[i].style.setProperty(PROPS[k], cs.getPropertyValue(PROPS[k])); d[i].removeAttribute('class'); }
+      c.removeAttribute('class'); c.removeAttribute('style'); c.setAttribute('xmlns', NS); c.setAttribute('width', W); c.setAttribute('height', H);
+      var xml = new XMLSerializer().serializeToString(c), img = new Image();
+      img.onload = function(){
+        var q = Math.min(2, 4096 / Math.max(W, H)), cv = document.createElement('canvas'); cv.width = Math.round(W * q); cv.height = Math.round(H * q);
+        var x = cv.getContext('2d'); x.fillStyle = getComputedStyle(wrap).backgroundColor || '#0a0f1c'; x.fillRect(0, 0, cv.width, cv.height);
+        x.drawImage(img, 0, 0, cv.width, cv.height);
+        var sn = snap(), txt = 'State 646 · Castle Map' + (sn ? ' · ' + fmtT(sn.t) : '') + ' · ' + $('cmStat').textContent.replace(/\s+/g, ' ');
+        x.font = (12 * q) + 'px sans-serif'; x.textBaseline = 'alphabetic';
+        var tw = x.measureText(txt).width; x.globalAlpha = .7; x.fillStyle = getComputedStyle(wrap).backgroundColor || '#0a0f1c'; x.fillRect(6 * q, cv.height - 28 * q, tw + 12 * q, 22 * q);
+        x.globalAlpha = .9; x.fillStyle = getComputedStyle(document.body).color; x.fillText(txt, 12 * q, cv.height - 13 * q);
+        cv.toBlob(function(b){ b ? res(b) : rej(new Error('blob')); }, 'image/png');
+      };
+      img.onerror = function(){ rej(new Error('img')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    });
+  }
+  function dlPic(p){ p.then(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'castlemap.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('Picture downloaded', true); }, function(){ toast('Picture failed'); }); }
+  function sharePic(){
+    if(!snap()){ toast('No snapshot yet.'); return; }
+    var p = makeBlob();
+    if(navigator.clipboard && window.ClipboardItem){
+      navigator.clipboard.write([new ClipboardItem({'image/png': p})]).then(function(){ toast('Picture copied', true); }, function(){ dlPic(p); });
+    } else dlPic(p);
+  }
+  $('cmPic').addEventListener('click', sharePic); $('cmPicI').addEventListener('click', sharePic);
+  $('cmPl').addEventListener('click', sharePlayers); $('cmPlI').addEventListener('click', sharePlayers);
   checkSuper();
   load();
 })();
