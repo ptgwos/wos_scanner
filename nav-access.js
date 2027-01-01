@@ -99,6 +99,7 @@
       ['appointments.html', 'Appointments', 'clock', 'Sign up for minister office slots', 'f'],
       ['manageappt.html', 'Manage Appointments', 'manage', 'Sign-up overview, auto-fill and final assignment', 'm'],
       ['transfers.html', 'Transfers', 'swap', 'Players who plan to move to state 646', 'm'],
+      ['sfclayout.html', 'Castle Layout', 'castle', 'Plan the city spots around the Sunfire Castle', 'm'],
       ['foundryplaner.html', 'Foundry/TAL Planner', 'grid', 'Team plan for the Foundry and TAL', 'f']]},
     {k: 'tool', l: 'Tools', s: 'Tools', items: [
       ['formations.html', 'Formations', 'shield', 'Hero formations for garrison and rally', 'f'],
@@ -116,6 +117,7 @@
   function allowed(f, mm){
     if(f === 'rallyleads.html') return !!(mm && mm.rallyleads);
     if(f === 'transfers.html') return !!(mm && (mm.role === 'super' || (mm.pages || []).indexOf('transfers') >= 0));
+    if(f === 'sfclayout.html') return !!(mm && (mm.role === 'super' || (mm.pages || []).indexOf('sfclayout') >= 0));
     if(f === 'manageappt.html') return !!(mm && (mm.role === 'super' || (mm.pages || []).indexOf('appointments') >= 0));
     if(f === 'access.html') return !!(mm && mm.role === 'super');
     return true;
@@ -134,7 +136,7 @@
   }
 
   // ---- phone menu: full-screen icon grid (overlay). Groups here are only for the phone grid; the desktop drop-downs keep GROUPS. ----
-  var OVL = {'rallyleads.html': 'L', 'buff_recipients.html': 'L', 'manageappt.html': 'L', 'transfers.html': 'L', 'eventcal.html': 'I'};   // page -> letter, default by GROUPS group (info I, plan P, tool T)
+  var OVL = {'rallyleads.html': 'L', 'buff_recipients.html': 'L', 'manageappt.html': 'L', 'transfers.html': 'L', 'sfclayout.html': 'L', 'eventcal.html': 'I'};   // page -> letter, default by GROUPS group (info I, plan P, tool T)
   var OVG = [{l: 'I', t: 'Information', c: '#6fe3ff'}, {l: 'P', t: 'Planning', c: '#43e6a0'}, {l: 'L', t: 'Leadership', c: '#a99cff'}, {l: 'T', t: 'Tools', c: '#ffb400'}, {l: 'A', t: 'Admin', c: '#9fb2cc'}];
   var OVF = {info: 'I', plan: 'P', tool: 'T'};   // tapped group button -> section to scroll to
   var OVCSS = '#naOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:200;background:var(--bg,#070b15);display:none;flex-direction:column}#naOv.open{display:flex}' +

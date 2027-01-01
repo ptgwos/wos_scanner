@@ -975,6 +975,10 @@
   .cl-l{font-size:calc(var(--fs,11) * 1px);fill:var(--strong);pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg-2);stroke-width:calc(var(--fs,11) * .28px);stroke-linejoin:round;display:none;font-family:'Inter',sans-serif;}
   #clSvg:not(.nolab) .cl-l{display:block;}
   .cl-tg{font-size:.8em;font-weight:700;}
+  .cl-lock > .divider, .cl-lock > .panel{display:none;}
+  #clGate{padding:36px 24px;text-align:center;max-width:520px;margin:0 auto;}
+  #clGate .t{font-size:26px;font-weight:800;color:var(--strong);margin-bottom:10px;}
+  #clGate p{color:var(--text-dim);font-size:15px;line-height:1.5;margin:0 0 14px;}
   .cl-ls{fill:var(--gold);display:block !important;}
   .cl-ghost{fill-opacity:.3;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none;}
   .cl-ghost.ok{fill:#2fbf71;stroke:#2fbf71;} .cl-ghost.bad{fill:#e24b4a;stroke:#e24b4a;}
@@ -1025,7 +1029,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap cl-lock" id="clTop">
 <nav class="sitenav" aria-label="State 646 pages"><a href="index.html"><span class="sn-l">HOME</span><span class="sn-s">HOME</span></a><span class="cur" aria-current="page"><span class="sn-l">CASTLE LAYOUT</span><span class="sn-s">LAYOUT</span></span></nav>
   <header>
     <button type="button" class="theme-toggle refresh-btn" id="refreshBtn" aria-label="Reload the plan" title="Reload the plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.2L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.5 4.2L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg></button>
@@ -1034,6 +1038,8 @@
     <h1>Castle <span>Layout Planner</span></h1>
     <p class="subtitle" id="clSub">Loading …</p>
   </header>
+
+  <div id="clGate" hidden></div>
 
   <div class="divider"></div>
 
@@ -1069,7 +1075,7 @@
     <table class="cl-list"><thead><tr><th>Alliance</th><th>Player</th><th>X/Y</th><th>Battle alliance</th></tr></thead><tbody id="clTb"></tbody></table>
   </div>
 
-  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl4</footer>
+  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl5</footer>
 </div>
 
 <div id="clDlgBg"><div id="clDlg" role="dialog" aria-modal="true" aria-labelledby="clDlgT">
@@ -1265,16 +1271,25 @@
   }
   function rpc(fn, args){ return post('/rest/v1/rpc/' + fn, args, 20000); }
   function myCode(){ try { return localStorage.getItem('ep_code') || ''; } catch(e) { return ''; } }
+  // access: only the super admin and users with the tick "Castle Layout" in access.html (checked again by the database)
+  function hasRight(m){ return !!(m && (m.role === 'super' || (m.pages || []).indexOf('sfclayout') >= 0)); }
+  function lock(msg){
+    canEdit = false; clearTimeout(saveTimer); spots = []; labels = []; lines = []; battle = []; version = 0; sel = null; dirty = false; undo = [];
+    $('clTop').classList.add('cl-lock'); var g = $('clGate'); g.hidden = false;
+    g.innerHTML = '<div class="t">No access!</div><p></p>'; g.querySelector('p').textContent = msg;
+    $('clSub').textContent = 'Restricted page'; $('clTools').hidden = true;
+  }
   function setMe(m){
-    canEdit = !!(m && (m.role === 'super' || m.role === 'admin'));
-    $('clTools').hidden = !canEdit; svg.classList.toggle('ed', canEdit && editOn); sub();
+    var was = canEdit; canEdit = hasRight(m);
+    if(!canEdit){ lock(myCode() ? 'You have no access to this page. Please contact Peter the Great in game or on Discord.' : 'Please log in first (Log in with Discord in the menu, or your personal link). Please contact Peter the Great in game or on Discord.'); return; }
+    $('clTop').classList.remove('cl-lock'); $('clGate').hidden = true;
+    $('clTools').hidden = false; svg.classList.toggle('ed', canEdit && editOn); sub();
+    if(!was) load(true);
   }
   function sub(){ $('clSub').textContent = 'Plan the city spots around the Sunfire Castle · ' + (canEdit ? 'click the map to place a spot, click a spot to assign a player' : 'view only'); }
   function checkMe(){
     var code = myCode(); if(!code){ setMe(null); return; }
-    var c = null; try { c = JSON.parse(sessionStorage.getItem('na_m') || 'null'); } catch(e) {}
-    if(c && c.c === code && c.m){ setMe(c.m); return; }
-    cfgReady().then(function(){ return rpc('sa_me', {p_code: code}); }).then(setMe, function(){});
+    cfgReady().then(function(){ return rpc('sa_me', {p_code: code}); }).then(setMe, function(){ if(!canEdit) lock('Your access could not be checked (no connection?). Please try again with the reload button.'); });
   }
   function status(){
     var s = $('clSave'); s.className = '';
@@ -1312,10 +1327,11 @@
     sel = null; hiSp = null; dirty = false; conflict = false; undo = [];
   }
   function load(force){
+    if(!canEdit){ if(!loading) checkMe(); return; }
     if(loading) return;
     if(!force && (dirty || saving || moveMode || addLb || moveLb >= 0 || $('clDlgBg').classList.contains('on') || $('clLbBg').classList.contains('on') || $('clBaBg').classList.contains('on'))) return;
     loading = true; var b = $('refreshBtn'); if(b) b.classList.add('spin');
-    Promise.all([players(), cfgReady()]).then(function(){ return rpc('cl_get', {}); })
+    Promise.all([players(), cfgReady()]).then(function(){ return rpc('cl_get', {p_code: myCode()}); })
       .then(function(j){
         if(!force && (dirty || saving)) return;
         var same = !force && j && j.version === version && !conflict; if(same) return;
@@ -1323,7 +1339,7 @@
         sub();
         status();
       })
-      .catch(function(e){ $('clSub').textContent = 'No data available (' + (e && e.message || 'error') + ').'; })
+      .catch(function(e){ if(e && /Not allowed/.test(e.message)) lock('You have no access to this page. Please contact Peter the Great in game or on Discord.'); else $('clSub').textContent = 'No data available (' + (e && e.message || 'error') + ').'; })
       .then(function(){ loading = false; if(b) b.classList.remove('spin'); });
   }
   function players(){
@@ -1589,7 +1605,7 @@
       try { document.cookie = 'svs_theme=' + next + '; max-age=31536000; path=/; SameSite=Lax'; } catch(e) {}
     });
   })();
-  render(); fit(); checkMe(); load(true);
+  checkMe();
 })();
 </script>
 <script src="nav-access.js" defer></script>
