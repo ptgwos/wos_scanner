@@ -984,7 +984,16 @@
   #cmSvg .cm-ls{display:block;fill:var(--gold);}
   #cmLeg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:12px;color:var(--text-dim);}
   #cmLeg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
-  #cmToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92vw;background:var(--panel);border:1px solid var(--danger,#e24b4a);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;}
+  #cmFsStat,#cmFsBar{display:none;}
+  body.cm-full{overflow:hidden;}
+  body.cm-full #cmWrap{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0;z-index:100;}
+  body.cm-full #cmFsStat{display:block;position:absolute;left:10px;top:10px;max-width:calc(100% - 70px);font-size:12px;color:var(--text);background:var(--panel);opacity:.92;padding:5px 10px;border-radius:8px;border:1px solid var(--border);pointer-events:none;}
+  body.cm-full #cmFsBar{display:flex;position:absolute;left:10px;right:58px;bottom:10px;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text);}
+  #cmFsBar input[type=range]{flex:1 1 120px;min-width:80px;}
+  #cmFsBar .fsb{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:14px;cursor:pointer;flex:0 0 auto;}
+  #cmFsT{white-space:nowrap;}
+  body.cm-full #cmToast{bottom:auto;top:56px;}
+  #cmToast{z-index:200;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92vw;background:var(--panel);border:1px solid var(--danger,#e24b4a);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;}
   #cmToast.on{opacity:1;} #cmToast.ok{border-color:#2fbf71;}
 </style>
 </head>
@@ -1015,13 +1024,16 @@
     <div id="cmWrap">
       <svg id="cmSvg" role="img" aria-label="Map of the castle area with the players" viewBox="0 0 100 100"><g id="cmWorld"></g></svg>
       <div id="cmEmpty">No snapshots yet. The map fills as soon as the first scan of the castle area has been made.</div>
-      <div class="cm-ctl"><button type="button" id="cmIn" aria-label="Zoom in">+</button><button type="button" id="cmOut" aria-label="Zoom out">−</button><button type="button" id="cmFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
+      <div id="cmFsStat"></div>
+      <div id="cmFsBar"><button type="button" class="fsb" id="cmFsScan" hidden title="Scan now">↻</button><button type="button" class="fsb" id="cmFsPrev" aria-label="Previous snapshot">◀</button><input type="range" id="cmFsSl" min="0" max="0" value="0" step="1" aria-label="Snapshot in time"><button type="button" class="fsb" id="cmFsNext" aria-label="Next snapshot">▶</button><span id="cmFsT"></span></div>
+      <div id="cmToast" role="status"></div>
+      <div class="cm-ctl"><button type="button" id="cmFs" title="Full screen" aria-label="Full screen">⛶</button><button type="button" id="cmIn" aria-label="Zoom in">+</button><button type="button" id="cmOut" aria-label="Zoom out">−</button><button type="button" id="cmFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
     </div>
     <div id="cmLeg"><span><i style="background:#2563eb"></i>State 646</span><span><i style="background:#dc2626"></i>State 638</span><span><i style="background:#7d8aa5"></i>Unknown</span><span><i style="background:#e24b4a;opacity:.35"></i>Red zone</span></div>
     <div id="cmInfo">Hover (or tap) a city for details. Drag to move, mouse wheel or two fingers to zoom.</div>
   </div>
 
-  <footer id="foot">State 646 · Castle Map — data: Oracle map scans (area X 570–630 / Y 570–630) · build 2026-12-31 · cm3</footer>
+  <footer id="foot">State 646 · Castle Map — data: Oracle map scans (area X 570–630 / Y 570–630) · build 2027-01-01 · cm4</footer>
 </div>
 <script>
 (function(){
@@ -1215,7 +1227,7 @@
   // ---- Super-Admin: scan now ----
   function toast(m, ok){ var t = $('cmToast'); t.textContent = m; t.className = 'on' + (ok ? ' ok' : ''); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.className = ''; }, 6000); }
   function myCode(){ try { return localStorage.getItem('ep_code') || ''; } catch(e) { return ''; } }
-  function setSuper(m){ SUPER = !!(m && m.role === 'super'); $('cmScan').hidden = !SUPER; }
+  function setSuper(m){ SUPER = !!(m && m.role === 'super'); $('cmScan').hidden = !SUPER; $('cmFsScan').hidden = !SUPER; }
   function checkSuper(){
     var code = myCode(); if(!code){ setSuper(null); return; }
     var c = null; try { c = JSON.parse(sessionStorage.getItem('na_m') || 'null'); } catch(e) {}
@@ -1224,7 +1236,7 @@
   }
   $('cmScan').addEventListener('click', function(){
     var code = myCode(), b = $('cmScan'); if(!SUPER || !code || b.disabled) return;
-    b.disabled = true; b.textContent = 'Scanning …';
+    b.disabled = true; b.textContent = 'Scanning …'; $('cmFsScan').disabled = true;
     cfgReady().then(function(){ return post('/functions/v1/castle-scan', {code: code, kid: KID}, 100000); })
       .then(function(r){
         var q = r.quota ? ' · scans left: ' + r.quota.remaining_hour + '/' + r.quota.limit_hour + ' per hour, ' + r.quota.remaining_day + '/' + r.quota.limit_day + ' today' : '';
@@ -1234,7 +1246,7 @@
         followLast = true; load();
       })
       .catch(function(e){ toast(e.message); })
-      .then(function(){ b.disabled = false; b.textContent = '↻ Scan now'; });
+      .then(function(){ b.disabled = false; b.textContent = '↻ Scan now'; $('cmFsScan').disabled = false; });
   });
   svg.addEventListener('wheel', function(ev){ ev.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(ev.deltaY < 0 ? 1.2 : 1 / 1.2, (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); }, {passive: false});
   var ptrs = {}, lastD = 0;
@@ -1275,11 +1287,31 @@
       try { document.cookie = 'svs_theme=' + next + '; max-age=31536000; path=/; SameSite=Lax'; } catch(e) {}
     });
   })();
+  // ---- Full screen: only the map (plus a slim time bar) ----
+  var fsOn = false, _render = render;
+  render = function(){ _render(); syncFs(); };
+  function syncFs(){
+    var sl = $('cmSl'), f = $('cmFsSl'); f.max = sl.max; f.value = sl.value; f.disabled = sl.disabled;
+    $('cmFsT').textContent = $('cmT').textContent; $('cmFsStat').textContent = $('cmStat').textContent;
+  }
+  function setFull(on){
+    fsOn = on; document.body.classList.toggle('cm-full', on); document.documentElement.style.overflow = on ? 'hidden' : '';
+    if(on && wrap.requestFullscreen && !document.fullscreenElement){ try { var p = wrap.requestFullscreen(); if(p && p.catch) p.catch(function(){}); } catch(e) {} }
+    if(!on && document.fullscreenElement && document.exitFullscreen){ try { document.exitFullscreen(); } catch(e) {} }
+    var b = $('cmFs'); b.textContent = on ? '✕' : '⛶'; b.title = on ? 'Exit full screen (Esc)' : 'Full screen'; b.setAttribute('aria-label', b.title);
+    setTimeout(function(){ if(userView) applyView(); else fit(); }, 80);
+  }
+  $('cmFs').addEventListener('click', function(){ setFull(!fsOn); });
+  document.addEventListener('fullscreenchange', function(){ if(!document.fullscreenElement && fsOn) setFull(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && fsOn) setFull(false); });
+  $('cmFsSl').addEventListener('input', function(){ stop(); setIdx(parseInt(this.value, 10) || 0, true); });
+  $('cmFsPrev').addEventListener('click', function(){ stop(); setIdx(Math.max(0, idx - 1), true); });
+  $('cmFsNext').addEventListener('click', function(){ stop(); setIdx(Math.min(DATA.snapshots.length - 1, idx + 1), true); });
+  $('cmFsScan').addEventListener('click', function(){ $('cmScan').click(); });
   checkSuper();
   load();
 })();
 </script>
-<div id="cmToast" role="status"></div>
 <script src="nav-access.js" defer></script>
 </body>
 </html>
