@@ -974,6 +974,7 @@
   .cl-sp.hi polygon{stroke:var(--gold);stroke-width:3;}
   .cl-l{font-size:calc(var(--fs,11) * 1px);fill:var(--strong);pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg-2);stroke-width:calc(var(--fs,11) * .28px);stroke-linejoin:round;display:none;font-family:'Inter',sans-serif;}
   #clSvg:not(.nolab) .cl-l{display:block;}
+  .cl-tg{font-size:.8em;font-weight:700;}
   .cl-ls{fill:var(--gold);display:block !important;}
   .cl-ghost{fill-opacity:.3;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none;}
   .cl-ghost.ok{fill:#2fbf71;stroke:#2fbf71;} .cl-ghost.bad{fill:#e24b4a;stroke:#e24b4a;}
@@ -1068,7 +1069,7 @@
     <table class="cl-list"><thead><tr><th>Alliance</th><th>Player</th><th>X/Y</th><th>Battle alliance</th></tr></thead><tbody id="clTb"></tbody></table>
   </div>
 
-  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl3</footer>
+  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl4</footer>
 </div>
 
 <div id="clDlgBg"><div id="clDlg" role="dialog" aria-modal="true" aria-labelledby="clDlgT">
@@ -1112,6 +1113,14 @@
   var clInfo = {set textContent(t){ $('clInfo').textContent = t; $('clFsS2').textContent = t; }};
   var TOW = [{x: 604, y: 604, n: ['Northground', 'Turret']}, {x: 604, y: 594, n: ['Eastcourt', 'Turret']}, {x: 594, y: 594, n: ['Southwing', 'Turret']}, {x: 594, y: 604, n: ['Westplain', 'Turret']}];
   var PAL = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#0d9488', '#ca8a04', '#be123c', '#7c3aed', '#0369a1'];
+  // planner colours: clearly different hues, handed out per alliance that is in use (battle alliances first)
+  var PAL2 = ['#2563eb', '#f97316', '#16a34a', '#a21caf', '#eab308', '#06b6d4', '#ec4899', '#92400e', '#84cc16', '#0f766e'], cmap = {};
+  function buildColors(){
+    var keys = battle.slice(), used = {};
+    spots.forEach(function(s){ var k = s.pid ? (s.b || s.a) : ''; if(k && keys.indexOf(k) < 0) used[k] = 1; });
+    keys = keys.concat(Object.keys(used).sort());
+    cmap = {}; keys.forEach(function(k, i){ cmap[k] = PAL2[i % PAL2.length]; });
+  }
   var vb = {x: 0, y: 0, w: 100, h: 100}, userView = false;
   var battle = [], baSel = [], lines = [], labels = [], lbEl = [], addLb = false, moveLb = -1, lbEd = null, spots = [], version = 0, meta = {by: null, at: null}, canEdit = false, editOn = true, sel = null, moveMode = false;
   var undo = [], dirty = false, saving = false, again = false, conflict = false, saveTimer = null, PL = null, lastAl = '', hiSp = null, loading = false, CFGOK = null;
@@ -1120,6 +1129,7 @@
   function poly(x, y, w, h){ return [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)].map(function(q){ return q.join(','); }).join(' '); }
   function colorOf(tag){
     if(!tag) return '#7d8aa5';
+    if(cmap[tag]) return cmap[tag];
     var h = 0; for(var i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) % 997;
     return PAL[h % PAL.length];
   }
@@ -1180,10 +1190,12 @@
       var m = P(t.x + 1, t.y + 1), tx = el('text', {x: m[0], y: m[1], 'class': 'cl-l cl-ls'}, world);
       var s1 = el('tspan', {x: m[0], dy: '-.6em'}, tx); s1.textContent = t.n[0]; var s2 = el('tspan', {x: m[0], dy: '1.2em'}, tx); s2.textContent = t.n[1];
     });
+    buildColors();
     spots.slice().sort(function(a, b){ return (b.x + b.y) - (a.x + a.y); }).forEach(function(s){
       var g = el('g', {'class': 'cl-sp' + (s.pid ? '' : ' free') + (s === sel ? ' sel' : '') + (s === hiSp ? ' hi' : '')}, world), col = colorOf(s.b || s.a);
       el('polygon', {points: poly(s.x, s.y, 2, 2), fill: s.pid ? col : 'none', 'fill-opacity': '.78', stroke: s.pid ? col : ''}, g);
-      if(s.pid){ var m = P(s.x + 1, s.y + 1), t = el('text', {x: m[0], y: m[1], 'class': 'cl-l'}, g); t.textContent = short(s.n); }
+      if(s.pid){ var m = P(s.x + 1, s.y + 1), t = el('text', {x: m[0], y: m[1], 'class': 'cl-l'}, g), t1 = el('tspan', {x: m[0], dy: s.a ? '-.45em' : '0'}, t); t1.textContent = short(s.n);
+        if(s.a){ var t2 = el('tspan', {x: m[0], dy: '1.15em', 'class': 'cl-tg'}, t); t2.textContent = s.a; } }
     });
     lines.forEach(function(k){ if(!LN[k]) return; var a = P(LN[k][0][0], LN[k][0][1]), b = P(LN[k][1][0], LN[k][1][1]), pts = a.join(',') + ' ' + b.join(','); el('polyline', {points: pts, 'class': 'cl-lnb'}, world); el('polyline', {points: pts, 'class': 'cl-ln'}, world); });
     Object.keys(LB).forEach(function(k){ $(LB[k]).classList.toggle('on', lines.indexOf(k) >= 0); });
