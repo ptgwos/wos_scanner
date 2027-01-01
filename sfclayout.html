@@ -959,8 +959,8 @@
   .cl-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:12px;}
   .cl-chip i{display:inline-block;width:10px;height:10px;border-radius:3px;}
   .cl-chip b{font-weight:600;color:var(--text-dim);}
-  #clWrap{position:relative;border:1px solid var(--border);border-radius:10px;background:var(--bg-2);height:66vh;min-height:380px;max-height:760px;overflow:hidden;touch-action:none;}
-  #clSvg{display:block;width:100%;height:100%;cursor:grab;user-select:none;-webkit-user-select:none;}
+  #clWrap{position:relative;border:1px solid var(--border);border-radius:10px;background:var(--bg-2);height:66vh;min-height:380px;max-height:760px;overflow:hidden;}
+  #clSvg{display:block;width:100%;height:100%;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;}
   #clSvg.drag{cursor:grabbing;} #clSvg.ed{cursor:crosshair;} #clSvg.ed.drag{cursor:grabbing;}
   .cl-ctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;}
   .cl-ctl button{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:18px;line-height:1;cursor:pointer;}
@@ -977,20 +977,36 @@
   .cl-ls{fill:var(--gold);display:block !important;}
   .cl-ghost{fill-opacity:.3;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none;}
   .cl-ghost.ok{fill:#2fbf71;stroke:#2fbf71;} .cl-ghost.bad{fill:#e24b4a;stroke:#e24b4a;}
+  .cl-lnb{fill:none;stroke:#000;stroke-opacity:.6;stroke-width:8;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;}
+  .cl-ln{fill:none;stroke:#ffe14d;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;}
+  .cl-tx{font-size:calc(var(--fl,16) * 1px);font-weight:800;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg-2);stroke-width:calc(var(--fl,16) * .32px);stroke-linejoin:round;pointer-events:none;font-family:'Inter',sans-serif;}
+  .cl-tx.s646{fill:#4da3ff;} .cl-tx.sopp{fill:#ff5c5c;}
+  :root[data-theme="light"] .cl-tx.s646{fill:#1d5fd1;} :root[data-theme="light"] .cl-tx.sopp{fill:#d62828;}
+  .cl-sep{width:1px;align-self:stretch;background:var(--border);margin:0 2px;}
+  #clFsStat{display:none;}
+  body.cl-full{overflow:hidden;}
+  body.cl-full #clWrap{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0;z-index:100;}
+  body.cl-full #clFsStat{display:block;position:absolute;left:10px;bottom:10px;max-width:calc(100% - 70px);font-size:12px;color:var(--text);background:var(--panel);opacity:.92;padding:5px 10px;border-radius:8px;border:1px solid var(--border);pointer-events:none;}
+  #clWrap > #clTools{position:absolute;left:10px;top:10px;right:58px;z-index:3;margin:0;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:10px;opacity:.96;}
+  #clWrap > #clTools[hidden]{display:none;}
+  #clWrap > #clTools .fsx{display:none;}
+  #clWrap > #clTools .btn{padding:6px 10px;font-size:12px;}
+  .cl-ctl button{font-size:16px;} .cl-ctl #clIn,.cl-ctl #clOut,.cl-ctl #clFit,.cl-ctl #clFs{font-size:18px;}
   #clInfo{min-height:20px;margin:10px 0 0;font-size:13px;color:var(--text-dim);}
   #clLeg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:12px;color:var(--text-dim);}
   #clLeg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
-  #clDlgBg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;display:none;align-items:center;justify-content:center;padding:14px;}
-  #clDlgBg.on{display:flex;}
-  #clDlg{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;width:min(440px,100%);max-height:92vh;overflow:auto;}
-  #clDlg h3{margin:0 0 4px;font-size:16px;color:var(--strong);}
-  #clDlg .cur{font-size:13px;color:var(--text-dim);margin:0 0 10px;}
-  #clDlg .field{margin:0 0 10px;}
-  #clDlg select,#clDlg input[type=text]{width:100%;box-sizing:border-box;}
+  #clDlgBg,#clLbBg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;display:none;align-items:center;justify-content:center;padding:14px;}
+  #clDlgBg.on,#clLbBg.on{display:flex;}
+  #clDlg,#clLbDlg{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;width:min(440px,100%);max-height:92vh;overflow:auto;}
+  #clDlg h3,#clLbDlg h3{margin:0 0 4px;font-size:16px;color:var(--strong);}
+  #clDlg .cur,#clLbDlg .cur{font-size:13px;color:var(--text-dim);margin:0 0 10px;}
+  #clDlg .field,#clLbDlg .field{margin:0 0 10px;}
+  #clDlg select,#clDlg input[type=text],#clLbDlg input[type=text]{width:100%;box-sizing:border-box;}
   #clDlg select[size]{padding:4px;}
-  #clDlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
-  #clDlg .row .btn{width:auto;flex:1 1 auto;}
-  #clDlg .btn.danger{border-color:var(--danger,#e24b4a);color:var(--danger,#e24b4a);}
+  #clDlg .row,#clLbDlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  #clDlg .row .btn,#clLbDlg .row .btn{width:auto;flex:1 1 auto;}
+  #clLbDlg .btn.on{border-color:var(--gold);color:var(--gold);}
+  #clDlg .btn.danger,#clLbDlg .btn.danger{border-color:var(--danger,#e24b4a);color:var(--danger,#e24b4a);}
   .cl-list{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
   .cl-list th,.cl-list td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);}
   .cl-list th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);}
@@ -1019,27 +1035,34 @@
     <div class="cl-bar" id="clTools" hidden>
       <button type="button" class="btn on" id="clEdit" title="Click the map to place a spot; click a spot to assign a player">Edit mode: on</button>
       <button type="button" class="btn" id="clUndo" title="Undo the last change">↶ Undo</button>
-      <button type="button" class="btn" id="clR1">Fill ring 1</button>
-      <button type="button" class="btn" id="clR2">Ring 2</button>
-      <button type="button" class="btn" id="clR3">Ring 3</button>
-      <button type="button" class="btn" id="clR4">Ring 4</button>
-      <button type="button" class="btn" id="clRmFree" title="Remove all spots without a player">Remove empty spots</button>
-      <button type="button" class="btn" id="clClear" title="Remove all spots">Clear all</button>
+      <button type="button" class="btn fsx" id="clR1">Fill ring 1</button>
+      <button type="button" class="btn fsx" id="clR2">Ring 2</button>
+      <button type="button" class="btn fsx" id="clR3">Ring 3</button>
+      <button type="button" class="btn fsx" id="clR4">Ring 4</button>
+      <button type="button" class="btn fsx" id="clRmFree" title="Remove all spots without a player">Remove empty spots</button>
+      <button type="button" class="btn fsx" id="clClear" title="Remove all spots">Clear all</button>
+      <span class="cl-sep"></span>
+      <button type="button" class="btn" id="clLh" title="Line through the middle of the West and East turret (horizontal on the screen)">Line —</button>
+      <button type="button" class="btn" id="clLv" title="Line through the middle of the North and South turret (vertical on the screen)">Line |</button>
+      <button type="button" class="btn" id="clLd1" title="Diagonal line through the castle, from bottom left to top right">Line /</button>
+      <button type="button" class="btn" id="clLd2" title="Diagonal line through the castle, from top left to bottom right">Line \</button>
+      <button type="button" class="btn" id="clLbAdd" title="Add a text label (bold blue for 646, bold red for the opponent)">Add label</button>
     </div>
-    <div class="cl-bar"><span id="clSave"></span><span class="sp"></span></div>
+    <div class="cl-bar"><span id="clSave"></span><span class="sp"></span><button type="button" class="btn" id="clPicB" title="Copy the current view as a picture">Share pic</button><button type="button" class="btn" id="clPlB" title="Copy the list of players, grouped by alliance">Share players</button></div>
     <div id="clStat"></div>
     <div id="clChips"></div>
     <div id="clWrap">
       <svg id="clSvg" role="img" aria-label="Castle area with the planned city spots" viewBox="0 0 100 100"><g id="clWorld"></g></svg>
-      <div class="cl-ctl"><button type="button" id="clIn" aria-label="Zoom in">+</button><button type="button" id="clOut" aria-label="Zoom out">−</button><button type="button" id="clFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
+      <div id="clFsStat"><span id="clFsS1"></span><br><span id="clFsS2"></span></div>
+      <div class="cl-ctl"><button type="button" id="clPicI" title="Share pic: copy the current view as a picture" aria-label="Share pic">📷</button><button type="button" id="clPlI" title="Share players: copy the player list" aria-label="Share players">👥</button><button type="button" id="clFs" title="Full screen" aria-label="Full screen">⛶</button><button type="button" id="clIn" aria-label="Zoom in">+</button><button type="button" id="clOut" aria-label="Zoom out">−</button><button type="button" id="clFit" aria-label="Show the whole area" title="Show the whole area">⤢</button></div>
     </div>
     <div id="clLeg"><span><i style="background:#e24b4a;opacity:.35"></i>Red zone (X/Y 586–613)</span><span><i style="background:#3a2430"></i>Castle + towers (blocked)</span><span><i style="border:1px dashed #7d8aa5"></i>Free spot (no player yet)</span></div>
     <div id="clInfo">Drag to move the map, mouse wheel or two fingers to zoom.</div>
-    <div class="cl-lh"><h2>Players</h2><button type="button" class="btn" id="clCopy" style="width:auto">Copy list</button></div>
+    <div class="cl-lh"><h2>Players</h2></div>
     <table class="cl-list"><thead><tr><th>Alliance</th><th>Player</th><th>X/Y</th></tr></thead><tbody id="clTb"></tbody></table>
   </div>
 
-  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl1</footer>
+  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl2</footer>
 </div>
 
 <div id="clDlgBg"><div id="clDlg" role="dialog" aria-modal="true" aria-labelledby="clDlgT">
@@ -1054,6 +1077,17 @@
     <button type="button" class="btn" id="clDlgOk">Close</button>
   </div>
 </div></div>
+<div id="clLbBg"><div id="clLbDlg" role="dialog" aria-modal="true" aria-labelledby="clLbT">
+  <h3 id="clLbT">Label</h3>
+  <div class="field"><label for="clLbX">Text</label><input type="text" id="clLbX" maxlength="40" autocomplete="off"></div>
+  <div class="row"><button type="button" class="btn on" id="clLb646">646 · blue</button><button type="button" class="btn" id="clLbOpp">Opponent · red</button></div>
+  <div class="row">
+    <button type="button" class="btn" id="clLbOk">Save</button>
+    <button type="button" class="btn" id="clLbMove">Move</button>
+    <button type="button" class="btn danger" id="clLbDel">Delete</button>
+    <button type="button" class="btn" id="clLbCancel">Cancel</button>
+  </div>
+</div></div>
 <div id="clToast" role="status"></div>
 <script>
 (function(){
@@ -1062,10 +1096,12 @@
   function $(i){ return document.getElementById(i); }
   var svg = $('clSvg'), world = $('clWorld'), wrap = $('clWrap');
   var RZ = {lo: 586, hi: 614}, BL = {lo: 594, hi: 606}, MAXA = 612;
+  var LN = {h: [[586, 614], [614, 586]], v: [[586, 586], [614, 614]], d1: [[586, 600], [614, 600]], d2: [[600, 586], [600, 614]]}, LB = {h: 'clLh', v: 'clLv', d1: 'clLd1', d2: 'clLd2'};
+  var clInfo = {set textContent(t){ $('clInfo').textContent = t; $('clFsS2').textContent = t; }};
   var TOW = [{x: 604, y: 604, n: ['Northground', 'Turret']}, {x: 604, y: 594, n: ['Eastcourt', 'Turret']}, {x: 594, y: 594, n: ['Southwing', 'Turret']}, {x: 594, y: 604, n: ['Westplain', 'Turret']}];
   var PAL = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#0d9488', '#ca8a04', '#be123c', '#7c3aed', '#0369a1'];
   var vb = {x: 0, y: 0, w: 100, h: 100}, userView = false;
-  var spots = [], version = 0, meta = {by: null, at: null}, canEdit = false, editOn = true, sel = null, moveMode = false;
+  var lines = [], labels = [], lbEl = [], addLb = false, moveLb = -1, lbEd = null, spots = [], version = 0, meta = {by: null, at: null}, canEdit = false, editOn = true, sel = null, moveMode = false;
   var undo = [], dirty = false, saving = false, again = false, conflict = false, saveTimer = null, PL = null, lastAl = '', hiSp = null, loading = false, CFGOK = null;
   function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
   function P(u, v){ return [(u - v) * A, -(u + v) * B]; }
@@ -1106,7 +1142,7 @@
   function applyView(){
     svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
     var sc = Math.max(1, wrap.clientWidth) / vb.w, cw = 4 * A * sc, fs = Math.min(12, cw / 7);
-    svg.style.setProperty('--fs', (fs / sc).toFixed(2));
+    svg.style.setProperty('--fs', (fs / sc).toFixed(2)); svg.style.setProperty('--fl', (17 / sc).toFixed(2));
     svg.classList.toggle('nolab', cw < 56);
   }
   function zoomAt(f, cx, cy){
@@ -1137,13 +1173,16 @@
       el('polygon', {points: poly(s.x, s.y, 2, 2), fill: s.pid ? col : 'none', 'fill-opacity': '.78', stroke: s.pid ? col : ''}, g);
       if(s.pid){ var m = P(s.x + 1, s.y + 1), t = el('text', {x: m[0], y: m[1], 'class': 'cl-l'}, g); t.textContent = short(s.n); }
     });
+    lines.forEach(function(k){ if(!LN[k]) return; var a = P(LN[k][0][0], LN[k][0][1]), b = P(LN[k][1][0], LN[k][1][1]), pts = a.join(',') + ' ' + b.join(','); el('polyline', {points: pts, 'class': 'cl-lnb'}, world); el('polyline', {points: pts, 'class': 'cl-ln'}, world); });
+    Object.keys(LB).forEach(function(k){ $(LB[k]).classList.toggle('on', lines.indexOf(k) >= 0); });
+    lbEl = labels.map(function(l){ var m = P(l.u, l.v), t = el('text', {x: m[0], y: m[1], 'class': 'cl-tx ' + (l.s === '646' ? 's646' : 'sopp')}, world); t.textContent = l.t; return t; });
     ghost = el('polygon', {points: '', 'class': 'cl-ghost ok', style: 'display:none'}, world);
     applyView(); stats(); list();
   }
   function stats(){
     var n = spots.length, as = spots.filter(function(s){ return s.pid; }).length, by = {};
     spots.forEach(function(s){ if(s.pid){ var k = s.a || '?'; by[k] = (by[k] || 0) + 1; } });
-    $('clStat').textContent = n + ' spots  ·  ' + as + ' with a player  ·  ' + (n - as) + ' free';
+    $('clStat').textContent = n + ' spots  ·  ' + as + ' with a player  ·  ' + (n - as) + ' free'; $('clFsS1').textContent = $('clStat').textContent;
     var ch = $('clChips'); ch.textContent = '';
     Object.keys(by).sort(function(a, b){ return by[b] - by[a] || (a.toLowerCase() < b.toLowerCase() ? -1 : 1); }).forEach(function(k){
       var c = document.createElement('span'); c.className = 'cl-chip'; var i = document.createElement('i'); i.style.background = colorOf(k === '?' ? '' : k); c.appendChild(i);
@@ -1166,7 +1205,7 @@
     S.as.forEach(function(s){ row(s, false); }); S.fr.forEach(function(s){ row(s, true); });
   }
   function info(s){
-    $('clInfo').textContent = s ? (s.pid ? s.n + (s.a ? ' [' + s.a + ']' : '') + '  ·  ID ' + s.pid : 'Free spot') + '  ·  ' + s.x + ' / ' + s.y : 'Drag to move the map, mouse wheel or two fingers to zoom.';
+    clInfo.textContent = s ? (s.pid ? s.n + (s.a ? ' [' + s.a + ']' : '') + '  ·  ID ' + s.pid : 'Free spot') + '  ·  ' + s.x + ' / ' + s.y : 'Drag to move the map, mouse wheel or two fingers to zoom.';
   }
 
   // ---- data / saving ----
@@ -1207,7 +1246,7 @@
     else if(dirty) s.textContent = 'Unsaved changes …';
     else s.textContent = (version ? 'Saved · v' + version + (meta.by ? ' · ' + meta.by : '') + (meta.at ? ' · ' + fmtT(meta.at) : '') : 'No plan saved yet.');
   }
-  function clean(){ return {spots: spots.map(function(s){ var o = {x: s.x, y: s.y}; if(s.pid){ o.pid = s.pid; o.n = s.n; o.a = s.a; } return o; })}; }
+  function clean(){ return {spots: spots.map(function(s){ var o = {x: s.x, y: s.y}; if(s.pid){ o.pid = s.pid; o.n = s.n; o.a = s.a; } return o; }), lines: lines.slice(), labels: labels.map(function(l){ return {u: l.u, v: l.v, t: l.t, s: l.s}; })}; }
   function scheduleSave(){
     dirty = true; status(); clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 700);
   }
@@ -1227,12 +1266,15 @@
   function apply(j){
     var d = (j && j.data && Array.isArray(j.data.spots)) ? j.data.spots : [];
     spots = d.map(function(s){ var o = {x: +s.x, y: +s.y}; if(s.pid){ o.pid = String(s.pid); o.n = s.n || ''; o.a = s.a || ''; } return o; });
+    var dd = (j && j.data) || {};
+    lines = (Array.isArray(dd.lines) ? dd.lines : []).filter(function(k){ return !!LN[k]; });
+    labels = (Array.isArray(dd.labels) ? dd.labels : []).map(function(l){ return {u: +l.u, v: +l.v, t: String(l.t || ''), s: l.s === '646' ? '646' : 'opp'}; }).filter(function(l){ return isFinite(l.u) && isFinite(l.v) && l.t; });
     version = (j && j.version) || 0; meta = {by: j && j.updated_by, at: j && j.updated_at};
     sel = null; hiSp = null; dirty = false; conflict = false; undo = [];
   }
   function load(force){
     if(loading) return;
-    if(!force && (dirty || saving || moveMode || $('clDlgBg').classList.contains('on'))) return;
+    if(!force && (dirty || saving || moveMode || addLb || moveLb >= 0 || $('clDlgBg').classList.contains('on') || $('clLbBg').classList.contains('on'))) return;
     loading = true; var b = $('refreshBtn'); if(b) b.classList.add('spin');
     Promise.all([players(), cfgReady()]).then(function(){ return rpc('cl_get', {}); })
       .then(function(j){
@@ -1251,7 +1293,7 @@
   }
 
   // ---- editing ----
-  function pushUndo(){ undo.push(JSON.stringify(spots)); if(undo.length > 40) undo.shift(); }
+  function pushUndo(){ undo.push(JSON.stringify({spots: spots, lines: lines, labels: labels})); if(undo.length > 40) undo.shift(); }
   function changed(){ render(); scheduleSave(); }
   function addRing(k){
     var lo = 594 - 2 * k, hi = 604 + 2 * k, add = 0, skip = 0; pushUndo();
@@ -1267,8 +1309,9 @@
   $('clR3').addEventListener('click', function(){ addRing(3); }); $('clR4').addEventListener('click', function(){ addRing(4); });
   $('clRmFree').addEventListener('click', function(){ var n = spots.filter(function(s){ return !s.pid; }).length; if(!n) return; pushUndo(); spots = spots.filter(function(s){ return s.pid; }); sel = null; changed(); toast(n + ' empty spots removed.', true); });
   $('clClear').addEventListener('click', function(){ if(!spots.length) return; if(!confirm('Remove all ' + spots.length + ' spots (including the assigned players)?')) return; pushUndo(); spots = []; sel = null; changed(); });
-  $('clUndo').addEventListener('click', function(){ if(!undo.length){ toast('Nothing to undo.'); return; } spots = JSON.parse(undo.pop()); sel = null; changed(); });
-  $('clEdit').addEventListener('click', function(){ editOn = !editOn; this.textContent = 'Edit mode: ' + (editOn ? 'on' : 'off'); this.classList.toggle('on', editOn); svg.classList.toggle('ed', canEdit && editOn); if(!editOn){ moveMode = false; closeDlg(); if(ghost) ghost.style.display = 'none'; } });
+  Object.keys(LB).forEach(function(k){ $(LB[k]).addEventListener('click', function(){ pushUndo(); var i = lines.indexOf(k); if(i >= 0) lines.splice(i, 1); else lines.push(k); changed(); }); });
+  $('clUndo').addEventListener('click', function(){ if(!undo.length){ toast('Nothing to undo.'); return; } var o = JSON.parse(undo.pop()); spots = o.spots; lines = o.lines || []; labels = o.labels || []; sel = null; changed(); });
+  $('clEdit').addEventListener('click', function(){ editOn = !editOn; this.textContent = 'Edit mode: ' + (editOn ? 'on' : 'off'); this.classList.toggle('on', editOn); svg.classList.toggle('ed', canEdit && editOn); if(!editOn){ moveMode = false; addLb = false; moveLb = -1; $('clLbAdd').classList.remove('on'); closeDlg(); closeLb(); if(ghost) ghost.style.display = 'none'; } });
 
   // ---- dialog ----
   function closeDlg(){ $('clDlgBg').classList.remove('on'); }
@@ -1306,10 +1349,10 @@
   });
   $('clDlgClr').addEventListener('click', function(){ if(!sel || !sel.pid) return; pushUndo(); delete sel.pid; delete sel.n; delete sel.a; changed(); closeDlg(); });
   $('clDlgDel').addEventListener('click', function(){ if(!sel) return; pushUndo(); spots = spots.filter(function(s){ return s !== sel; }); sel = null; changed(); closeDlg(); });
-  $('clDlgMove').addEventListener('click', function(){ if(!sel) return; moveMode = true; closeDlg(); $('clInfo').textContent = 'Click the new position for the spot at ' + sel.x + ' / ' + sel.y + ' (Esc cancels).'; });
+  $('clDlgMove').addEventListener('click', function(){ if(!sel) return; moveMode = true; closeDlg(); clInfo.textContent = 'Click the new position for the spot at ' + sel.x + ' / ' + sel.y + ' (Esc cancels).'; });
   $('clDlgOk').addEventListener('click', closeDlg);
   $('clDlgBg').addEventListener('click', function(e){ if(e.target === this) closeDlg(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ if($('clDlgBg').classList.contains('on')) closeDlg(); else if(moveMode){ moveMode = false; info(sel); } } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ if($('clLbBg').classList.contains('on')) closeLb(); else if($('clDlgBg').classList.contains('on')) closeDlg(); else if(moveMode){ moveMode = false; info(sel); } else if(addLb || moveLb >= 0){ addLb = false; moveLb = -1; $('clLbAdd').classList.remove('on'); info(null); } else if(fsOn) setFull(false); } });
 
   // ---- pointer handling ----
   var ptrs = {}, lastD = 0, start = null, moved = false, multi = false;
@@ -1325,10 +1368,13 @@
   function hover(ev){
     var t = tileOf(ev); if(!t) return; var tx = Math.floor(t.u), ty = Math.floor(t.v), s = spotAt(tx, ty);
     if(moveMode) return;
-    if(s) info(s); else $('clInfo').textContent = 'Tile ' + tx + ' / ' + ty + (canEdit && editOn ? '  ·  click to place a spot here' : '');
+    if(s) info(s); else clInfo.textContent = 'Tile ' + tx + ' / ' + ty + (canEdit && editOn ? '  ·  click to place a spot here' : '');
   }
   function click(ev){
     var t = tileOf(ev); if(!t) return; var tx = Math.floor(t.u), ty = Math.floor(t.v), s = spotAt(tx, ty), ed = canEdit && editOn;
+    if(moveLb >= 0 && ed){ pushUndo(); labels[moveLb].u = Math.round(t.u * 100) / 100; labels[moveLb].v = Math.round(t.v * 100) / 100; moveLb = -1; changed(); info(null); return; }
+    if(addLb && ed){ addLb = false; $('clLbAdd').classList.remove('on'); openLb(-1, Math.round(t.u * 100) / 100, Math.round(t.v * 100) / 100); return; }
+    if(ed){ for(var i = labels.length - 1; i >= 0; i--){ var r = lbEl[i] && lbEl[i].getBoundingClientRect(); if(r && ev.clientX >= r.left - 6 && ev.clientX <= r.right + 6 && ev.clientY >= r.top - 6 && ev.clientY <= r.bottom + 6){ openLb(i); return; } } }
     if(moveMode && ed){
       var a = anchorOf(t), w = why(a.x, a.y, sel);
       if(w){ toast(w); return; }
@@ -1376,19 +1422,99 @@
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(false); });
   setInterval(function(){ if(!document.hidden) load(false); }, 60000);
 
-  // ---- copy list ----
+  // ---- labels ----
+  var lbSide = '646', lbTouched = false;
+  function lbSideSet(s){ lbSide = s; $('clLb646').classList.toggle('on', s === '646'); $('clLbOpp').classList.toggle('on', s !== '646'); if(!lbTouched) $('clLbX').value = s === '646' ? 'State 646' : 'State 638'; }
+  function openLb(i, u, v){
+    lbEd = i >= 0 ? {i: i} : {i: -1, u: u, v: v}; lbTouched = i >= 0;
+    $('clLbT').textContent = i >= 0 ? 'Edit label' : 'New label'; $('clLbDel').style.display = i >= 0 ? '' : 'none'; $('clLbMove').style.display = i >= 0 ? '' : 'none';
+    lbSide = i >= 0 ? labels[i].s : (lbSide || '646'); $('clLbX').value = i >= 0 ? labels[i].t : ''; lbSideSet(lbSide);
+    $('clLbBg').classList.add('on'); setTimeout(function(){ try { $('clLbX').focus(); $('clLbX').select(); } catch(e) {} }, 30);
+  }
+  function closeLb(){ $('clLbBg').classList.remove('on'); lbEd = null; }
+  $('clLbX').addEventListener('input', function(){ lbTouched = true; });
+  $('clLb646').addEventListener('click', function(){ lbSideSet('646'); }); $('clLbOpp').addEventListener('click', function(){ lbSideSet('opp'); });
+  $('clLbX').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('clLbOk').click(); } });
+  $('clLbOk').addEventListener('click', function(){
+    if(!lbEd) return; var t = $('clLbX').value.trim().slice(0, 40); if(!t){ toast('Please enter a text.'); return; }
+    pushUndo();
+    if(lbEd.i >= 0){ labels[lbEd.i].t = t; labels[lbEd.i].s = lbSide; } else labels.push({u: lbEd.u, v: lbEd.v, t: t, s: lbSide});
+    closeLb(); changed();
+  });
+  $('clLbCancel').addEventListener('click', closeLb);
+  $('clLbDel').addEventListener('click', function(){ if(!lbEd || lbEd.i < 0) return; pushUndo(); labels.splice(lbEd.i, 1); closeLb(); changed(); });
+  $('clLbMove').addEventListener('click', function(){ if(!lbEd || lbEd.i < 0) return; moveLb = lbEd.i; closeLb(); clInfo.textContent = 'Click the new position for the label (Esc cancels).'; });
+  $('clLbBg').addEventListener('click', function(e){ if(e.target === this) closeLb(); });
+  $('clLbAdd').addEventListener('click', function(){
+    addLb = !addLb; moveLb = -1; this.classList.toggle('on', addLb);
+    if(addLb) clInfo.textContent = 'Click the map where the label should go (Esc cancels).'; else info(null);
+  });
+
+  // ---- full screen ----
+  var fsOn = false, ph = {};
+  function moveOv(inside){
+    ['clTools', 'clDlgBg', 'clLbBg', 'clToast'].forEach(function(id){
+      var n = $(id);
+      if(inside){ if(!ph[id]){ ph[id] = document.createComment(id); n.parentNode.insertBefore(ph[id], n); } wrap.appendChild(n); }
+      else if(ph[id]){ ph[id].parentNode.insertBefore(n, ph[id]); ph[id].parentNode.removeChild(ph[id]); delete ph[id]; }
+    });
+  }
+  function setFull(on){
+    fsOn = on; document.body.classList.toggle('cl-full', on); document.documentElement.style.overflow = on ? 'hidden' : ''; moveOv(on);
+    if(on && wrap.requestFullscreen && !document.fullscreenElement){ try { var p = wrap.requestFullscreen(); if(p && p.catch) p.catch(function(){}); } catch(e) {} }
+    if(!on && document.fullscreenElement && document.exitFullscreen){ try { document.exitFullscreen(); } catch(e) {} }
+    var b = $('clFs'); b.textContent = on ? '✕' : '⛶'; b.title = on ? 'Exit full screen (Esc)' : 'Full screen'; b.setAttribute('aria-label', b.title);
+    setTimeout(function(){ if(userView) applyView(); else fit(); }, 80);
+  }
+  $('clFs').addEventListener('click', function(){ setFull(!fsOn); });
+  document.addEventListener('fullscreenchange', function(){ if(!document.fullscreenElement && fsOn) setFull(false); });
+
+  // ---- share pic ----
+  var PROPS = ['fill','fill-opacity','stroke','stroke-opacity','stroke-width','stroke-dasharray','stroke-linecap','opacity','font-size','font-family','font-weight','text-anchor','dominant-baseline','paint-order','stroke-linejoin','display','visibility'];
+  function makeBlob(){
+    return new Promise(function(res, rej){
+      var W = wrap.clientWidth, H = wrap.clientHeight, c = svg.cloneNode(true);
+      var s = svg.querySelectorAll('*'), d = c.querySelectorAll('*');
+      for(var i = 0; i < s.length; i++){ var cs = getComputedStyle(s[i]); for(var k = 0; k < PROPS.length; k++) d[i].style.setProperty(PROPS[k], cs.getPropertyValue(PROPS[k])); d[i].removeAttribute('class'); }
+      c.removeAttribute('class'); c.removeAttribute('style'); c.setAttribute('xmlns', NS); c.setAttribute('width', W); c.setAttribute('height', H);
+      var xml = new XMLSerializer().serializeToString(c), img = new Image(), bg = getComputedStyle(wrap).backgroundColor || '#0a0f1c', fg = getComputedStyle(document.body).color;
+      img.onload = function(){
+        var q = Math.min(2, 4096 / Math.max(W, H)), cv = document.createElement('canvas'); cv.width = Math.round(W * q); cv.height = Math.round(H * q);
+        var x = cv.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+        var as = spots.filter(function(s){ return s.pid; }).length, txt = 'State 646 · Castle Layout · ' + spots.length + ' spots · ' + as + ' players' + (version ? ' · v' + version : '');
+        x.font = (12 * q) + 'px sans-serif'; var tw = x.measureText(txt).width;
+        x.globalAlpha = .7; x.fillStyle = bg; x.fillRect(6 * q, cv.height - 28 * q, tw + 12 * q, 22 * q);
+        x.globalAlpha = .9; x.fillStyle = fg; x.fillText(txt, 12 * q, cv.height - 13 * q);
+        cv.toBlob(function(b){ b ? res(b) : rej(new Error('blob')); }, 'image/png');
+      };
+      img.onerror = function(){ rej(new Error('img')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    });
+  }
+  function dlPic(p){ p.then(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'castle-layout.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('Picture downloaded', true); }, function(){ toast('Picture failed'); }); }
+  function sharePic(){
+    var ss = sel, hh = hiSp; sel = null; hiSp = null; render();
+    var p = makeBlob(); sel = ss; hiSp = hh; render();
+    if(navigator.clipboard && window.ClipboardItem){
+      navigator.clipboard.write([new ClipboardItem({'image/png': p})]).then(function(){ toast('Picture copied', true); }, function(){ dlPic(p); });
+    } else dlPic(p);
+  }
+  $('clPicB').addEventListener('click', sharePic); $('clPicI').addEventListener('click', sharePic);
+
+  // ---- share players ----
   function copyText(txt, okMsg){
     function fb(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e) {} document.body.removeChild(ta); toast(ok ? okMsg : 'Copy failed', ok); }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast(okMsg, true); }, fb); else fb();
   }
-  $('clCopy').addEventListener('click', function(){
+  function sharePlayers(){
     var S = sorted(), out = ['Castle layout' + (meta.at ? ' · ' + fmtT(meta.at) : '') + (version ? ' (v' + version + ')' : '')], by = {}, order = [];
     S.as.forEach(function(s){ var k = s.a || 'NO ALLIANCE'; if(!by[k]){ by[k] = []; order.push(k); } by[k].push(s); });
     order.forEach(function(k){ out.push('', k + ' (' + by[k].length + ')'); by[k].forEach(function(s){ out.push(s.n + ' | ' + s.x + '/' + s.y); }); });
     if(S.fr.length){ out.push('', 'FREE SPOTS (' + S.fr.length + ')'); out.push(S.fr.map(function(s){ return s.x + '/' + s.y; }).join('  ')); }
     if(!spots.length){ toast('The plan is empty.'); return; }
-    copyText(out.join('\n'), 'List copied (' + S.as.length + ' players)');
-  });
+    copyText(out.join('\n'), 'Player list copied (' + S.as.length + ' players)');
+  }
+  $('clPlB').addEventListener('click', sharePlayers); $('clPlI').addEventListener('click', sharePlayers);
   (function(){
     var root = document.documentElement;
     $('themeToggle').addEventListener('click', function(){
