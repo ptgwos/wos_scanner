@@ -1075,7 +1075,7 @@
     <table class="cl-list"><thead><tr><th>Alliance</th><th>Player</th><th>X/Y</th><th>Battle alliance</th></tr></thead><tbody id="clTb"></tbody></table>
   </div>
 
-  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl5</footer>
+  <footer id="foot">State 646 · Castle Layout Planner · build 2027-01-01 · cl6</footer>
 </div>
 
 <div id="clDlgBg"><div id="clDlg" role="dialog" aria-modal="true" aria-labelledby="clDlgT">
@@ -1172,6 +1172,16 @@
     var sc = Math.max(1, wrap.clientWidth) / vb.w, cw = 4 * A * sc, fs = Math.min(12, cw / 7);
     svg.style.setProperty('--fs', (fs / sc).toFixed(2)); svg.style.setProperty('--fl', (17 / sc).toFixed(2));
     svg.classList.toggle('nolab', cw < 56);
+    // player names: as big as the spot allows (measured text width, so short names get larger), grows with the zoom
+    if(cw >= 56){
+      var ts = world.querySelectorAll('text[data-n]');
+      for(var i = 0; i < ts.length; i++){
+        var t = ts[i], r = +t.getAttribute('data-w');
+        if(!r){ t.style.fontSize = '10px'; var bw = 0; try { bw = t.getBBox().width; } catch(e) {} if(!bw) continue; r = bw / 10; t.setAttribute('data-w', r.toFixed(4)); }
+        var fs2 = Math.max(8, Math.min(cw / 4.2, 140, 0.78 * cw / r)), f = fs2 / sc;
+        t.style.fontSize = f.toFixed(2) + 'px'; t.style.strokeWidth = (f * .16).toFixed(2) + 'px';
+      }
+    }
   }
   function zoomAt(f, cx, cy){
     var nw = vb.w / f, nh = vb.h / f;
@@ -1200,8 +1210,8 @@
     spots.slice().sort(function(a, b){ return (b.x + b.y) - (a.x + a.y); }).forEach(function(s){
       var g = el('g', {'class': 'cl-sp' + (s.pid ? '' : ' free') + (s === sel ? ' sel' : '') + (s === hiSp ? ' hi' : '')}, world), col = colorOf(s.b || s.a);
       el('polygon', {points: poly(s.x, s.y, 2, 2), fill: s.pid ? col : 'none', 'fill-opacity': '.78', stroke: s.pid ? col : ''}, g);
-      if(s.pid){ var m = P(s.x + 1, s.y + 1), t = el('text', {x: m[0], y: m[1], 'class': 'cl-l'}, g), t1 = el('tspan', {x: m[0], dy: s.a ? '-.45em' : '0'}, t); t1.textContent = short(s.n);
-        if(s.a){ var t2 = el('tspan', {x: m[0], dy: '1.15em', 'class': 'cl-tg'}, t); t2.textContent = s.a; } }
+      if(s.pid){ var m = P(s.x + 1, s.y + 1), t = el('text', {x: m[0], y: m[1], 'class': 'cl-l'}, g), t1 = el('tspan', {x: m[0], dy: (s.b || s.a) ? '-.45em' : '0'}, t); t1.textContent = short(s.n); t.setAttribute('data-n', t1.textContent.length);
+        if(s.b || s.a){ var t2 = el('tspan', {x: m[0], dy: '1.15em', 'class': 'cl-tg'}, t); t2.textContent = s.b || s.a; } }
     });
     lines.forEach(function(k){ if(!LN[k]) return; var a = P(LN[k][0][0], LN[k][0][1]), b = P(LN[k][1][0], LN[k][1][1]), pts = a.join(',') + ' ' + b.join(','); el('polyline', {points: pts, 'class': 'cl-lnb'}, world); el('polyline', {points: pts, 'class': 'cl-ln'}, world); });
     Object.keys(LB).forEach(function(k){ $(LB[k]).classList.toggle('on', lines.indexOf(k) >= 0); });
