@@ -1,19 +1,12 @@
 {
  "ok": true,
  "kid": 646,
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "count": 25,
  "categories": [
   {
    "name": "Events",
    "events": [
-    {
-     "name": "Fortress Battles",
-     "category": "Events",
-     "when": "29 Dec 2026 00:00 – 1 Jan 2027 24:00",
-     "begin_ts": 1798502400,
-     "end_ts": 1798848000
-    },
     {
      "name": "State of Power",
      "category": "Events",
@@ -99,11 +92,18 @@
      "end_ts": 1799366400
     },
     {
-     "name": "Crazy Joe",
+     "name": "Hero's Mission",
      "category": "Events",
-     "when": "29 Dec 00:00 – 31 Dec 24:00",
-     "begin_ts": 1798502400,
-     "end_ts": 1798761600
+     "when": "6 Jan 00:00 – 8 Jan 24:00",
+     "begin_ts": 1799193600,
+     "end_ts": 1799452800
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "6 Jan 00:00 – 7 Jan 24:00",
+     "begin_ts": 1799193600,
+     "end_ts": 1799366400
     }
    ]
   },
